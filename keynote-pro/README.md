@@ -246,7 +246,7 @@ content outside the safe area (120 px sides, 96 px top/bottom) or the slide, tex
 gradient-filled headline accents), and console errors. Exit code 1 on failure; a 15-slide deck takes about 2 seconds. `--themes` repeats the run in every
 theme the deck defines (use it before sending a deck to someone who might press S). `--shots` saves a PNG per slide. `--outline` prints the deck's outline (n, title, layout, builds, magic, and `NO NOTES` where notes are missing), handy for reviewing a generated deck without opening it.
 
-Needs Playwright: `npm i playwright && npx playwright install chromium`. Or set `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs` and
+Needs Playwright: `npm i playwright@1.64.1 && npx playwright install chromium`. Or set `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs` and
 `CHROME_PATH=/path/to/chrome`.
 
 ## 11. Making a theme

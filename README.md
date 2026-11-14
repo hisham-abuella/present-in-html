@@ -89,7 +89,7 @@ example deck and look opens live in your browser.
 **The slide checker** uses Playwright. Install it once, outside the plugin folder:
 
 ```bash
-mkdir -p ~/.kp-tools && cd ~/.kp-tools && npm i playwright && npx playwright install chromium
+mkdir -p ~/.kp-tools && cd ~/.kp-tools && npm i playwright@1.64.1 && npx playwright install chromium
 ```
 
 | Path | What it is |

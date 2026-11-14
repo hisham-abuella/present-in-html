@@ -1,8 +1,11 @@
 ---
 name: publish-deck
-description: Publish an HTML slide deck (present-in-html) with its images, video and narration to GitHub Pages so it has a public link to share, or update or take down a deck already published there. Use this whenever the user wants to publish, host, deploy, share online, send a link to, or put on GitHub Pages their slides or presentation, even if they only say "make it shareable" or "get me a URL".
+description: Use this whenever the user wants to publish, host, deploy, share online, send a link to, or put on GitHub Pages their slides or presentation, even if they only say 'make it shareable' or 'get me a URL'. Publishes an HTML slide deck (present-in-html) with its images, video and narration to GitHub Pages so it has a public link to share, or updates or takes down a deck already published there.
 license: MIT (see LICENSE)
-compatibility: Node.js 18+, git, and the GitHub CLI (gh) logged in to the user's GitHub account (scripts/check-gh.sh checks; references/install-gh.md installs it on macOS, Windows or Linux). Scripts are bash: Git Bash or WSL on Windows.
+compatibility: Node.js 18+, git, and the GitHub CLI (gh) logged in to the user's GitHub account (scripts/check-gh.sh checks; references/install-gh.md installs it on macOS, Windows or Linux). Scripts are bash (Git Bash or WSL on Windows).
+metadata:
+  author: Hisham Abuella
+  tags: presentation, slides, github-pages, publish
 ---
 
 # Publish a deck to GitHub Pages

@@ -1,8 +1,11 @@
 ---
 name: edit-deck
-description: Open a present-in-html slide deck (one HTML file) in the visual click-and-type editor so the user can fix wording, speaker notes and the title themselves, then save the same file back. Use this whenever the user wants to edit, tweak, proofread, retype or correct text in an existing HTML deck by hand, asks for "the editor", "the UI editor" or "let me edit it myself", or wants to change speaker notes directly, even if they don't name the editor.
+description: Use this whenever the user wants to edit, tweak, proofread, retype or correct text in an existing HTML deck by hand, asks for 'the editor', 'the UI editor' or 'let me edit it myself', or wants to change speaker notes directly, even if they don't name the editor. Opens a present-in-html slide deck (one HTML file) in the visual click-and-type editor so the user can fix wording, speaker notes and the title themselves, then saves the same file back.
 license: MIT (see LICENSE)
 compatibility: Python 3 (local web server) and Chrome or Edge to save in place; the check after editing needs the present-in-html skill.
+metadata:
+  author: Hisham Abuella
+  tags: presentation, slides, editor, speaker-notes
 ---
 
 # Edit a deck in the browser editor
@@ -48,8 +51,9 @@ file with **Open deck**.
 
 ```bash
 bash <skill base dir>/scripts/open-editor.sh --stop path/to/deck.html     # stops the server, removes kp-editor.html
-node <skill base dir>/../present-in-html/scripts/check.mjs path/to/deck.html
+node <skill base dir>/../present-in-html/scripts/check.mjs path/to/deck.html     # the checker ships with the present-in-html skill
 ```
 
-Run the checker because longer wording can overflow a slide. If a slide now overflows, name it and offer to shorten the text or
-split the slide. Offer **review-deck** if they want the new wording checked against the audience and time slot.
+Run the checker because longer wording can overflow a slide. If `present-in-html` is not installed beside this skill (it is in
+the plugin), skip the check and ask the user to look at each slide they changed for text that runs off the slide. If a
+slide now overflows, name it and offer to shorten the text or split the slide. Offer **review-deck** if they want the new wording checked against the audience and time slot.

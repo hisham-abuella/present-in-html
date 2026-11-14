@@ -47,7 +47,7 @@ function findChrome() {
 }
 const pwFound = await findPlaywright();
 const hint = (modPath, chrome) => `  set once:  export PLAYWRIGHT_MODULE=${modPath || '/path/to/node_modules/playwright/index.mjs'} CHROME_PATH=${chrome || '"/path/to/chrome"'}\n  or run:    PLAYWRIGHT_MODULE=${modPath || '/path/to/node_modules/playwright/index.mjs'} CHROME_PATH=${chrome || '"/path/to/chrome"'} node check.mjs ${files.join(' ')}`;
-if (!pwFound) { console.error('check.mjs: Playwright not found (tried env PLAYWRIGHT_MODULE, ./node_modules, global npm root, the npx cache).\n  install outside the skill folder:  mkdir -p ~/.kp-tools && cd ~/.kp-tools && npm i playwright && npx playwright install chromium\n' + hint(HOME + '/.kp-tools/node_modules/playwright/index.mjs', null)); process.exit(2); }
+if (!pwFound) { console.error('check.mjs: Playwright not found (tried env PLAYWRIGHT_MODULE, ./node_modules, global npm root, the npx cache).\n  install outside the skill folder:  mkdir -p ~/.kp-tools && cd ~/.kp-tools && npm i playwright@1.64.1 && npx playwright install chromium\n' + hint(HOME + '/.kp-tools/node_modules/playwright/index.mjs', null)); process.exit(2); }
 const pw = pwFound.mod, chromium = pw.chromium || pw.default.chromium;
 let browser;
 try { browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {}); }

@@ -1,8 +1,11 @@
 ---
 name: review-deck
-description: Review the content of an HTML slide deck (present-in-html) against its target audience and the time available to present it — timing per slide from the speaker notes, audience fit (assumed knowledge, jargon, depth, tone), story and structure, numbers and sources, and Patrick Winston's MIT "How to Speak" rules (empowerment promise, cycling, verbal punctuation, slide crimes, the five S's, how to stop). Use this whenever the user asks to review, critique, sanity-check, tighten or rehearse a deck, asks "is this right for my audience", "will this fit in 20 minutes", "is it too long", or is preparing for a talk, pitch, lecture or review, or mentions Winston or MIT speaking rules, even if they don't say "review".
+description: Use this whenever the user asks to review, critique, sanity-check, tighten or rehearse a deck, asks 'is this right for my audience', 'will this fit in 20 minutes', 'is it too long', or is preparing for a talk, pitch, lecture or review, or mentions Winston or MIT speaking rules, even if they don't say 'review'. Reviews the content of an HTML slide deck (present-in-html) against its target audience and the time available to present it — timing per slide from the speaker notes, audience fit (assumed knowledge, jargon, depth, tone), story and structure, numbers and sources, and Patrick Winston's MIT 'How to Speak' rules (empowerment promise, cycling, verbal punctuation, slide crimes, the five S's, how to stop).
 license: MIT (see LICENSE)
 compatibility: Node.js 18+ for scripts/deck-stats.mjs.
+metadata:
+  author: Hisham Abuella
+  tags: presentation, review, public-speaking, timing
 ---
 
 # Review a deck for its audience and time slot

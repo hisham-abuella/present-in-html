@@ -1,8 +1,11 @@
 ---
 name: present-in-html
-description: Build professional presentations as one self-contained HTML file (16:9, works offline, presenter view, prints to PDF), from whatever the user brings — a topic, an outline, notes, documents, PDFs, spreadsheets, data, or links. Use this whenever the user wants a presentation, slide deck, slides, keynote, pitch deck, investor pitch, board or quarterly review, status update, tech talk, conference talk, lecture, class, training, workshop, thesis defence, clinical case or grand rounds, or wants to turn a document, report, article or dataset into slides, even if they don't say "HTML". Also covers Arabic/RTL and bilingual decks.
+description: Use this whenever the user wants a presentation, slide deck, slides, keynote, pitch deck, investor pitch, board or quarterly review, status update, tech talk, conference talk, lecture, class, training, workshop, thesis defence, clinical case or grand rounds, or wants to turn a document, report, article or dataset into slides, even if they don't say 'HTML'. Builds professional presentations as one self-contained HTML file (16:9, works offline, presenter view, prints to PDF), from whatever the user brings — a topic, an outline, notes, documents, PDFs, spreadsheets, data, or links. Also covers Arabic/RTL and bilingual decks.
 license: MIT (see LICENSE)
 compatibility: Node.js 18+ for the scripts; the checker also needs Playwright with Chromium or Chrome.
+metadata:
+  author: Hisham Abuella
+  tags: presentation, slides, html, pitch-deck, rtl
 ---
 
 # Presentations as one HTML file
@@ -122,7 +125,7 @@ cp "$S/assets/template.html" my-deck.html
    Fix the cause the checker names; when text overflows, cut words or split the slide rather than tuning CSS, since auto-fit
    already shrinks type to 78% and smaller text would fail the 28px floor. After three failing passes, restructure the slide.
    If Playwright is missing, the checker prints the exact install line; install it outside the skill folder
-   (`mkdir -p ~/.kp-tools && cd ~/.kp-tools && npm i playwright && npx playwright install chromium`).
+   (`mkdir -p ~/.kp-tools && cd ~/.kp-tools && npm i playwright@1.64.1 && npx playwright install chromium`).
 4. Compare the built deck with the plan: `node "$S/scripts/check.mjs" my-deck.html --outline` lists every slide's title
    and layout; it should match `PLAN.md` row for row.
 

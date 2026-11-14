@@ -1,8 +1,11 @@
 ---
 name: deck-workflow
-description: Run the whole present-in-html deck workflow - plan the outline (Opus), build the HTML deck (Sonnet), review it against the audience, time slot and Winston's speaking rules plus an error check (Opus), fix, and publish to GitHub Pages (Sonnet) - or pick it up at any step with what the user already has (a request, a PLAN.md outline, or a finished deck). Use this when the user wants a deck made end to end, "plan, build, review and publish", a reviewed or checked deck, a deck taken all the way to a link, or to continue an earlier deck from where it stopped.
+description: Use this when the user wants a deck made end to end, 'plan, build, review and publish', a reviewed or checked deck, a deck taken all the way to a link, or to continue an earlier deck from where it stopped. Runs the whole present-in-html deck workflow - plan the outline (Opus), build the HTML deck (Sonnet), review it against the audience, time slot and Winston's speaking rules plus an error check (Opus), fix, and publish to GitHub Pages (Sonnet) - or picks it up at any step with what the user already has (a request, a PLAN.md outline, or a finished deck).
 license: MIT (see LICENSE)
 compatibility: Claude Code with dynamic workflows for the one-command run (the plugin's workflows and agents); without them, the same steps run as subagents. Node.js 18+, Playwright for the checker, gh for publishing.
+metadata:
+  author: Hisham Abuella
+  tags: presentation, slides, workflow, review, publish
 ---
 
 # The deck workflow: plan, build, review, publish
