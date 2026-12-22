@@ -30,7 +30,7 @@ const layouts = [
   ['timeline', 'dates and milestones; `class="now"` marks today'], ['process', '3 to 5 steps'], ['quote', 'a voice: customer, source, clause'],
   ['code', 'code with focus steps per click'], ['team', 'people with initials or photos'], ['diagram', 'inline SVG that draws itself'],
   ['formula', 'one equation, explained'], ['case', 'a case record: summary, vitals, timed course'], ['ask', 'the raise or the need: amount, use of funds, terms'],
-  ['rows', 'labelled rows: issue/rule/application/conclusion, claim/evidence/caveat'], ['quiz', 'a question; the click reveals the answer'], ['materials', 'a board of swatches or samples'],
+  ['rows', 'labelled rows: issue/rule/application/conclusion, claim/evidence/caveat'], ['quiz', 'a question; the click reveals the answer'], ['materials', 'a board of swatches or samples'], ['bento', 'a grid of 3 to 6 feature tiles, the first one large'],
   ['references', 'sources and further reading'],
 ];
 
@@ -50,6 +50,8 @@ ${core.map(r => `| \`${r[0]}\` | ${r[1]} | ${r[2]} | ${r[3]} |`).join('\n')}
 
 Core font pairings (\`data-fonts\`): inter, sora, grotesk, plex, fraunces, playfair, spectral, cormorant, system (offline).
 Empty \`data-fonts\` uses the theme's own pairing.
+Arabic pairings (\`add-look.mjs --fonts <id> --embed\` puts the fonts inside the deck, no Google Fonts): kufi-fustat, noto-arabic,
+cairo, tajawal, amiri, messiri. Which to pick: \`references/arabic-fonts.md\`.
 
 ## Library themes (add with \`scripts/add-look.mjs deck.html --theme <id>\`)
 
@@ -67,7 +69,7 @@ Fields: ${Object.values(FIELDS).join(', ')}.
 |---|---|
 ${layouts.map(r => `| \`${r[0].replace(' / ', '` / `')}\` | ${r[1]} |`).join('\n')}
 
-Markup for each is in \`references/manual.md\` section 2 (the cheat-sheet).
+Markup for each: \`references/layouts/<name>.md\` (one small file per layout), or all at once in \`references/manual.md\` section 2.
 
 ## Features worth using
 
@@ -102,4 +104,29 @@ ${toc}
 ${keep.join('').trim()}
 `;
 fs.writeFileSync(path.join(dir, 'manual.md'), manual);
+
+// layouts/<name>.md: one small file per layout (its use, the cheat-sheet snippet, and a full sample slide from the template or
+// the every-layout example), so a model can open only the layouts it uses instead of the whole manual.
+const sheet = (readme.match(/^## 2\. Layout cheat-sheet[\s\S]*?```html\n([\s\S]*?)```/m) || [])[1] || '';
+const entries = []; for (const line of sheet.split('\n')) { const m = line.match(/^<!-- ([a-z-]+) -->\s*(.*)$/); if (m) entries.push({name: m[1], lines: [m[2]]}); else if (entries.length && /^\s+\S/.test(line)) entries.at(-1).lines.push(line.trim()); }
+const samples = [fs.readFileSync(path.join(root, 'keynote-pro/template.html'), 'utf8'), fs.readFileSync(path.join(root, 'keynote-pro/examples/src/every-layout.html'), 'utf8')];
+const sampleOf = n => { for (const src of samples) { const m = src.match(new RegExp(`<section class="slide" data-layout="${n}"[^>]*>[\\s\\S]*?</section>`)); if (m) return m[0]; } return ''; };
+const useOf = Object.fromEntries(layouts.flatMap(([k, v]) => k.split(' / ').map(x => [x, v])));
+const ldir = path.join(dir, 'layouts'); fs.rmSync(ldir, {recursive: true, force: true}); fs.mkdirSync(ldir, {recursive: true});
+for (const e of entries) {
+  const full = sampleOf(e.name);
+  fs.writeFileSync(path.join(ldir, e.name + '.md'), `# Layout: ${e.name}
+
+${useOf[e.name] ? 'Use it for: ' + useOf[e.name] + '.\n\n' : ''}Goes inside \`<section class="slide" data-layout="${e.name}"> ... </section>\`, with \`<aside class="notes">\` last.
+
+## Shortest markup
+
+\`\`\`html
+${e.lines.join('\n')}
+\`\`\`
+${full ? `\n## A full sample slide\n\n\`\`\`html\n${full}\n\`\`\`\n` : ''}
+Shared extras (labels, sources, \`data-footer\`, builds) are in \`references/manual.md\` sections 2 and 5.
+`);
+}
+console.log(`wrote ${entries.length} layout files to ${ldir}`);
 console.log(`wrote looks.md (${md.split('\n').length} lines) and manual.md (${manual.split('\n').length} lines) to ${dir}`);

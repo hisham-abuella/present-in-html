@@ -1,0 +1,21 @@
+/* ---------- 32 sticker: primary teacher, kids' workshop, playful classroom ---------- */
+/* THEME:sticker | Sticker | #7B3FE4 | https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap */
+html[data-theme="sticker"]{
+  --bg:#FFFDF7; --bg2:#FFF1D6; --ink:#2B2140; --ink2:#5E5577; --rule:#E9DFC8; --rule-strong:#2B2140;
+  --brand:#7B3FE4; --brand-text:#6A2FD4; --on-brand:#FFFFFF;
+  --hero-bg:#6229C9; --hero-ink:#FFFFFF; --hero-ink2:#E6DAFF; --hero-rule:#9A72EC; --hero-brand:#FFD45C;
+  --bleed-bg:#7B3FE4; --bleed-ink:#FFFFFF;
+  --f-display:"Fredoka","Trebuchet MS",Arial,sans-serif; --f-body:"Nunito","Trebuchet MS",Arial,sans-serif; --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --w-display:600; --ls-display:-0.005em; --em-style:normal;
+  --radius:24px; --chart-radius:10px; --rule-w:2px; --letterbox:#1C1530;
+  --s1:#7B3FE4; --s2:#F08C00; --s3:#0CA678; --muted-bar:#E4D9F7; --hot:#E8590C; --hot-text:#B8460A;
+  --code-bg:#2B2140; --code-ink:#FFFDF7; --c-kw:#C9A8FF; --c-str:#9BE7B4; --c-num:#FFD45C; --c-com:#A79DC0; --c-fn:#8FD3FF;
+}
+html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col,.tile:not(:has(>img)),.mat){background:#fff;border:5px solid #fff;border-radius:var(--radius);box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 12%,transparent),0 14px 30px color-mix(in srgb,var(--ink) 12%,transparent)}
+html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col):nth-child(odd){rotate:-1deg}html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col):nth-child(even){rotate:1deg}
+html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col){padding:28px 32px}
+html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat{border-top:5px solid #fff}
+html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .label{display:inline-block;align-self:flex-start;background:color-mix(in srgb,#FFD45C 75%,transparent);padding:0 14px;font-weight:800}
+html[data-theme="sticker"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
+html[data-theme="sticker"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'><g stroke='%23fff' stroke-width='8'><path d='M1610 150l26 54 60 8-44 42 11 59-53-28-53 28 11-59-44-42 60-8z' fill='%23FFD45C'/><circle cx='1760' cy='420' r='54' fill='%23FF8FB1'/><rect x='1500' y='520' width='120' height='120' rx='28' fill='%235CD6A8' transform='rotate(12 1560 580)'/><circle cx='1700' cy='760' r='38' fill='%238FD3FF'/></g></svg>") no-repeat center/cover}
+/* /THEME */

@@ -69,6 +69,8 @@ Every snippet goes inside `<section class="slide" data-layout="NAME"> ... </sect
 <!-- rows -->        <h2>Title</h2><ol class="rows"><li data-k="Issue"><p>Text</p></li><li data-k="Conclusion" data-hot><h3>Bold line</h3><p>Text</p></li></ol>
                      <!-- labelled rows: issue / rule / application / conclusion; situation / complication / resolution; claim / evidence / caveat. data-hot highlights one -->
 <!-- quiz -->        <h2>Question?</h2><ol class="opts" data-build="reveal"><li>A</li><li data-correct>B</li><li>C</li><li>D</li></ol>   <!-- the click marks the data-correct option -->
+<!-- bento -->       <h2>Title</h2><div class="bento"><div class="tile"><b>32</b><h3>Themes</h3><p>Line</p></div><div class="tile"><h3>Two</h3></div><div class="tile wide"><h3>Three</h3></div></div>
+                     <!-- 3 to 6 tiles; the first is large, .wide spans two columns, an <img> in a tile becomes its background -->
 <!-- materials -->   <h2>Title</h2><div class="board"><figure class="mat" style="--sw:#9a9892"><figcaption><b>Concrete</b><span>Where it goes</span></figcaption></figure>...</div>   <!-- or an <img> in each figure; --tx adds a texture gradient -->
 <!-- formula -->     <h2>Title</h2><div class="eq"><i>P<sub>r</sub></i> = <i>P<sub>t</sub></i> &minus; <span class="hot"><i>L</i></span></div><dl class="terms"><div><dt><i>P<sub>t</sub></i></dt><dd>Meaning</dd></div></dl>
 <!-- two-column x3 -> add data-cols="3" to the section for three columns (now / next / later) -->
@@ -167,10 +169,44 @@ Set one with `data-fonts="sora"` on `<html>`. To recolour any theme, add one lin
 | `data-focus="1-3;5-7;*"` on a `pre` | each click lights the next range of lines (`*` = all) |
 | `data-order="2"` | builds with the same order arrive together; give all builds an order or none |
 | `data-delay="200"` | extra delay in ms |
+| `data-build="flap"` | split-flap board: each letter flips through characters and lands, left to right (titles, short codes, dates) |
+| `data-build="scramble"` | random glyphs settle into the text (a reveal, a decode, a security claim) |
+| `data-build="type"` | typed with a caret (a command in `pre.code`, a prompt, a search) |
+| `.fx-swap` around 2+ children | each click replaces the shown child with the next (testimonials, quotes, before/after captions) |
 
 Print, overview thumbnails and `check.mjs` always show every build; the presenter window's Next pane shows the next one. Charts take `data-target="200"` (a dashed target line), `data-delta="pct"` or `"abs"` (a delta label on two-series columns), `data-muted="2"` (which series is the muted reference; with two bar series the second is one by default, `data-equal` turns that off) and `data-highlight` (also on line charts). Chart data is exposed to screen readers as a hidden table. Use builds where order matters; most slides need none.
 
 **Skip, appendix and the end.** `data-skip` on a slide keeps it in the overview, outline and PDF but jumps over it in play (Keynote's Skip Slide); use it for backup slides. A slide with `data-layout="appendix"` renders as a section divider and it and every slide after it are skipped in play. Pressing next on the last slide shows an "End of show" screen (`data-end="off"` on the deck turns it off). Cite sources with `<sup class="cite">[1]</sup>` and list them on a `references` slide (`<ol class="refs"><li><div><cite>Title</cite> <span>Detail</span></div></li></ol>`). Recipes: an agenda that returns at each section break, with `aria-current` on the current item; a Q&A slide is a `closing` slide whose label says Questions.
+
+**Effects.** All are optional, use plain CSS and JS, work offline, and have a still state: print, thumbnails and
+reduced motion show the final text, the last `.fx-swap` child and still backgrounds. Arabic text in `flap`, `scramble` or
+`type` simply fades in (its letters join, so they are never split). Use one effect per slide, on the slide that earns it.
+
+| Markup | Effect |
+|---|---|
+| `<span class="fx-cycle" data-words="teams\|schools\|you">teams</span>` | the word changes every 2.2 s while its slide is shown (the space is sized to the longest word) |
+| `<figure class="fx-swap"><figure><blockquote>..</blockquote><cite>..</cite></figure>...</figure>` | a quote carousel on the `quote` layout, one click per quote |
+| `<figure class="fx-compare"><img before alt><img after alt></figure>` | drag the divider (or Tab to it and use the arrow keys) to compare two images; put it in the `figure` of `image-left`/`image-right` |
+| `class="fx-tilt"` / `class="fx-spot"` on a card or `.tile` | the card leans toward the pointer / lights up under it (pointer devices) |
+| `data-bgfx="dots"`, `grid`, `lines`, `beams`, `noise` on a slide | a moving background in the theme's colours; best on title, section and closing slides |
+
+**3D scenes.** Try CSS 3D first: a card flip, a cube or a tilted panel is `transform` with `perspective` and costs nothing
+(see `examples/scenes-3d.html`, slide 2). For data in depth, a globe or an object to take apart, `node tools/add-3d.mjs deck.html`
+inlines three.js r188 (MIT; pinned by SHA-256 and security-reviewed; about 2.1 MB, so only decks that use it pay for it;
+`--remove` takes it out). Then put a figure in a slide, usually on the `chart` or `diagram` layout:
+
+| Markup | Scene |
+|---|---|
+| `<figure class="kp-3d" data-scene="bars" data-values="Q1:12,Q2:18" data-highlight="2" data-unit="M" data-prefix="$">` | 3D bar chart with value and axis labels |
+| `<figure class="kp-3d" data-scene="globe" data-points="Cairo:30.0 31.2;Oslo:59.9 10.7" data-steps="2">` | globe with labelled points; each click turns to the next |
+| `<figure class="kp-3d" data-scene="exploded" data-layers="Glass,Display,Battery,Case" data-steps="1">` | stacked layers that a click pulls apart |
+| `<figure class="kp-3d" data-scene="model" data-shape="knot">` | a turning object: `knot`, `torus`, `cube`, `sphere`, `icosahedron` |
+
+Add `data-fly` and the camera flies in when the slide opens: from a wide view, or, when the previous 3D slide has the same
+`data-world="name"`, on from that slide's camera, so a run of 3D slides plays as one fly-through. Every scene needs `aria-label` (it is the still picture's alt text). WebGL runs only on the slide being shown and is freed when you
+leave; colours come from the theme and follow the S panel; labels are HTML text in the theme's fonts. Print, PDF, PPTX, the overview
+and reduced motion show a still picture of the final state. The checker fails a 3D figure in a deck without three.js, a scene that
+did not render, and a scene without `aria-label`. Scenes take no URLs and load nothing from the network.
 
 **Transitions.** Default is a quick dissolve. `data-transition="push"`, `"move-in"` or `"none"` per slide (the incoming slide's setting wins).
 
@@ -227,16 +263,30 @@ page, all builds shown, backgrounds kept, toolbar and marker hidden. Headless: `
 Set `dir="rtl" lang="ar"` on `<html>` (the lang drives chart number formatting: Arabic-Indic digits for `ar`, and `data-build="count"` accepts Arabic-Indic digits) or on a single `<section>`. See `examples/arabic-sample.html`. Serif themes carry `--f-ar-d` (Noto Naskh Arabic) for Arabic headings; Arabic headings get line-height 1.25. All layout uses logical properties, so slides mirror (image-left becomes right, timelines run
 right to left, the wipe direction flips). An Arabic face loads on demand. Keep code in `dir="ltr"` blocks (the code layout already is).
 
+Arabic font pairings (`data-fonts`): `kufi-fustat` (Noto Kufi Arabic / Fustat, the Khutwa 101 set), `noto-arabic`, `cairo`, `tajawal`, `amiri` (Naskh)
+and `messiri`; each sets `--f-ar-d`/`--f-ar-b` too. `node tools/add-look.mjs deck.html --fonts kufi-fustat --embed` puts the font files inside the deck
+(base64 woff2, SIL OFL 1.1), so it makes no font request at all. The files and their licences are in `library/fonts/files/`, listed per pairing in
+`library/fonts/embed.json`; `node tools/vendor-fonts.mjs <pairing>` downloads them (build time only).
+
 ## 10. Checker
 
 ```
-node check.mjs deck.html [more.html] [--themes] [--shots out/] [--outline]
+node check.mjs deck.html [more.html] [--themes] [--shots out/] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx]
 ```
 
 Opens each deck at 1920x1080, shows every slide with all builds revealed and prints a short list: `slide n: element, what is wrong, fix:`. It reports
 content outside the safe area (120 px sides, 96 px top/bottom) or the slide, text wider than its box, text under 20 px, text contrast under 4.5:1 (including
-gradient-filled headline accents), and console errors. Exit code 1 on failure; a 15-slide deck takes about 2 seconds. `--themes` repeats the run in every
-theme the deck defines (use it before sending a deck to someone who might press S). `--shots` saves a PNG per slide. `--outline` prints the deck's outline (n, title, layout, builds, magic, and `NO NOTES` where notes are missing), handy for reviewing a generated deck without opening it.
+gradient-filled headline accents), text drawn on top of other text (an eyebrow under the title, timeline columns running together),
+a combining mark the font draws beside its letter instead of over it (x̄ as x‾), a `PLAN.md` label left on a slide (`Fence:`), and console errors. Exit code 1 on failure; a 15-slide deck takes about 2 seconds. `--themes` repeats the run in every
+theme the deck defines (use it before sending a deck to someone who might press S). `--shots` saves a PNG per slide. `--outline` prints the deck's outline (n, title, layout, builds, magic, and `NO NOTES` where notes are missing), handy for reviewing a generated deck without opening it,
+and compares it with `PLAN.md` next to the deck: a different slide count, order (by `data-id`) or layout is an error, a different title a warning. `--plan file` names another outline file.
+`--pdf out.pdf` saves the PDF from the command line (the print styles: one 1920x1080 page per slide, every build shown, links kept).
+`--pptx out.pptx` saves a PowerPoint file for people who need one: each slide is a picture (builds shown) and the speaker notes are
+its PowerPoint notes, so it plays and prints anywhere but is not editable as text; edit the HTML and export again. No extra install.
+`--phone` also opens the deck on phones (390x844 upright, 844x390 and 667x375 sideways, touch, 3x pixels) and reports a page wider or taller than the
+screen, a slide that does not fit, toolbar buttons off screen or under 24 px, `position:fixed` or oversized media inside a slide, demo controls under
+24 px when sideways, and console errors; it prints how large 28 px text reads on each phone. On phones the deck plays sideways (the toolbar moves into
+the side letterbox on wide phones); upright, a hint under the slide says to turn the phone.
 
 Needs Playwright: `npm i playwright@1.64.1 && npx playwright install chromium`. Or set `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs` and
 `CHROME_PATH=/path/to/chrome`.

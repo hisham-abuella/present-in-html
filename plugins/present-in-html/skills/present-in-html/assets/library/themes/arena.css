@@ -1,0 +1,25 @@
+/* ---------- 29 arena: esports and tournament organiser ---------- */
+/* THEME:arena | Arena | #22D3EE | https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Exo+2:wght@400;500;600;700&family=Share+Tech+Mono&display=swap */
+html[data-theme="arena"]{
+  --bg:#0A0E1A; --bg2:#121A2E; --ink:#EAF2FF; --ink2:#9FB0CC; --rule:#24304A; --rule-strong:#EAF2FF;
+  --brand:#22D3EE; --brand-text:#22D3EE; --on-brand:#0A0E1A;
+  --hero-bg:#05070F; --hero-ink:#EAF2FF; --hero-ink2:#9FB0CC; --hero-rule:#24304A; --hero-brand:#FF5C93;
+  --bleed-bg:#22D3EE; --bleed-ink:#0A0E1A;
+  --f-display:"Chakra Petch","Arial Narrow",Arial,sans-serif; --f-body:"Exo 2","Helvetica Neue",Arial,sans-serif; --f-mono:"Share Tech Mono",ui-monospace,Menlo,monospace;
+  --w-display:700; --ls-display:0.005em; --em-style:normal;
+  --radius:0px; --chart-radius:0px; --rule-w:2px; --letterbox:#020309;
+  --s1:#22D3EE; --s2:#FF3D7F; --s3:#6B7A99; --muted-bar:#2A3654; --hot:#FF3D7F; --hot-text:#FF5C93;
+  --code-bg:#05070F; --code-ink:#EAF2FF; --c-kw:#FF5C93; --c-str:#7CF2C2; --c-num:#FFD166; --c-com:#7F8EAD; --c-fn:#22D3EE;
+}
+html[data-theme="arena"] .slide :is(h1,h2){text-transform:uppercase}
+html[data-theme="arena"] .slide .label{text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])){isolation:isolate}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::before{content:"";position:absolute;top:0;inset-inline:0;height:10px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,var(--s1) 0 48%,transparent 48% 52%,var(--s2) 52%)}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col,.tile){background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--bg2)),var(--bg2));clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,28px 100%,0 calc(100% - 28px))}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat{border-top:0;padding:28px 32px}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat b{color:var(--brand-text)}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat:nth-child(even) b{color:var(--hot-text)}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .col{padding:28px 32px}
+html[data-theme="arena"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){background:linear-gradient(115deg,color-mix(in srgb,var(--s1) 22%,transparent) 0 30%,transparent 30% 70%,color-mix(in srgb,var(--s2) 22%,transparent) 70%),var(--bg)}
+html[data-theme="arena"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]) :is(h1,h2){text-shadow:0 0 28px color-mix(in srgb,var(--brand) 55%,transparent)}
+/* /THEME */

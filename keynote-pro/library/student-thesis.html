@@ -240,7 +240,7 @@ html[dir="rtl"],[dir="rtl"],:lang(ar){--f-display:var(--f-ar-d,"IBM Plex Sans Ar
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--letterbox,#000)}
 body{margin:0;height:100vh;overflow:hidden;background:var(--letterbox,#000)}
-.deck{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--bg);contain:layout paint}
+.deck{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--bg);contain:layout paint}
 html:not(.kp-ready) .deck{visibility:hidden}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -523,6 +523,20 @@ table.cmp{margin-block:auto}
 [data-layout="formula"] .terms dt sub{font-size:max(28px,.6em);line-height:0}
 [data-layout="formula"] .terms dd{margin:0;color:var(--ink2)}
 [data-layout="formula"] .example{margin-block-end:auto;margin-block-start:36px;font:calc(32px*var(--fit))/1.4 var(--f-mono);color:var(--ink2)}
+/* bento: a grid of tiles, the first one large (features, KPIs, a product tour); .wide spans two columns */
+[data-layout="bento"] h2{margin-block-end:36px}
+[data-layout="bento"] .bento{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);grid-auto-flow:dense;gap:28px}
+[data-layout="bento"] .tile{position:relative;overflow:hidden;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:32px 36px;background:var(--bg2);border-radius:var(--radius);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
+[data-layout="bento"] .tile:first-child{grid-column:span 2;grid-row:span 2}
+[data-layout="bento"] .tile.wide{grid-column:span 2}
+[data-layout="bento"] .tile b{font:var(--w-display) calc(64px*var(--fit))/1 var(--f-display);letter-spacing:var(--ls-display);color:var(--brand-text)}
+[data-layout="bento"] .tile:first-child b{font-size:calc(120px*var(--fit))}
+[data-layout="bento"] .tile h3{margin:0;font-size:max(28px,calc(38px*var(--fit)));line-height:1.15}
+[data-layout="bento"] .tile p{margin:0;font-size:max(28px,calc(28px*var(--fit)));line-height:1.3;color:var(--ink2)}
+[data-layout="bento"] .tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+[data-layout="bento"] .tile:has(>img){isolation:isolate;color:var(--on-image,#fff);background:#000}
+[data-layout="bento"] .tile:has(>img)::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 35%,rgba(0,0,0,.72))}
+[data-layout="bento"] .tile:has(>img) :is(p,b,h3){color:inherit}
 /* chip: a boxed inline token */
 .chip{display:inline-block;border:2px solid var(--ink);border-radius:var(--radius);padding:.12em .5em;font-family:var(--f-mono);font-weight:500;letter-spacing:0;line-height:1.25}
 .chip.hot{background:var(--hot);border-color:var(--hot);color:var(--on-brand)}
@@ -560,6 +574,53 @@ pre.code .ln{transition:opacity .45s}
 pre.code[data-f] .ln:not(.hl){opacity:.34}
 html.kp-all pre.code .ln,.kp-frame pre.code .ln{opacity:1!important}
 
+/* ---------- 4b. Effects (optional; each has a still state for print, thumbnails and reduced motion) ---------- */
+/* text builds: data-build="flap" (split-flap board), "scramble" (glyphs settle into the text), "type" (typed, with a caret) */
+.kp-live .kb:not(.is-on):is([data-kb="flap"],[data-kb="scramble"],[data-kb="type"]){opacity:0}
+.fx-ch{display:inline-block;white-space:pre;transform-origin:50% 55%}
+.fx-typing::after{content:"";display:inline-block;width:.5em;height:1.05em;margin-inline-start:.06em;vertical-align:-.15em;background:currentColor;animation:fx-caret 1s steps(1) infinite}
+@keyframes fx-caret{50%{opacity:0}}
+/* swap: children of .fx-swap share one place; each click shows the next (a quote or testimonial carousel) */
+.fx-swap{display:grid}.fx-swap>*{grid-area:1/1;min-width:0}
+.kp-live .fx-swap>*{transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
+.kp-live .fx-swap>.kb:not(.is-on){opacity:0;transform:translateY(32px)}
+.kp-live .fx-swap>.is-past{opacity:0;transform:translateY(-32px);visibility:hidden;transition:opacity .55s,transform .65s,visibility 0s .65s}
+.slide:not(.kp-live) .fx-swap>:not(:last-child){visibility:hidden}
+/* cycle: <span class="fx-cycle" data-words="teams|schools|you">teams</span> changes word every 2.2 s while its slide is shown */
+.fx-cycle{display:inline-block;color:var(--brand-text);white-space:nowrap;text-align:start}
+.fx-cycle.fx-out{animation:fx-cycle-out .32s cubic-bezier(.4,0,1,1) forwards}.fx-cycle.fx-in{animation:fx-cycle-in .42s cubic-bezier(.2,.7,.2,1)}
+@keyframes fx-cycle-out{to{opacity:0;transform:translateY(-.35em)}}@keyframes fx-cycle-in{from{opacity:0;transform:translateY(.35em)}}
+/* compare: <figure class="fx-compare"><img before><img after></figure>, drag (or arrow keys) to move the divider */
+.fx-compare{position:relative;overflow:hidden;margin:0;border-radius:var(--radius);--x:50%;min-height:0;touch-action:none}
+.fx-compare>img{display:block;width:100%;height:100%;object-fit:cover}
+.fx-compare>img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
+.fx-compare .fx-bar{position:absolute;top:0;bottom:0;left:var(--x);width:4px;margin-left:-2px;background:var(--on-image,#fff);box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+.fx-compare .fx-bar::after{content:"\2039\2003\203A";position:absolute;top:50%;left:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--on-image,#fff);color:#111;display:grid;place-items:center;font:700 34px/1 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.fx-compare input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.fx-compare figcaption{position:absolute;inset-block-end:20px;inset-inline-start:24px;padding:6px 14px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:24px}
+/* tilt and spotlight cards (pointer devices): .fx-tilt leans toward the pointer, .fx-spot lights up under it */
+.fx-tilt{transform:perspective(1400px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.fx-spot{position:relative;isolation:isolate}
+.fx-spot::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--brand) 22%,transparent),transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none;z-index:-1}
+.fx-spot.fx-lit::after{opacity:1}
+/* backgrounds behind a slide: data-bgfx="dots|grid|lines|beams|noise" (best on title, section and closing slides) */
+.slide[data-bgfx]{isolation:isolate}
+.fx-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.fx-bg::before,.fx-bg::after{content:"";position:absolute;inset:0}
+.fx-bg-dots::before{background:radial-gradient(color-mix(in srgb,var(--ink) 24%,transparent) 2px,transparent 2.6px) 0 0/48px 48px;-webkit-mask:radial-gradient(ellipse 70% 80% at 72% 40%,#000,transparent 75%);mask:radial-gradient(ellipse 70% 80% at 72% 40%,#000,transparent 75%)}
+.fx-bg-dots::after{background:radial-gradient(circle 360px at 30% 50%,color-mix(in srgb,var(--brand) 26%,transparent),transparent 70%);animation:fx-drift 14s ease-in-out infinite alternate}
+.fx-bg-grid::before{inset:42% -40% -20%;background:linear-gradient(color-mix(in srgb,var(--ink) 20%,transparent) 2px,transparent 2px) 0 0/96px 96px,linear-gradient(90deg,color-mix(in srgb,var(--ink) 20%,transparent) 2px,transparent 2px) 0 0/96px 96px;transform:perspective(700px) rotateX(64deg);transform-origin:50% 0;-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%);animation:fx-grid 6s linear infinite}
+.fx-bg-grid::after{background:radial-gradient(ellipse 60% 30% at 50% 46%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 70%)}
+.fx-bg-lines::before{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--ink) 12%,transparent) 0 2px,transparent 2px 26px);-webkit-mask:linear-gradient(90deg,transparent 35%,#000);mask:linear-gradient(90deg,transparent 35%,#000);animation:fx-lines 18s linear infinite}
+.fx-bg-beams::before{background:linear-gradient(105deg,transparent 42%,color-mix(in srgb,var(--brand) 34%,transparent) 50%,transparent 58%) 0 0/300% 100%;animation:fx-beam 9s ease-in-out infinite}
+.fx-bg-beams::after{background:linear-gradient(75deg,transparent 45%,color-mix(in srgb,var(--brand) 20%,transparent) 50%,transparent 55%) 0 0/260% 100%;animation:fx-beam 13s ease-in-out -4s infinite reverse}
+.fx-bg-noise::before{background:radial-gradient(circle 520px at 25% 30%,color-mix(in srgb,var(--brand) 28%,transparent),transparent 70%),radial-gradient(circle 460px at 80% 75%,color-mix(in srgb,var(--ink) 14%,transparent),transparent 70%);animation:fx-drift 16s ease-in-out infinite alternate}
+.fx-bg-noise::after{opacity:.16;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes fx-drift{to{transform:translate(8%,6%) scale(1.08)}}
+@keyframes fx-grid{to{background-position:0 96px,0 96px}}
+@keyframes fx-lines{to{background-position:520px 0}}
+@keyframes fx-beam{0%{background-position:100% 0}100%{background-position:0 0}}
+.slide:not(.is-current) .fx-bg::before,.slide:not(.is-current) .fx-bg::after,.kp-frame .fx-bg::before,.kp-frame .fx-bg::after{animation-play-state:paused}
 /* ---------- 5. Chart, code, tables ---------- */
 .chart{display:flex;flex-direction:column;min-height:0;margin:0}
 .chart .plot{flex:1;min-height:0;position:relative}
@@ -620,13 +681,31 @@ html.kp-idle .kp-ui{opacity:0;pointer-events:none}html.kp-idle .kp-ui:focus-with
   .kp-ui{bottom:8px;padding:3px;gap:2px;border-radius:10px}.kp-ui button{min-width:36px;height:36px}.kp-ui svg{width:18px;height:18px}
   .kp-ui .kp-count{min-width:50px;padding:0 4px;font-size:12px}.kp-ui .kp-sep{margin:6px 2px}
   .kp-ui :is([data-act="outline"],[data-act="pres"],[data-act="link"],[data-act="pen"]){display:none}}
-html.kp-clean :is(.kp-ui,.kp-pen,.kp-set,.kp-ol,.kp-progress,.kp-toast,.kp-laser){display:none!important}
+/* Wide phones held sideways: the slide fills the height, so the bar stands upright in the side letterbox instead of over the slide */
+@media (max-height:480px) and (min-aspect-ratio:17/9){
+  .kp-ui{left:auto;right:6px;bottom:50%;transform:translateY(50%);flex-direction:column;padding:3px}
+  [dir="rtl"] .kp-ui{right:auto;left:6px}
+  .kp-ui .kp-count{min-width:0;min-height:30px;padding:0;font-size:11px}.kp-ui .kp-sep{width:auto;height:1px;margin:2px 6px}}
+/* Phones held upright: the 16:9 slide is a thin band, so say how to see it bigger (under the slide, never over it) */
+@media (orientation:portrait) and (max-width:600px){body::after{content:"Turn your phone sideways for bigger slides";position:fixed;left:16px;right:16px;top:calc(50% + 28.125vw + 20px);text-align:center;font:500 15px/1.4 system-ui,sans-serif;color:rgba(255,255,255,.72);pointer-events:none;z-index:30}
+  html:lang(ar) body::after{content:"أدِر الهاتف أفقيًا لتكبير الشرائح"}
+  html.kp-clean body::after{content:none}}
+html.kp-clean :is(.kp-ui,.kp-pen,.kp-set,.kp-ol,.kp-progress,.kp-toast,.kp-laser,.kp-sound){display:none!important}
 .kp-progress{position:fixed;left:0;bottom:0;height:4px;width:100%;background:var(--brand,#0066cc);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s;z-index:40;pointer-events:none}
 [dir="rtl"] .kp-progress{transform-origin:100% 50%}
 .kp-live-region{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden}
 .kp-screen{position:fixed;inset:0;z-index:90;background:#000;display:none;color:#8e8e93;font:500 22px system-ui,sans-serif;place-items:center}.kp-screen.white{background:#fff}.kp-screen.on{display:block}.kp-screen.on.end{display:grid}
 .kp-toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:rgba(24,24,26,.9);color:#fff;font:600 28px system-ui,sans-serif;padding:10px 22px;border-radius:12px;z-index:95;opacity:0;transition:opacity .2s;pointer-events:none}
 .kp-toast.on{opacity:1}
+/* Sound marker: shown only when the deck's narration clips exist. A click is what browsers need before they play sound. */
+.kp-sound{position:fixed;top:20px;right:20px;z-index:60;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(24,24,26,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f2f2f2;font:600 16px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.28);transition:opacity .3s}
+[dir="rtl"] .kp-sound{right:auto;left:20px;padding:8px 16px 8px 8px}
+.kp-sound svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kp-sound button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;background:var(--brand,#0a84ff);color:#fff;font:700 16px system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.kp-sound button:hover{filter:brightness(1.12)}.kp-sound button:focus-visible{outline:2px solid #6db3ff;outline-offset:2px}
+.kp-sound.on button{background:rgba(255,255,255,.18)}
+html.kp-idle .kp-sound.on{opacity:0;pointer-events:none}html.kp-idle .kp-sound.on:focus-within{opacity:1;pointer-events:auto}
+@media (max-width:760px),(max-height:480px){.kp-sound{top:8px;right:8px;gap:8px;padding:4px 4px 4px 12px;font-size:13px}[dir="rtl"] .kp-sound{left:8px;padding:4px 12px 4px 4px}.kp-sound button{min-height:36px;padding:0 12px;font-size:13px}}
 .kp-ink{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;pointer-events:none;touch-action:none}
 html.kp-penmode .kp-ink{pointer-events:auto;cursor:crosshair}
 .kp-laser{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle,#ff2d20 0 28%,rgba(255,45,32,.55) 45%,rgba(255,45,32,0) 70%);pointer-events:none;z-index:96;display:none}
@@ -681,8 +760,9 @@ html.kp-idle .kp-set{opacity:1}
   .slide{position:relative!important;visibility:visible!important;opacity:1!important;transform:none!important;width:1920px;height:1080px;break-after:page;break-inside:avoid;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .slide:last-of-type{break-after:auto}
-  .kp-ui,.kp-progress,.kp-overview,.kp-screen,.kp-toast,.kp-ink,.kp-pen,.kp-set,.kp-ol{display:none!important}
+  .kp-ui,.kp-progress,.kp-overview,.kp-screen,.kp-toast,.kp-ink,.kp-pen,.kp-set,.kp-ol,.kp-sound{display:none!important}
   .kb,.kb *{opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}
+  .fx-swap>:not(:last-child){display:none}.fx-typing::after,.fx-compare .fx-bar::after{display:none}
   .kd{stroke-dashoffset:0!important}
   .chart .bar{transform:none!important}.chart .ln-path{stroke-dashoffset:0!important}.chart .val,.chart .dot{opacity:1!important}
   pre.code .ln{opacity:1!important}
@@ -823,8 +903,8 @@ const toLatin = s => String(s).replace(/[\u0660-\u0669]/g, d => AD.indexOf(d)).r
 const toArabic = s => String(s).replace(/\d/g, d => AD[d]).replace(/\./g, '\u066B').replace(/,/g, '\u066C');
 const numFmt = (loc, v, o) => { try { return v.toLocaleString(loc, o); } catch (e) { return v.toLocaleString('en-US', o); } };
 const loaded = new Set();
-function loadUrl(url) { // add a Google Fonts stylesheet once; resolves when loaded (or after 2.5 s)
-  if (!url || loaded.has(url)) return Promise.resolve(); loaded.add(url);
+function loadUrl(url) { // add a Google Fonts stylesheet once; resolves when loaded (or after 2.5 s). "embedded" (fonts inside the deck) loads nothing
+  if (!/^https:\/\//.test(url || '') || loaded.has(url)) return Promise.resolve(); loaded.add(url);
   const l = el('link'); l.rel = 'stylesheet'; l.href = url; document.head.appendChild(l);
   return new Promise(res => { l.onload = l.onerror = () => res(); setTimeout(res, 2500); });
 }
@@ -839,7 +919,7 @@ function applyLook(theme, fonts, persist, preview) {
   if (!preview) committed = {theme: t, fonts: p === 'theme' ? '' : p};
   if (persist) try { localStorage.setItem(storeKey, JSON.stringify({theme: t, fonts: p})); } catch (e) {}
   const urls = [p === 'theme' ? (REG.themes[t] || {}).url : REG.fonts[p].url];
-  if (/^ar/.test(root.lang) || root.dir === 'rtl' || $('[dir="rtl"]', deck)) urls.push(AR_URL);
+  if ((/^ar/.test(root.lang) || root.dir === 'rtl' || $('[dir="rtl"]', deck)) && urls[0] !== 'embedded') urls.push(AR_URL); // an embedded pairing carries its Arabic faces
   return Promise.all(urls.map(loadUrl)).then(() => (document.fonts ? document.fonts.ready : null)).then(() => { if (root.classList.contains('kp-ready')) refit(); });
 }
 
@@ -876,6 +956,7 @@ function prep(s, i) {
   $$('[data-build="draw"]', s).forEach(g => { const sh = g.matches(SHAPES) ? [g] : $$(SHAPES, g); sh.forEach((p, k) => { p.classList.add('kd'); p.setAttribute('pathLength', '1'); p.style.setProperty('--i', k); }); });
   $$('.timeline,.steps', s).forEach(o => o.dataset.n = o.children.length);
   $$('.num', s).forEach(n => n.setAttribute('aria-hidden', 'true'));
+  setupFx(s);
   parseBuilds(s);
 }
 
@@ -1025,12 +1106,77 @@ function setStep(s, step, animate) {
   s.kp.items.forEach(it => {
     const on = it.step <= step;
     if (it.kind === 'focus') return;
-    if (on !== it.el.classList.contains('is-on')) { it.el.classList.toggle('is-on', on); if (it.kind === 'count') runCount(it, on && animate); }
+    if (on !== it.el.classList.contains('is-on')) { it.el.classList.toggle('is-on', on); if (it.kind === 'count') runCount(it, on && animate); if (FX_TEXT.includes(it.kind)) fxText(it, on && animate); }
     else if (it.kind === 'count' && on) runCount(it, false);
+    else if (FX_TEXT.includes(it.kind) && it.undo) fxText(it, false);
   });
+  fxSwap(s);
   $$('pre[data-focus]', s).forEach(p => { const k = s.kp.items.filter(x => x.el === p && x.step <= step).length; setFocus(p, k); });
   if (quiet) { void s.offsetWidth; requestAnimationFrame(() => s.classList.remove('kp-instant')); }
 }
+
+/* ---------- 5b. Effects: text builds, swap, cycling words, compare, tilt/spotlight, backgrounds ---------- */
+const FX_TEXT = ['flap', 'scramble', 'type'], FX_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=?';
+const joined = t => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(t); // Arabic letters join: animate them as a fade only
+function fxText(it, animate) { // play (or settle) a text build; the DOM always ends with its original text
+  cancelAnimationFrame(it.raf); if (it.undo) { it.undo(); it.undo = null; } it.el.classList.remove('fx-typing');
+  if (!animate || reduced() || joined(it.el.textContent)) return;
+  const nodes = []; const w = document.createTreeWalker(it.el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.trim()) nodes.push({n, v: n.nodeValue});
+  const total = nodes.reduce((a, x) => a + x.v.length, 0); if (!total) return;
+  const t0 = performance.now(), rnd = () => FX_GLYPHS[Math.random() * FX_GLYPHS.length | 0];
+  if (it.kind === 'type') {
+    const dur = Math.min(2600, total * 32); it.el.classList.add('fx-typing');
+    it.undo = () => { nodes.forEach(x => x.n.nodeValue = x.v); it.el.classList.remove('fx-typing'); };
+    const tick = t => { let k = Math.round(total * Math.min(1, (t - t0) / dur)); nodes.forEach(x => { const c = Math.max(0, Math.min(x.v.length, k)); x.n.nodeValue = x.v.slice(0, c); k -= x.v.length; });
+      if (t - t0 < dur) it.raf = requestAnimationFrame(tick); else { it.undo(); it.undo = null; } };
+    it.raf = requestAnimationFrame(tick); return;
+  }
+  if (it.kind === 'scramble') {
+    const dur = Math.min(1600, 500 + total * 22);
+    it.undo = () => nodes.forEach(x => x.n.nodeValue = x.v);
+    const tick = t => { const p = Math.min(1, (t - t0) / dur); let i = 0;
+      nodes.forEach(x => { x.n.nodeValue = [...x.v].map(ch => { const done = (i++) / total < p * 1.15 - .1; return done || ch === ' ' ? ch : rnd(); }).join(''); });
+      if (p < 1) it.raf = requestAnimationFrame(tick); else { it.undo(); it.undo = null; } };
+    it.raf = requestAnimationFrame(tick); return;
+  }
+  // flap: every character is a tile that flips through letters before it lands, left to right
+  const spans = []; const parts = nodes.map(x => { const f = document.createDocumentFragment(); [...x.v].forEach(ch => { const sp = el('span', 'fx-ch'); sp.textContent = ch; sp.dataset.v = ch; f.appendChild(sp); if (ch !== ' ') spans.push(sp); }); const ph = document.createComment('fx'); x.n.replaceWith(ph); ph.after(f); return {ph, x, f: [...ph.parentNode.childNodes].slice([...ph.parentNode.childNodes].indexOf(ph) + 1, [...ph.parentNode.childNodes].indexOf(ph) + 1 + x.v.length)}; });
+  it.undo = () => parts.forEach(p => { p.f.forEach(s => s.remove()); p.ph.replaceWith(p.x.n); });
+  const lands = spans.map((sp, i) => 300 + i * Math.min(60, 1400 / spans.length) + Math.random() * 120), last = {};
+  const tick = t => { const e = t - t0; let live = false;
+    spans.forEach((sp, i) => { if (e < lands[i]) { live = true; const f = Math.floor(e / 70); if (last[i] !== f) { last[i] = f; sp.textContent = rnd(); sp.animate([{transform: 'rotateX(80deg)'}, {transform: 'rotateX(0)'}], {duration: 70}); } } else if (sp.textContent !== sp.dataset.v) sp.textContent = sp.dataset.v; });
+    if (live) it.raf = requestAnimationFrame(tick); else { it.undo(); it.undo = null; } };
+  it.raf = requestAnimationFrame(tick);
+}
+function fxSwap(s) { // in each .fx-swap, only the latest shown child stays visible
+  $$('.fx-swap', s).forEach(g => { const kids = [...g.children], cur = kids.reduce((c, k, i) => (!k.classList.contains('kb') || k.classList.contains('is-on')) ? i : c, 0); kids.forEach((k, i) => k.classList.toggle('is-past', i < cur)); });
+}
+function setupFx(s) {
+  $$('.fx-swap', s).forEach(g => [...g.children].forEach((k, i) => { if (i && !k.dataset.build) k.dataset.build = 'fade'; }));
+  $$('.fx-cycle', s).forEach(c => { const words = (c.dataset.words || '').split('|').map(x => x.trim()).filter(Boolean); if (!words.length) return; c._w = words; c.textContent = words[0];
+    const m = document.createElement('canvas').getContext('2d'); c._fit = () => { const cs = getComputedStyle(c); m.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; c.style.minWidth = Math.ceil(Math.max(...words.map(x => m.measureText(x).width))) + 'px'; }; });
+  $$('.fx-compare', s).forEach(f => { if ($('input', f)) return; const imgs = $$(':scope > img', f); if (imgs.length < 2) return;
+    const r = el('input'); r.type = 'range'; r.min = 0; r.max = 100; r.value = parseFloat(f.style.getPropertyValue('--x')) || 50; r.setAttribute('aria-label', f.dataset.label || `Compare: ${imgs[0].alt || 'before'} and ${imgs[1].alt || 'after'}`);
+    const bar = el('span', 'fx-bar'); bar.setAttribute('aria-hidden', 'true'); f.append(bar, r);
+    r.addEventListener('input', () => f.style.setProperty('--x', r.value + '%')); f.addEventListener('click', e => e.stopPropagation()); r.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); else r.blur(); }); r.addEventListener('pointerup', () => r.blur()); });
+  if (s.dataset.bgfx) { const b = el('div', 'fx-bg fx-bg-' + s.dataset.bgfx); b.setAttribute('aria-hidden', 'true'); s.prepend(b); }
+}
+let fxTimer = 0;
+function fxActive(s) { // runs on every move: cycling words only on the slide being shown
+  clearInterval(fxTimer); const cs = $$('.fx-cycle', s).filter(c => c._w && c._w.length > 1);
+  slides.forEach(o => { if (o !== s) $$('.fx-cycle', o).forEach(c => { if (c._w) { c.textContent = c._w[0]; c._i = 0; c.classList.remove('fx-in', 'fx-out'); } }); });
+  cs.forEach(c => c._fit());
+  if (!cs.length || reduced()) return;
+  fxTimer = setInterval(() => cs.forEach(c => { if (reduced()) return; c.classList.remove('fx-in'); c.classList.add('fx-out');
+    setTimeout(() => { c._i = ((c._i || 0) + 1) % c._w.length; c.textContent = c._w[c._i]; c.classList.remove('fx-out'); void c.offsetWidth; c.classList.add('fx-in'); }, 320); }), 2200);
+}
+addEventListener('pointermove', e => { // tilt and spotlight follow the pointer (in stage pixels, so they work at any scale)
+  const t = e.target.closest && e.target.closest('.fx-tilt,.fx-spot');
+  $$('.fx-lit').forEach(x => { if (x !== t) x.classList.remove('fx-lit'); }); $$('.fx-tilt[style*="--rx"]').forEach(x => { if (x !== t) { x.style.removeProperty('--rx'); x.style.removeProperty('--ry'); } });
+  if (!t) return; const r = t.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+  if (t.classList.contains('fx-spot')) { t.classList.add('fx-lit'); t.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); t.style.setProperty('--my', (py * 100).toFixed(1) + '%'); }
+  if (t.classList.contains('fx-tilt') && !reduced()) { t.style.setProperty('--ry', ((px - .5) * 12).toFixed(2) + 'deg'); t.style.setProperty('--rx', ((.5 - py) * 10).toFixed(2) + 'deg'); }
+}, {passive: true});
 
 /* ---------- 6. Transitions + Magic Move ---------- */
 const EASE = 'cubic-bezier(.65,0,.35,1)';
@@ -1118,7 +1264,7 @@ function update() {
   $('.kp-progress').style.transform = `scaleX(${N > 1 ? state.i / (N - 1) : 1})`;
   $('.kp-live-region').textContent = `Slide ${state.i + 1} of ${N}. ${titleOf(s)}`;
   if (location.hash !== '#' + SLUG[state.i]) try { history.replaceState(null, '', '#' + SLUG[state.i]); } catch (e) {}
-  ink.draw(); sendState(); markOutline(); narr.sync();
+  ink.draw(); sendState(); markOutline(); narr.sync(); fxActive(s);
   const nx = slides[state.i + 1]; if (nx) $$('img', nx).forEach(im => im.decode && im.decode().catch(() => {})); // decode ahead: no first-visit hitch
 }
 
@@ -1388,6 +1534,7 @@ addEventListener('beforeprint', () => { finish(); });
 /* ---------- 13. Narration: one recorded clip per slide ----------
    <main class="deck" data-narration="audio/my-deck/"> plays audio/my-deck/<slide link id>.mp3 for each slide (A or the speaker button).
    The button stays hidden until the first slide's clip loads, so a deck can ship before its audio exists.
+   Once it loads, a "This deck has sound" marker with a Play with sound button also appears (top corner; Arabic labels when lang="ar").
    While narration is on: arriving on a slide plays its clip and reveals its builds; when the clip ends the deck moves on. */
 const narr = (() => {
   const base = deck.dataset.narration;
@@ -1403,12 +1550,22 @@ const narr = (() => {
     a.src = url(state.i); a.play().catch(() => {});
     tRev = setTimeout(() => { if (on && cur === state.i && state.step < slides[state.i].kp.steps) go(state.i, Infinity); }, 900); // the narration speaks to the whole slide
   }
+  const T = /^ar/i.test(root.lang) ? {has: 'العرض ده بالصوت', play: 'شغّل بالصوت', playing: 'شغّال بالصوت', stop: 'وقّف'}
+    : {has: 'This deck has sound', play: 'Play with sound', playing: 'Playing with sound', stop: 'Stop'};
+  let pill = null;
+  function syncPill() { if (!pill) return; pill.classList.toggle('on', on); $('.kp-sound-txt', pill).textContent = on ? T.playing : T.has;
+    const b = $('button', pill); b.innerHTML = `<span aria-hidden="true">${on ? '■' : '▶'}</span> ${on ? T.stop : T.play}`; b.setAttribute('aria-pressed', on); }
+  function showPill() { // the marker and its start button; starting from the last slide goes back to the first
+    pill = el('div', 'kp-sound', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON.narr}</svg><span class="kp-sound-txt"></span><button type="button"></button>`);
+    pill.setAttribute('role', 'region'); pill.setAttribute('aria-label', T.has);
+    $('button', pill).addEventListener('click', e => { if (!on && state.i === N - 1) go(0, 0, {instant: true}); set(!on); if (e.detail > 0) e.currentTarget.blur(); });
+    document.body.appendChild(pill); syncPill(); }
   function set(v) { on = !!v && ok; const b = button(); if (b) b.setAttribute('aria-pressed', on); cur = -1; clear();
-    if (on) sync(); else a.pause(); toast(on ? 'Narration on (A to stop)' : 'Narration off'); }
+    if (on) sync(); else a.pause(); syncPill(); toast(on ? 'Narration on (A to stop)' : 'Narration off'); }
   a.addEventListener('ended', () => { if (on) advance(1200); });
   a.addEventListener('error', () => { if (!on || !a.getAttribute('src')) return; toast('No narration for this slide'); advance(3000); });
   function probe() { const p = new Audio(); p.preload = 'metadata';
-    p.addEventListener('loadedmetadata', () => { ok = true; const b = button(); if (b) { b.hidden = false; b.setAttribute('aria-pressed', 'false'); } }, {once: true});
+    p.addEventListener('loadedmetadata', () => { ok = true; const b = button(); if (b) { b.hidden = false; b.setAttribute('aria-pressed', 'false'); } showPill(); }, {once: true});
     p.src = url(0); }
   return {sync, probe, toggle: () => { if (ok) set(!on); }, on: () => on};
 })();

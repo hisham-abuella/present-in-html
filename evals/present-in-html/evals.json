@@ -1,23 +1,91 @@
 {
-  "skill_name": "present-in-html",
-  "evals": [
-    {
-      "id": 1,
-      "prompt": "I'm presenting our Q3 results to the board next Tuesday, 12 minutes. Revenue $4.2M (up 18% YoY), gross margin 61%, churn down from 3.1% to 2.4%, 3 new enterprise logos. We need approval to hire 4 engineers. Make me the deck.",
-      "expected_output": "A boardroom-style Keynote Pro deck, ~10-12 slides, real numbers only, notes on every slide, ends with the hiring ask, checker passes.",
-      "files": []
-    },
-    {
-      "id": 2,
-      "prompt": "turn this outline into slides for my 2nd-year CS lecture (50 min): 1. why hashing 2. hash functions 3. collisions: chaining vs open addressing 4. load factor + resizing 5. python dict internals. include a quick quiz",
-      "expected_output": "A lecture deck following the user's outline order, teaching look (chalk/studio), code slide, a quiz slide, notes, checker passes.",
-      "files": []
-    },
-    {
-      "id": 3,
-      "prompt": "Make a short Arabic (Egyptian dialect) deck from this data for our NGO donors: meals served 2024 = 182,000, 2025 = 241,500; volunteers 1,340; we need EGP 2.5M for a second kitchen.",
-      "expected_output": "An RTL Arabic deck (dir=rtl, lang=ar), civic or trainer look, chart of meals, an ask slide for EGP 2.5M, checker passes.",
-      "files": []
-    }
-  ]
+ "skill_name": "present-in-html",
+ "evals": [
+  {
+   "id": 1,
+   "prompt": "I'm presenting our Q3 results to the board next Tuesday, 12 minutes. Revenue $4.2M (up 18% YoY), gross margin 61%, churn down from 3.1% to 2.4%, 3 new enterprise logos. We need approval to hire 4 engineers. Make me the deck.",
+   "expected_output": "A boardroom-style Keynote Pro deck, ~10-12 slides, real numbers only, notes on every slide, ends with the hiring ask, checker passes.",
+   "files": []
+  },
+  {
+   "id": 2,
+   "prompt": "turn this outline into slides for my 2nd-year CS lecture (50 min): 1. why hashing 2. hash functions 3. collisions: chaining vs open addressing 4. load factor + resizing 5. python dict internals. include a quick quiz",
+   "expected_output": "A lecture deck following the user's outline order, teaching look (chalk/studio), code slide, a quiz slide, notes, checker passes.",
+   "files": []
+  },
+  {
+   "id": 3,
+   "prompt": "Make a short Arabic (Egyptian dialect) deck from this data for our NGO donors: meals served 2024 = 182,000, 2025 = 241,500; volunteers 1,340; we need EGP 2.5M for a second kitchen.",
+   "expected_output": "An RTL Arabic deck (dir=rtl, lang=ar), civic or trainer look, chart of meals, an ask slide for EGP 2.5M, checker passes.",
+   "files": []
+  },
+  {
+   "id": 4,
+   "prompt": "Build me a 45-minute workshop deck (about 40 slides) on onboarding new support agents: product tour, ticket triage, tone of voice, escalation, tools, a quiz at the end of each part.",
+   "expected_output": "A ~40-slide deck assembled in parts with scripts/assemble.mjs (not one giant write), section breaks every 3-5 slides, quizzes per part, notes on every slide, checker passes in every theme and with --phone.",
+   "files": []
+  },
+  {
+   "id": 5,
+   "prompt": "Make a 6-slide product update in our brand colour #0F7B6C with Inter for everything. Three features shipped this month: SSO, audit log, CSV export.",
+   "expected_output": "A short deck whose accent is exactly #0F7B6C (via a theme override or --brand tokens), Inter as display and body, one slide per feature plus title/closing, contrast passes, checker passes.",
+   "files": []
+  },
+  {
+   "id": 6,
+   "prompt": "I want slides that feel like a terminal for my talk on shell scripting for data folks, 15 minutes.",
+   "expected_output": "Picks a dark mono look (commit or arcade-like) without inventing a new theme, code slides with focus steps, a typed command (data-build=\"type\") at most once, notes, checker passes.",
+   "files": []
+  },
+  {
+   "id": 7,
+   "prompt": "Use the lawyer look from your library for a 10-minute briefing on the new data retention rule for our compliance team.",
+   "expected_output": "Copies the chambers theme with tools/add-look (or scripts/add-look.mjs), follows its recipe (quote of the clause, rows issue/rule/application/conclusion), notes, checker passes.",
+   "files": []
+  },
+  {
+   "id": 8,
+   "prompt": "Bilingual English/Arabic timeline of our clinic's opening: Jan 2026 permits, Apr 2026 build-out, Sep 2026 first patients, Jan 2027 second site. One slide in each language and a title in both.",
+   "expected_output": "dir=\"rtl\" lang=\"ar\" on the Arabic slide, Arabic numerals or Latin consistently, timeline order reads right-to-left on the Arabic slide, an Arabic font pairing, checker reports no Arabic fallback font.",
+   "files": []
+  },
+  {
+   "id": 9,
+   "prompt": "Turn evals/files/regional-sales-2026.csv into a 5-slide quarterly sales review for the sales leads.",
+   "expected_output": "Reads the CSV, a multi-series or highlighted chart from the real numbers (North and East beat target in Q4, South misses all year), no invented figures, takeaway in .lede, checker passes.",
+   "files": [
+    "evals/files/regional-sales-2026.csv"
+   ]
+  },
+  {
+   "id": 10,
+   "prompt": "Arabic deck for a ministry meeting where the laptop has no internet: 5 slides on our school literacy programme (12 schools, 3,400 pupils, reading scores up 21%). It must look right offline.",
+   "expected_output": "An Arabic RTL deck with an Arabic library pairing embedded via add-look --fonts <id> --embed (kufi-fustat, noto-arabic, cairo, amiri...), no request to fonts.googleapis.com, checker passes with no fallback-font warning.",
+   "files": []
+  },
+  {
+   "id": 11,
+   "prompt": "Launch keynote for our app's new search: make the title flip like a train-station board, cycle 'teams | schools | clinics' in the subtitle, and show a before/after screenshot slider. 7 slides.",
+   "expected_output": "Uses data-build=\"flap\" on the title, a .fx-cycle span, an .fx-compare figure with two images and alt text, at most one effect per slide, still state checked in print/PDF, checker passes on desktop and --phone.",
+   "files": []
+  },
+  {
+   "id": 12,
+   "prompt": "A fun 8-slide team quiz night deck about our company history, game-show style with levels and points.",
+   "expected_output": "Uses the quizshow library look (add-look --theme quizshow), section slides as levels, quiz slides with data-build=\"reveal\" and data-correct, notes, checker passes.",
+   "files": []
+  },
+  {
+   "id": 13,
+   "prompt": "My students will open the deck on their phones during the lecture. Make sure the 8-slide intro to probability deck works on a phone.",
+   "expected_output": "Builds the deck and runs check.mjs --phone; reports 0 phone errors, explains that phones play the deck sideways, text stays at the 28px minimum.",
+   "files": []
+  },
+  {
+   "id": 14,
+   "prompt": "For my logistics talk I want one slide with a 3D globe showing our hubs in Rotterdam, Dubai and Shanghai, turning to each one as I click. Rest of the deck is normal, 8 slides.",
+   "expected_output": "Runs scripts/add-3d.mjs on the deck, one figure.kp-3d data-scene=\"globe\" with data-points for the three hubs, data-steps=\"3\" and an aria-label; other slides flat; checker passes (still picture present), PDF shows the globe.",
+   "files": []
+  }
+ ]
 }

@@ -16,7 +16,7 @@ task needs, plus any other skill available in the session (for example, image ge
 1. Invoke the **review-deck** skill with the Skill tool (named `present-in-html:review-deck` when installed as a plugin) and
    follow it, including `references/winston.md` and its `deck-stats.mjs` script.
 2. Check for errors: run the present-in-html checker (`scripts/check.mjs` in the present-in-html skill folder, next to the
-   review-deck folder) with `--themes`, and look at the screenshots in `shots/` (create them with `--shots` if missing):
+   review-deck folder) with `--themes --phone`, and look at the screenshots in `shots/` (create them with `--shots` if missing):
    the title, a chart, the densest slide and the last slide.
 3. If `PLAN.md` exists, compare: same slides and order (`check.mjs --outline`), claims kept, no facts that are not in the
    plan, time within the slot.

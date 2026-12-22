@@ -1,0 +1,4 @@
+/* FONTS:noto-arabic | Bricolage / DM Sans + Noto Sans Arabic (EN + AR) | https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap */
+html[data-fonts="noto-arabic"]{--f-display:"Bricolage Grotesque","Noto Sans Arabic",Arial,sans-serif;--f-body:"DM Sans","Noto Sans Arabic",Arial,sans-serif;--f-mono:"Space Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.03em;--em-style:normal}
+:root[data-fonts="noto-arabic"]{--f-ar-d:"Noto Sans Arabic","Bricolage Grotesque",Tahoma,sans-serif;--f-ar-b:"Noto Sans Arabic","DM Sans",Tahoma,sans-serif;--w-display-ar:700}
+/* /FONTS */

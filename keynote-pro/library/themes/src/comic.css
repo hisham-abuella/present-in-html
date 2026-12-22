@@ -1,0 +1,29 @@
+/* Library theme source. tools/build-library.mjs expands the macros into ../<id>.css.
+   @C(id) = content slides, @T(id) = title/section/closing, @A(id) = every slide, @IMG:key = an SVG made in build-library.mjs, @SVG[<svg ...>]SVG@ = your own inline SVG. */
+/* ---------- 30 comic: children's author, storyteller, illustrator ---------- */
+/* THEME:comic | Comic | #E0241B | https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Courier+Prime:wght@400;700&display=swap */
+html[data-theme="comic"]{
+  --bg:#FFF8E7; --bg2:#FFEFC2; --ink:#111111; --ink2:#3D3A33; --rule:#111111; --rule-strong:#111111;
+  --brand:#E0241B; --brand-text:#B8170F; --on-brand:#FFFFFF;
+  --hero-bg:#FFD23F; --hero-ink:#111111; --hero-ink2:#3A3000; --hero-rule:#111111; --hero-brand:#9E120B;
+  --bleed-bg:#E0241B; --bleed-ink:#FFFFFF;
+  --f-display:"Bangers","Impact","Arial Black",sans-serif; --f-body:"Comic Neue","Trebuchet MS",Arial,sans-serif; --f-mono:"Courier Prime","Courier New",monospace;
+  --w-display:400; --ls-display:0.03em; --em-style:normal;
+  --radius:4px; --chart-radius:0px; --rule-w:4px; --letterbox:#1A1A1A;
+  --s1:#E0241B; --s2:#1D5FD1; --s3:#8A8578; --muted-bar:#D9CFB4; --hot:#1D5FD1; --hot-text:#1A54BA;
+  --code-bg:#111111; --code-ink:#FFF8E7; --c-kw:#FF8A80; --c-str:#B9F27C; --c-num:#FFD23F; --c-com:#A5A091; --c-fn:#8CB8FF;
+}
+@A(comic) .slide{font-weight:700}
+@C(comic) :is(.stat,.col,.tile,.mat){border:4px solid #111;box-shadow:8px 8px 0 #111;border-radius:4px}
+@C(comic) :is(.col,.stat,.tile:not(:has(>img))){background:#fff}@C(comic) .col,@C(comic) .stat{padding:24px 28px}
+@C(comic) .stat{border-top:4px solid #111}
+@C(comic) .label{display:inline-block;align-self:flex-start;background:#FFD23F;border:3px solid #111;padding:2px 14px;font-weight:700;text-transform:uppercase}
+html[data-theme="comic"] [data-layout="quote"] blockquote{background:#fff;border:5px solid #111;border-radius:48px;padding:48px 64px;box-shadow:10px 10px 0 #111}
+html[data-theme="comic"] [data-layout="quote"] blockquote::before{display:none}
+html[data-theme="comic"] [data-layout="quote"] blockquote::after{content:"";position:absolute;inset-block-end:-46px;inset-inline-start:120px;width:60px;height:46px;background:#111;clip-path:polygon(0 0,100% 0,10% 100%)}
+html[data-theme="comic"] [data-layout="quote"] cite{border-top:0;margin-block-start:72px;padding-inline-start:40px}
+@A(comic) :is(h1,h2){letter-spacing:var(--ls-display)}
+@T(comic){isolation:isolate}
+@T(comic)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(#111 22%,transparent 24%) 0 0/26px 26px;opacity:.12;-webkit-mask:radial-gradient(ellipse 70% 70% at 85% 20%,#000,transparent 70%);mask:radial-gradient(ellipse 70% 70% at 85% 20%,#000,transparent 70%)}
+@T(comic)::after{content:"";position:absolute;inset:34px;z-index:-1;pointer-events:none;border:6px solid #111}
+/* /THEME */

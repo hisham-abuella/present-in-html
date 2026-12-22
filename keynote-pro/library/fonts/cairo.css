@@ -1,0 +1,4 @@
+/* FONTS:cairo | Cairo (EN + AR) | https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap */
+html[data-fonts="cairo"]{--f-display:"Cairo",Arial,sans-serif;--f-body:"Cairo",Arial,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.01em;--em-style:normal}
+:root[data-fonts="cairo"]{--f-ar-d:"Cairo",Tahoma,sans-serif;--f-ar-b:"Cairo",Tahoma,sans-serif;--w-display-ar:700}
+/* /FONTS */

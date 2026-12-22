@@ -81,3 +81,17 @@
 [data-layout="formula"] .terms dt sub{font-size:max(28px,.6em);line-height:0}
 [data-layout="formula"] .terms dd{margin:0;color:var(--ink2)}
 [data-layout="formula"] .example{margin-block-end:auto;margin-block-start:36px;font:calc(32px*var(--fit))/1.4 var(--f-mono);color:var(--ink2)}
+/* bento: a grid of tiles, the first one large (features, KPIs, a product tour); .wide spans two columns */
+[data-layout="bento"] h2{margin-block-end:36px}
+[data-layout="bento"] .bento{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);grid-auto-flow:dense;gap:28px}
+[data-layout="bento"] .tile{position:relative;overflow:hidden;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:32px 36px;background:var(--bg2);border-radius:var(--radius);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
+[data-layout="bento"] .tile:first-child{grid-column:span 2;grid-row:span 2}
+[data-layout="bento"] .tile.wide{grid-column:span 2}
+[data-layout="bento"] .tile b{font:var(--w-display) calc(64px*var(--fit))/1 var(--f-display);letter-spacing:var(--ls-display);color:var(--brand-text)}
+[data-layout="bento"] .tile:first-child b{font-size:calc(120px*var(--fit))}
+[data-layout="bento"] .tile h3{margin:0;font-size:max(28px,calc(38px*var(--fit)));line-height:1.15}
+[data-layout="bento"] .tile p{margin:0;font-size:max(28px,calc(28px*var(--fit)));line-height:1.3;color:var(--ink2)}
+[data-layout="bento"] .tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+[data-layout="bento"] .tile:has(>img){isolation:isolate;color:var(--on-image,#fff);background:#000}
+[data-layout="bento"] .tile:has(>img)::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 35%,rgba(0,0,0,.72))}
+[data-layout="bento"] .tile:has(>img) :is(p,b,h3){color:inherit}

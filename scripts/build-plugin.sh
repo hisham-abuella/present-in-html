@@ -6,7 +6,7 @@
 #   scripts/build-plugin.sh --check   exit 1 if the plugin is out of date (for CI or a pre-commit hook)
 #
 #   present-in-html/scripts/      check.mjs, add-look.mjs, assemble.mjs, upgrade.mjs, looks.mjs
-#   present-in-html/assets/       template.html, library/ (theme and font CSS + looks.json), examples/beyond-slides.html,
+#   present-in-html/assets/       template.html, library/ (theme and font CSS + looks.json, embeddable fonts in fonts/files), examples/beyond-slides.html,
 #                                 images/ (the video the model deck plays)
 #   present-in-html/references/   manual.md (the engine README without its developer sections), looks.md (generated)
 #   edit-deck/assets/             editor.html
@@ -19,11 +19,13 @@ P="$STAGE/present-in-html"; E="$STAGE/edit-deck"
 mkdir -p "$P/scripts" "$P/assets/library/themes" "$P/assets/library/fonts" "$P/assets/examples" "$P/assets/images" "$P/references" "$E/assets"
 
 cd "$SRC"
-cp -p check.mjs tools/add-look.mjs tools/assemble.mjs tools/upgrade.mjs tools/looks.mjs "$P/scripts/"
+cp -p check.mjs tools/add-look.mjs tools/assemble.mjs tools/upgrade.mjs tools/looks.mjs tools/pptx.mjs tools/add-3d.mjs tools/kp3d.js "$P/scripts/"
+mkdir -p "$P/assets/vendor/three" && cp -p vendor/three/three.core.js vendor/three/three.module.js vendor/three/LICENSE "$P/assets/vendor/three/"   # pinned, reviewed three.js r188 for add-3d.mjs
 cp -p template.html "$P/assets/"
 cp -p library/looks.json "$P/assets/library/"
 cp -p library/themes/*.css "$P/assets/library/themes/"
-cp -p library/fonts/*.css "$P/assets/library/fonts/"
+cp -p library/fonts/*.css library/fonts/embed.json "$P/assets/library/fonts/"
+mkdir -p "$P/assets/library/fonts/files" && cp -p library/fonts/files/* "$P/assets/library/fonts/files/"   # embeddable OFL fonts + licences
 # One model deck: live demos on slides (the template already shows every layout once). Its media move to assets/images/.
 for a in $(grep -oE '\.\./assets/[A-Za-z0-9._-]+' examples/beyond-slides.html | sort -u); do cp -p "${a#../}" "$P/assets/images/"; done
 sed 's#\.\./assets/#../images/#g' examples/beyond-slides.html > "$P/assets/examples/beyond-slides.html"
@@ -35,7 +37,7 @@ cp "$ROOT/LICENSE" "$ROOT/plugins/present-in-html/LICENSE"
 for d in "$SKILLS"/*/; do cp "$ROOT/LICENSE" "$d/LICENSE"; done
 
 # Generated parts only; SKILL.md, LICENSE, references/engine.md and each skill's own scripts/ are edited in place.
-GEN=(present-in-html/scripts present-in-html/assets present-in-html/references/manual.md present-in-html/references/looks.md edit-deck/assets)
+GEN=(present-in-html/scripts present-in-html/assets present-in-html/references/manual.md present-in-html/references/looks.md present-in-html/references/layouts edit-deck/assets)
 if [ "${1:-}" = "--check" ]; then
     bad=0; for g in "${GEN[@]}"; do diff -rq "$STAGE/$g" "$SKILLS/$g" >/dev/null 2>&1 || { echo "out of date: $g"; bad=1; }; done
     [ -e "$SKILLS/present-in-html/keynote-pro" ] && { echo "stale: present-in-html/keynote-pro (old layout)"; bad=1; }

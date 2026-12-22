@@ -1,0 +1,26 @@
+/* Library theme source. tools/build-library.mjs expands the macros into ../<id>.css.
+   @C(id) = content slides, @T(id) = title/section/closing, @A(id) = every slide, @IMG:key = an SVG made in build-library.mjs, @SVG[<svg ...>]SVG@ = your own inline SVG. */
+/* ---------- 31 hud: aerospace, drone and operations engineer ---------- */
+/* THEME:hud | HUD | #3DFFC5 | https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Saira:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap */
+html[data-theme="hud"]{
+  --bg:#06131A; --bg2:#0B2029; --ink:#D8FFF4; --ink2:#8FC2B4; --rule:#1C3B44; --rule-strong:#3DFFC5;
+  --brand:#3DFFC5; --brand-text:#3DFFC5; --on-brand:#06131A;
+  --hero-bg:#030B10; --hero-ink:#D8FFF4; --hero-ink2:#8FC2B4; --hero-rule:#1C3B44; --hero-brand:#FFB020;
+  --bleed-bg:#3DFFC5; --bleed-ink:#06131A;
+  --f-display:"Orbitron","Arial Black",Arial,sans-serif; --f-body:"Saira","Helvetica Neue",Arial,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --w-display:700; --ls-display:0.02em; --em-style:normal;
+  --radius:0px; --chart-radius:0px; --rule-w:1px; --letterbox:#01070A;
+  --s1:#3DFFC5; --s2:#FFB020; --s3:#5D8A8F; --muted-bar:#1F4650; --hot:#FFB020; --hot-text:#FFB020;
+  --code-bg:#030B10; --code-ink:#D8FFF4; --c-kw:#3DFFC5; --c-str:#FFD98A; --c-num:#FFB020; --c-com:#6F9A97; --c-fn:#8CD8FF;
+}
+@A(hud) .label{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.14em}
+@A(hud) .label::before{content:"[ ";color:var(--brand-text)}@A(hud) .label::after{content:" ]";color:var(--brand-text)}
+@C(hud){isolation:isolate}
+@C(hud)::before{content:"";position:absolute;inset:34px;z-index:-1;pointer-events:none;
+  background:linear-gradient(var(--brand),var(--brand)) 0 0/56px 3px,linear-gradient(var(--brand),var(--brand)) 0 0/3px 56px,linear-gradient(var(--brand),var(--brand)) 100% 0/56px 3px,linear-gradient(var(--brand),var(--brand)) 100% 0/3px 56px,linear-gradient(var(--brand),var(--brand)) 0 100%/56px 3px,linear-gradient(var(--brand),var(--brand)) 0 100%/3px 56px,linear-gradient(var(--brand),var(--brand)) 100% 100%/56px 3px,linear-gradient(var(--brand),var(--brand)) 100% 100%/3px 56px;background-repeat:no-repeat;opacity:.7}
+@C(hud)::after{content:"";position:absolute;top:200px;bottom:200px;inset-inline-start:52px;width:18px;z-index:-1;pointer-events:none;background:repeating-linear-gradient(var(--rule-strong) 0 2px,transparent 2px 40px),repeating-linear-gradient(var(--rule-strong) 0 2px,transparent 2px 10px) 10px 0/8px 100% no-repeat;background-size:18px 100%,8px 100%;background-repeat:no-repeat;opacity:.35}
+@C(hud) .stat{border-top:0;border-inline-start:3px solid var(--brand);padding:8px 0 8px 28px;background:linear-gradient(90deg,color-mix(in srgb,var(--brand) 10%,transparent),transparent 70%)}
+@C(hud) .stat b{font-family:var(--f-mono);font-weight:500}
+@T(hud){isolation:isolate}
+@T(hud)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:@SVG[<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'><g fill='none' stroke='#3DFFC5' stroke-opacity='.22' stroke-width='2'><circle cx='1500' cy='420' r='260'/><circle cx='1500' cy='420' r='170'/><path d='M1500 120V260M1500 580V720M1200 420H1340M1660 420H1800'/><path d='M1240 420a260 260 0 0 1 60-166' stroke-opacity='.6' stroke-width='6'/></g></svg>]SVG@ no-repeat center/cover}
+/* /THEME */

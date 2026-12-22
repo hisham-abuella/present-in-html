@@ -1,0 +1,3 @@
+/* FONTS:lilita | Lilita One / Figtree / DM Mono | https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap */
+html[data-fonts="lilita"]{--f-display:"Lilita One","Arial Black",Arial,sans-serif;--f-body:"Figtree","Helvetica Neue",Arial,sans-serif;--f-mono:"DM Mono",ui-monospace,Menlo,monospace;--w-display:400;--ls-display:0.01em;--em-style:normal}
+/* /FONTS */

@@ -164,6 +164,30 @@ html[data-theme="studio"]{
 /* /THEME */
 
 /* LIBRARY:THEMES:START */
+/* ---------- 27 arcade: game developer / indie studio ---------- */
+/* THEME:arcade | Arcade | #FF6FB5 | https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap */
+html[data-theme="arcade"]{
+  --bg:#0B0820; --bg2:#17123A; --ink:#F4F1FF; --ink2:#B9B2E0; --rule:#2E2766; --rule-strong:#F4F1FF;
+  --brand:#FF6FB5; --brand-text:#FF6FB5; --on-brand:#0B0820;
+  --hero-bg:#05030F; --hero-ink:#F4F1FF; --hero-ink2:#B9B2E0; --hero-rule:#2E2766; --hero-brand:#FFE14D;
+  --bleed-bg:#FF6FB5; --bleed-ink:#0B0820;
+  --f-display:"Pixelify Sans","Courier New",monospace; --f-body:"Space Grotesk","Helvetica Neue",Arial,sans-serif; --f-mono:"Space Mono",ui-monospace,Menlo,monospace;
+  --w-display:700; --ls-display:0.01em; --em-style:normal;
+  --radius:0px; --chart-radius:0px; --rule-w:4px; --letterbox:#020108;
+  --s1:#FF6FB5; --s2:#4DE1FF; --s3:#8A84B8; --muted-bar:#3A3370; --hot:#FFE14D; --hot-text:#FFE14D;
+  --code-bg:#05030F; --code-ink:#F4F1FF; --c-kw:#FF6FB5; --c-str:#7CF29A; --c-num:#FFE14D; --c-com:#8A84B8; --c-fn:#4DE1FF;
+}
+html[data-theme="arcade"] .slide{isolation:isolate}
+html[data-theme="arcade"] .slide::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.22) 3px 4px),radial-gradient(ellipse 80% 75% at 50% 50%,transparent 60%,rgba(0,0,0,.45))}
+html[data-theme="arcade"] .slide :is(h1,h2){text-shadow:0 0 18px color-mix(in srgb,var(--brand) 45%,transparent)}
+html[data-theme="arcade"] .slide .label::before{content:"\25B6  ";color:var(--hot)}
+html[data-theme="arcade"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::before{content:"";position:absolute;inset:34px;z-index:-1;pointer-events:none;border:4px solid var(--rule);clip-path:polygon(0 12px,12px 12px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 12px) calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 12px),0 calc(100% - 12px))}
+html[data-theme="arcade"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col,.tile,.opts li){border-radius:0}
+html[data-theme="arcade"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .kp-foot span:last-child::before{content:"STAGE "}
+html[data-theme="arcade"] .slide[data-layout="title"]::before{content:"PRESS START";position:absolute;inset-inline-end:120px;top:96px;font:400 32px/1 var(--f-display);letter-spacing:.12em;color:var(--hero-brand);animation:arcade-blink 1.1s steps(1) infinite}
+html[data-theme="arcade"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){background:radial-gradient(ellipse 60% 45% at 50% 120%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 70%),var(--bg)}
+@keyframes arcade-blink{50%{opacity:0}}
+/* /THEME */
 /* ---------- 26 archive: historian / museum curator ---------- */
 /* THEME:archive | Archive | #2C4A6E | https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,600;0,700;1,500&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Fragment+Mono&display=swap */
 html[data-theme="archive"]{
@@ -184,6 +208,31 @@ html[data-theme="archive"] .slide:not(:is([data-layout="title"],[data-layout="se
 html[data-theme="archive"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .kp-foot{border-top:3px double var(--ink2);padding-top:12px}
 html[data-theme="archive"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
 html[data-theme="archive"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent 84px,color-mix(in srgb,var(--hero-brand) 45%,transparent) 84px 85px,transparent 85px),repeating-linear-gradient(transparent 0 71px,color-mix(in srgb,var(--hero-ink) 8%,transparent) 71px 72px)}
+/* /THEME */
+/* ---------- 29 arena: esports and tournament organiser ---------- */
+/* THEME:arena | Arena | #22D3EE | https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Exo+2:wght@400;500;600;700&family=Share+Tech+Mono&display=swap */
+html[data-theme="arena"]{
+  --bg:#0A0E1A; --bg2:#121A2E; --ink:#EAF2FF; --ink2:#9FB0CC; --rule:#24304A; --rule-strong:#EAF2FF;
+  --brand:#22D3EE; --brand-text:#22D3EE; --on-brand:#0A0E1A;
+  --hero-bg:#05070F; --hero-ink:#EAF2FF; --hero-ink2:#9FB0CC; --hero-rule:#24304A; --hero-brand:#FF5C93;
+  --bleed-bg:#22D3EE; --bleed-ink:#0A0E1A;
+  --f-display:"Chakra Petch","Arial Narrow",Arial,sans-serif; --f-body:"Exo 2","Helvetica Neue",Arial,sans-serif; --f-mono:"Share Tech Mono",ui-monospace,Menlo,monospace;
+  --w-display:700; --ls-display:0.005em; --em-style:normal;
+  --radius:0px; --chart-radius:0px; --rule-w:2px; --letterbox:#020309;
+  --s1:#22D3EE; --s2:#FF3D7F; --s3:#6B7A99; --muted-bar:#2A3654; --hot:#FF3D7F; --hot-text:#FF5C93;
+  --code-bg:#05070F; --code-ink:#EAF2FF; --c-kw:#FF5C93; --c-str:#7CF2C2; --c-num:#FFD166; --c-com:#7F8EAD; --c-fn:#22D3EE;
+}
+html[data-theme="arena"] .slide :is(h1,h2){text-transform:uppercase}
+html[data-theme="arena"] .slide .label{text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])){isolation:isolate}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::before{content:"";position:absolute;top:0;inset-inline:0;height:10px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,var(--s1) 0 48%,transparent 48% 52%,var(--s2) 52%)}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col,.tile){background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--bg2)),var(--bg2));clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,28px 100%,0 calc(100% - 28px))}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat{border-top:0;padding:28px 32px}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat b{color:var(--brand-text)}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat:nth-child(even) b{color:var(--hot-text)}
+html[data-theme="arena"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .col{padding:28px 32px}
+html[data-theme="arena"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){background:linear-gradient(115deg,color-mix(in srgb,var(--s1) 22%,transparent) 0 30%,transparent 30% 70%,color-mix(in srgb,var(--s2) 22%,transparent) 70%),var(--bg)}
+html[data-theme="arena"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]) :is(h1,h2){text-shadow:0 0 28px color-mix(in srgb,var(--brand) 55%,transparent)}
 /* /THEME */
 /* ---------- 18 blueprint: civil / structural / mechanical engineer ---------- */
 /* THEME:blueprint | Blueprint | #1558B0 | https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Archivo:wght@400;500;600;700&family=Azeret+Mono:wght@400;500;700&display=swap */
@@ -218,10 +267,10 @@ html[data-theme="campaign"]{
   --s1:#B5124F; --s2:#1A0A12; --s3:#E0A800; --muted-bar:#EBC3D3; --hot:#B5124F; --hot-text:#B5124F;
   --code-bg:#1A0A12; --code-ink:#FFEFF5; --c-kw:#FFE45E; --c-str:#9BE3B5; --c-num:#FF9EC0; --c-com:#BFA0AE; --c-fn:#9CC9F2;
 }
-html[data-theme="campaign"] .slide .label{display:inline-block;align-self:flex-start;justify-self:start;background:#FFE45E;color:#1A0A12;padding:8px 22px;transform:translateY(12px) rotate(-1.5deg);transform-origin:0 0;margin-block-end:40px;font-weight:500}
+html[data-theme="campaign"] .slide .label{display:inline-block;align-self:flex-start;justify-self:start;background:#FFE45E;color:#1A0A12;padding:8px 22px;transform:translateY(20px) rotate(-1.5deg);transform-origin:0 0;margin-block-end:40px;font-weight:500}
 html[data-theme="campaign"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .kp-foot{border-top:3px solid var(--ink);padding-top:12px}
 html[data-theme="campaign"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]) h1{font-size:calc(124px*var(--fh))}
-html[data-theme="campaign"][dir="rtl"] .label,html[data-theme="campaign"] [dir="rtl"] .label{transform:translate(-4px,12px) rotate(1.5deg);transform-origin:100% 0}
+html[data-theme="campaign"][dir="rtl"] .label,html[data-theme="campaign"] [dir="rtl"] .label{transform:translate(-4px,20px) rotate(1.5deg);transform-origin:100% 0}
 html[data-theme="campaign"] .slide[data-layout="big-number"] .big{-webkit-text-stroke:0}
 html[data-theme="campaign"] .slide[data-layout="ask"] .amount b{font-size:calc(220px*var(--fit))} /* the extended display face is about 35% wider; 300px pushes a 3-digit amount out of its column */
 /* /THEME */
@@ -304,6 +353,33 @@ html[data-theme="clinic"] .slide:not(:is([data-layout="title"],[data-layout="sec
 html[data-theme="clinic"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
 html[data-theme="clinic"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset-inline:0;bottom:0;height:96px;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='240' viewBox='0 0 1920 240'><path d='M0 130 H110 l16 -14 l20 14 H190 l12 14 l16 -110 l18 150 l14 -54 H300 l26 -26 l26 26 H420 M480 130 H590 l16 -14 l20 14 H670 l12 14 l16 -110 l18 150 l14 -54 H780 l26 -26 l26 26 H900 M960 130 H1070 l16 -14 l20 14 H1150 l12 14 l16 -110 l18 150 l14 -54 H1260 l26 -26 l26 26 H1380 M1440 130 H1550 l16 -14 l20 14 H1630 l12 14 l16 -110 l18 150 l14 -54 H1740 l26 -26 l26 26 H1860' fill='none' stroke='%237DE0D2' stroke-width='4' stroke-opacity='.55' stroke-linejoin='round'/></svg>") no-repeat 0 100%/100% 100%}
 /* /THEME */
+/* ---------- 30 comic: children's author, storyteller, illustrator ---------- */
+/* THEME:comic | Comic | #E0241B | https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Courier+Prime:wght@400;700&display=swap */
+html[data-theme="comic"]{
+  --bg:#FFF8E7; --bg2:#FFEFC2; --ink:#111111; --ink2:#3D3A33; --rule:#111111; --rule-strong:#111111;
+  --brand:#E0241B; --brand-text:#B8170F; --on-brand:#FFFFFF;
+  --hero-bg:#FFD23F; --hero-ink:#111111; --hero-ink2:#3A3000; --hero-rule:#111111; --hero-brand:#9E120B;
+  --bleed-bg:#E0241B; --bleed-ink:#FFFFFF;
+  --f-display:"Bangers","Impact","Arial Black",sans-serif; --f-body:"Comic Neue","Trebuchet MS",Arial,sans-serif; --f-mono:"Courier Prime","Courier New",monospace;
+  --w-display:400; --ls-display:0.03em; --em-style:normal;
+  --radius:4px; --chart-radius:0px; --rule-w:4px; --letterbox:#1A1A1A;
+  --s1:#E0241B; --s2:#1D5FD1; --s3:#8A8578; --muted-bar:#D9CFB4; --hot:#1D5FD1; --hot-text:#1A54BA;
+  --code-bg:#111111; --code-ink:#FFF8E7; --c-kw:#FF8A80; --c-str:#B9F27C; --c-num:#FFD23F; --c-com:#A5A091; --c-fn:#8CB8FF;
+}
+html[data-theme="comic"] .slide .slide{font-weight:700}
+html[data-theme="comic"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col,.tile,.mat){border:4px solid #111;box-shadow:8px 8px 0 #111;border-radius:4px}
+html[data-theme="comic"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.col,.stat,.tile:not(:has(>img))){background:#fff}html[data-theme="comic"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .col,html[data-theme="comic"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat{padding:24px 28px}
+html[data-theme="comic"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat{border-top:4px solid #111}
+html[data-theme="comic"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .label{display:inline-block;align-self:flex-start;background:#FFD23F;border:3px solid #111;padding:2px 14px;font-weight:700;text-transform:uppercase}
+html[data-theme="comic"] [data-layout="quote"] blockquote{background:#fff;border:5px solid #111;border-radius:48px;padding:48px 64px;box-shadow:10px 10px 0 #111}
+html[data-theme="comic"] [data-layout="quote"] blockquote::before{display:none}
+html[data-theme="comic"] [data-layout="quote"] blockquote::after{content:"";position:absolute;inset-block-end:-46px;inset-inline-start:120px;width:60px;height:46px;background:#111;clip-path:polygon(0 0,100% 0,10% 100%)}
+html[data-theme="comic"] [data-layout="quote"] cite{border-top:0;margin-block-start:72px;padding-inline-start:40px}
+html[data-theme="comic"] .slide :is(h1,h2){letter-spacing:var(--ls-display)}
+html[data-theme="comic"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
+html[data-theme="comic"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(#111 22%,transparent 24%) 0 0/26px 26px;opacity:.12;-webkit-mask:radial-gradient(ellipse 70% 70% at 85% 20%,#000,transparent 70%);mask:radial-gradient(ellipse 70% 70% at 85% 20%,#000,transparent 70%)}
+html[data-theme="comic"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::after{content:"";position:absolute;inset:34px;z-index:-1;pointer-events:none;border:6px solid #111}
+/* /THEME */
 /* ---------- 2 commit: software engineer ---------- */
 /* THEME:commit | Commit | #B79CFF | https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;700&display=swap */
 html[data-theme="commit"]{
@@ -362,6 +438,51 @@ html[data-theme="estate"] .slide:not(:is([data-layout="title"],[data-layout="sec
 html[data-theme="estate"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::after{content:"";position:absolute;bottom:0;inset-inline-end:120px;width:360px;height:44px;z-index:-1;pointer-events:none;opacity:.9;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='44' viewBox='0 0 360 44'><path d='M0 43H360M10 43V22H36V43M36 43V10H70V43M70 43V28H92V43M110 43V16L132 2L154 16V43M176 43V24H214V43M214 43V8H246V43M262 43V30H288V43M300 43V18H330V43' fill='none' stroke='%238A5A1F' stroke-opacity='.5' stroke-width='1.5'/></svg>") no-repeat 100% 100%/100% 100%}
 html[data-theme="estate"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .kp-foot{border-top:1px solid var(--rule);padding-top:12px;max-width:calc(100% - 480px)}
 html[data-theme="estate"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset-inline:0;bottom:0;height:90px;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='90' viewBox='0 0 1920 90'><g transform='scale(1 .3)'><path d='M0 299H1920M60 299V180H150V299M150 299V120H250V299M250 299V210H320V299M420 299V150L470 90L520 150V299M600 299V200H720V299M720 299V90H830V299M900 299V230H980V299M1060 299V140H1170V299M1170 299V190H1240V299M1320 299V110L1380 50L1440 110V299M1520 299V220H1620V299M1620 299V130H1710V299M1760 299V200H1850V299M1010 150h50M740 120h60M740 170h60M740 220h60M170 160h60M170 210h60' fill='none' stroke='%23E3B873' stroke-opacity='.32' stroke-width='2' vector-effect='non-scaling-stroke'/></g></svg>") no-repeat 0 100%/100% 100%}
+/* /THEME */
+/* ---------- 28 handheld: toy and consumer product designer ---------- */
+/* THEME:handheld | Handheld | #FFD400 | https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500&display=swap */
+html[data-theme="handheld"]{
+  --bg:#F2F0E6; --bg2:#E4E1D3; --ink:#1C1C1A; --ink2:#55544D; --rule:#CFCBB8; --rule-strong:#1C1C1A;
+  --brand:#1C1C1A; --brand-text:#1C1C1A; --on-brand:#FFD400;
+  --hero-bg:#FFD400; --hero-ink:#1C1C1A; --hero-ink2:#4A4200; --hero-rule:#1C1C1A; --hero-brand:#1C1C1A;
+  --bleed-bg:#FFD400; --bleed-ink:#1C1C1A;
+  --f-display:"Rubik","Helvetica Neue",Arial,sans-serif; --f-body:"Rubik","Helvetica Neue",Arial,sans-serif; --f-mono:"Martian Mono",ui-monospace,Menlo,monospace;
+  --w-display:800; --ls-display:-0.02em; --em-style:normal;
+  --radius:22px; --chart-radius:6px; --rule-w:3px; --letterbox:#14140F;
+  --s1:#1C1C1A; --s2:#E0B400; --s3:#9B978A; --muted-bar:#CFCBB8; --hot:#C2410C; --hot-text:#B03A0A;
+  --code-bg:#1C1C1A; --code-ink:#F2F0E6; --c-kw:#FFD400; --c-str:#B8E07A; --c-num:#FFB27A; --c-com:#A8A596; --c-fn:#9CC9FF;
+}
+html[data-theme="handheld"] .slide :is(h1,h2) em{-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:currentColor;color:var(--ink);margin-inline-end:0;padding-inline-end:0;background:linear-gradient(transparent 58%,#FFD400 58%,#FFD400 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html[data-theme="handheld"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]) :is(h1,h2) em{background:linear-gradient(transparent 58%,#FFFFFF 58%,#FFFFFF 92%,transparent 92%)}
+html[data-theme="handheld"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .label{display:inline-block;align-self:flex-start;background:#FFD400;color:#1C1C1A;padding:4px 14px;border-radius:999px;font-weight:600}
+html[data-theme="handheld"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col,.tile,.opts li,.mat){border-radius:var(--radius)}
+html[data-theme="handheld"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .kp-foot span:first-child::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:#C2410C;margin-inline-end:12px;vertical-align:0}
+html[data-theme="handheld"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
+html[data-theme="handheld"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset-block-end:80px;inset-inline-end:120px;width:300px;height:180px;z-index:-1;pointer-events:none;opacity:.9;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 180'><g fill='%231C1C1A'><rect x='30' y='70' width='90' height='30' rx='6'/><rect x='60' y='40' width='30' height='90' rx='6'/><circle cx='210' cy='105' r='26'/><circle cx='262' cy='70' r='26'/></g></svg>") no-repeat center/contain}
+/* /THEME */
+/* ---------- 31 hud: aerospace, drone and operations engineer ---------- */
+/* THEME:hud | HUD | #3DFFC5 | https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Saira:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap */
+html[data-theme="hud"]{
+  --bg:#06131A; --bg2:#0B2029; --ink:#D8FFF4; --ink2:#8FC2B4; --rule:#1C3B44; --rule-strong:#3DFFC5;
+  --brand:#3DFFC5; --brand-text:#3DFFC5; --on-brand:#06131A;
+  --hero-bg:#030B10; --hero-ink:#D8FFF4; --hero-ink2:#8FC2B4; --hero-rule:#1C3B44; --hero-brand:#FFB020;
+  --bleed-bg:#3DFFC5; --bleed-ink:#06131A;
+  --f-display:"Orbitron","Arial Black",Arial,sans-serif; --f-body:"Saira","Helvetica Neue",Arial,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --w-display:700; --ls-display:0.02em; --em-style:normal;
+  --radius:0px; --chart-radius:0px; --rule-w:1px; --letterbox:#01070A;
+  --s1:#3DFFC5; --s2:#FFB020; --s3:#5D8A8F; --muted-bar:#1F4650; --hot:#FFB020; --hot-text:#FFB020;
+  --code-bg:#030B10; --code-ink:#D8FFF4; --c-kw:#3DFFC5; --c-str:#FFD98A; --c-num:#FFB020; --c-com:#6F9A97; --c-fn:#8CD8FF;
+}
+html[data-theme="hud"] .slide .label{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.14em}
+html[data-theme="hud"] .slide .label::before{content:"[ ";color:var(--brand-text)}html[data-theme="hud"] .slide .label::after{content:" ]";color:var(--brand-text)}
+html[data-theme="hud"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])){isolation:isolate}
+html[data-theme="hud"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::before{content:"";position:absolute;inset:34px;z-index:-1;pointer-events:none;
+  background:linear-gradient(var(--brand),var(--brand)) 0 0/56px 3px,linear-gradient(var(--brand),var(--brand)) 0 0/3px 56px,linear-gradient(var(--brand),var(--brand)) 100% 0/56px 3px,linear-gradient(var(--brand),var(--brand)) 100% 0/3px 56px,linear-gradient(var(--brand),var(--brand)) 0 100%/56px 3px,linear-gradient(var(--brand),var(--brand)) 0 100%/3px 56px,linear-gradient(var(--brand),var(--brand)) 100% 100%/56px 3px,linear-gradient(var(--brand),var(--brand)) 100% 100%/3px 56px;background-repeat:no-repeat;opacity:.7}
+html[data-theme="hud"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::after{content:"";position:absolute;top:200px;bottom:200px;inset-inline-start:52px;width:18px;z-index:-1;pointer-events:none;background:repeating-linear-gradient(var(--rule-strong) 0 2px,transparent 2px 40px),repeating-linear-gradient(var(--rule-strong) 0 2px,transparent 2px 10px) 10px 0/8px 100% no-repeat;background-size:18px 100%,8px 100%;background-repeat:no-repeat;opacity:.35}
+html[data-theme="hud"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat{border-top:0;border-inline-start:3px solid var(--brand);padding:8px 0 8px 28px;background:linear-gradient(90deg,color-mix(in srgb,var(--brand) 10%,transparent),transparent 70%)}
+html[data-theme="hud"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat b{font-family:var(--f-mono);font-weight:500}
+html[data-theme="hud"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
+html[data-theme="hud"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'><g fill='none' stroke='%233DFFC5' stroke-opacity='.22' stroke-width='2'><circle cx='1500' cy='420' r='260'/><circle cx='1500' cy='420' r='170'/><path d='M1500 120V260M1500 580V720M1200 420H1340M1660 420H1800'/><path d='M1240 420a260 260 0 0 1 60-166' stroke-opacity='.6' stroke-width='6'/></g></svg>") no-repeat center/cover}
 /* /THEME */
 /* ---------- 5 labbook: medical / scientific researcher ---------- */
 /* THEME:labbook | Lab book | #5B3A9B | https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap */
@@ -553,6 +674,29 @@ html[data-theme="pitchside"] .slide:not(:is([data-layout="title"],[data-layout="
 html[data-theme="pitchside"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
 html[data-theme="pitchside"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'><g fill='%23FFFFFF' fill-opacity='.045'><rect x='0' y='0' width='160' height='1080'/><rect x='320' y='0' width='160' height='1080'/><rect x='640' y='0' width='160' height='1080'/><rect x='960' y='0' width='160' height='1080'/><rect x='1280' y='0' width='160' height='1080'/><rect x='1600' y='0' width='160' height='1080'/></g><g fill='none' stroke='%23FFFFFF' stroke-opacity='.2' stroke-width='5'><path d='M1800 0 V1080'/><circle cx='1800' cy='540' r='210'/></g><circle cx='1800' cy='540' r='10' fill='%23FFFFFF' fill-opacity='.3'/></svg>") no-repeat 0 0/100% 100%}
 /* /THEME */
+/* ---------- 33 quizshow: quiz host, trainer, team-building facilitator ---------- */
+/* THEME:quizshow | Quiz Show | #FFC93C | https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap */
+html[data-theme="quizshow"]{
+  --bg:#1A0B3D; --bg2:#26125A; --ink:#FFFFFF; --ink2:#C9BDF2; --rule:#3E2A7A; --rule-strong:#FFFFFF;
+  --brand:#FFC93C; --brand-text:#FFC93C; --on-brand:#1A0B3D;
+  --hero-bg:#12062E; --hero-ink:#FFFFFF; --hero-ink2:#C9BDF2; --hero-rule:#3E2A7A; --hero-brand:#FFC93C;
+  --bleed-bg:#FFC93C; --bleed-ink:#1A0B3D;
+  --f-display:"Lilita One","Arial Black",Arial,sans-serif; --f-body:"Figtree","Helvetica Neue",Arial,sans-serif; --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --w-display:400; --ls-display:0.01em; --em-style:normal;
+  --radius:18px; --chart-radius:8px; --rule-w:2px; --letterbox:#0A0320;
+  --s1:#FFC93C; --s2:#2EE6A6; --s3:#8F7FD1; --muted-bar:#3E2A7A; --hot:#FF5A8A; --hot-text:#FF7AA2;
+  --code-bg:#12062E; --code-ink:#FFFFFF; --c-kw:#FFC93C; --c-str:#2EE6A6; --c-num:#FF7AA2; --c-com:#9C8FD6; --c-fn:#8FD3FF;
+}
+html[data-theme="quizshow"] .slide :is(h1,h2){letter-spacing:var(--ls-display)}
+html[data-theme="quizshow"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])){isolation:isolate}
+html[data-theme="quizshow"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::before{content:"\2665\2002\2665\2002\2665";position:absolute;top:34px;inset-inline-end:120px;z-index:-1;pointer-events:none;font:400 28px/1 var(--f-body);letter-spacing:.1em;color:var(--hot-text)}
+html[data-theme="quizshow"] [data-layout="quiz"] .opts li{border-radius:var(--radius)}
+html[data-theme="quizshow"] .kp-live .kb[data-kb="reveal"].is-on li[data-correct]{box-shadow:0 0 0 4px var(--brand),0 0 40px color-mix(in srgb,var(--brand) 55%,transparent)}
+html[data-theme="quizshow"] [data-layout="quiz"] .opts li[data-correct]::after{content:"+100";margin-inline-start:auto;padding-inline-start:24px;font:400 36px/1 var(--f-display);color:var(--on-brand)}
+html[data-theme="quizshow"] .kp-live .kb[data-kb="reveal"]:not(.is-on) li[data-correct]::after{opacity:0}
+html[data-theme="quizshow"] [data-layout="section"] .num::before{content:"LEVEL ";font-size:.35em;letter-spacing:.06em;vertical-align:.9em}
+html[data-theme="quizshow"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--brand) 26%,transparent),transparent 55%),repeating-conic-gradient(from 0deg at 50% 120%,color-mix(in srgb,var(--brand) 7%,transparent) 0 6deg,transparent 6deg 12deg),var(--bg)}
+/* /THEME */
 /* ---------- 10 roadmap: product manager ---------- */
 /* THEME:roadmap | Roadmap | #4F46E5 | https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap */
 html[data-theme="roadmap"]{
@@ -632,6 +776,27 @@ html[data-theme="spectrum"] .slide:not(:is([data-layout="title"],[data-layout="s
 html[data-theme="spectrum"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .label::before{content:"CH1";display:inline-block;margin-inline-end:14px;padding:0 10px;background:var(--brand);color:var(--on-brand);font-weight:700;letter-spacing:.04em}
 html[data-theme="spectrum"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
 html[data-theme="spectrum"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset-inline:0;top:150px;height:230px;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='300' viewBox='0 0 1920 300'><path d='M0 150.0L8 154.4L16 158.8L24 163.1L32 167.3L40 171.4L48 175.4L56 179.3L64 182.9L72 186.4L80 189.6L88 192.6L96 195.3L104 197.7L112 199.9L120 201.7L128 203.3L136 204.5L144 205.3L152 205.8L160 206.0L168 205.8L176 205.3L184 204.5L192 203.3L200 201.7L208 199.9L216 197.7L224 195.3L232 192.6L240 189.6L248 186.4L256 182.9L264 179.3L272 175.4L280 171.4L288 167.3L296 163.1L304 158.8L312 154.4L320 150.0L328 145.6L336 141.2L344 136.9L352 132.7L360 128.6L368 124.6L376 120.7L384 117.1L392 113.6L400 110.4L408 107.4L416 104.7L424 102.3L432 100.1L440 98.3L448 96.7L456 95.5L464 94.7L472 94.2L480 94.0L488 94.2L496 94.7L504 95.5L512 96.7L520 98.3L528 100.1L536 102.3L544 104.7L552 107.4L560 110.4L568 113.6L576 117.1L584 120.7L592 124.6L600 128.6L608 132.7L616 136.9L624 141.2L632 145.6L640 150.0L648 154.4L656 158.8L664 163.1L672 167.3L680 171.4L688 175.4L696 179.3L704 182.9L712 186.4L720 189.6L728 192.6L736 195.3L744 197.7L752 199.9L760 201.7L768 203.3L776 204.5L784 205.3L792 205.8L800 206.0L808 205.8L816 205.3L824 204.5L832 203.3L840 201.7L848 199.9L856 197.7L864 195.3L872 192.6L880 189.6L888 186.4L896 182.9L904 179.3L912 175.4L920 171.4L928 167.3L936 163.1L944 158.8L952 154.4L960 150.0L968 145.6L976 141.2L984 136.9L992 132.7L1000 128.6L1008 124.6L1016 120.7L1024 117.1L1032 113.6L1040 110.4L1048 107.4L1056 104.7L1064 102.3L1072 100.1L1080 98.3L1088 96.7L1096 95.5L1104 94.7L1112 94.2L1120 94.0L1128 94.2L1136 94.7L1144 95.5L1152 96.7L1160 98.3L1168 100.1L1176 102.3L1184 104.7L1192 107.4L1200 110.4L1208 113.6L1216 117.1L1224 120.7L1232 124.6L1240 128.6L1248 132.7L1256 136.9L1264 141.2L1272 145.6L1280 150.0L1288 154.4L1296 158.8L1304 163.1L1312 167.3L1320 171.4L1328 175.4L1336 179.3L1344 182.9L1352 186.4L1360 189.6L1368 192.6L1376 195.3L1384 197.7L1392 199.9L1400 201.7L1408 203.3L1416 204.5L1424 205.3L1432 205.8L1440 206.0L1448 205.8L1456 205.3L1464 204.5L1472 203.3L1480 201.7L1488 199.9L1496 197.7L1504 195.3L1512 192.6L1520 189.6L1528 186.4L1536 182.9L1544 179.3L1552 175.4L1560 171.4L1568 167.3L1576 163.1L1584 158.8L1592 154.4L1600 150.0L1608 145.6L1616 141.2L1624 136.9L1632 132.7L1640 128.6L1648 124.6L1656 120.7L1664 117.1L1672 113.6L1680 110.4L1688 107.4L1696 104.7L1704 102.3L1712 100.1L1720 98.3L1728 96.7L1736 95.5L1744 94.7L1752 94.2L1760 94.0L1768 94.2L1776 94.7L1784 95.5L1792 96.7L1800 98.3L1808 100.1L1816 102.3L1824 104.7L1832 107.4L1840 110.4L1848 113.6L1856 117.1L1864 120.7L1872 124.6L1880 128.6L1888 132.7L1896 136.9L1904 141.2L1912 145.6L1920 150.0' fill='none' stroke='%235FD3EE' stroke-width='4' stroke-opacity='.75'/><path d='M0 206.0L8 205.8L16 205.3L24 204.5L32 203.3L40 201.7L48 199.9L56 197.7L64 195.3L72 192.6L80 189.6L88 186.4L96 182.9L104 179.3L112 175.4L120 171.4L128 167.3L136 163.1L144 158.8L152 154.4L160 150.0L168 145.6L176 141.2L184 136.9L192 132.7L200 128.6L208 124.6L216 120.7L224 117.1L232 113.6L240 110.4L248 107.4L256 104.7L264 102.3L272 100.1L280 98.3L288 96.7L296 95.5L304 94.7L312 94.2L320 94.0L328 94.2L336 94.7L344 95.5L352 96.7L360 98.3L368 100.1L376 102.3L384 104.7L392 107.4L400 110.4L408 113.6L416 117.1L424 120.7L432 124.6L440 128.6L448 132.7L456 136.9L464 141.2L472 145.6L480 150.0L488 154.4L496 158.8L504 163.1L512 167.3L520 171.4L528 175.4L536 179.3L544 182.9L552 186.4L560 189.6L568 192.6L576 195.3L584 197.7L592 199.9L600 201.7L608 203.3L616 204.5L624 205.3L632 205.8L640 206.0L648 205.8L656 205.3L664 204.5L672 203.3L680 201.7L688 199.9L696 197.7L704 195.3L712 192.6L720 189.6L728 186.4L736 182.9L744 179.3L752 175.4L760 171.4L768 167.3L776 163.1L784 158.8L792 154.4L800 150.0L808 145.6L816 141.2L824 136.9L832 132.7L840 128.6L848 124.6L856 120.7L864 117.1L872 113.6L880 110.4L888 107.4L896 104.7L904 102.3L912 100.1L920 98.3L928 96.7L936 95.5L944 94.7L952 94.2L960 94.0L968 94.2L976 94.7L984 95.5L992 96.7L1000 98.3L1008 100.1L1016 102.3L1024 104.7L1032 107.4L1040 110.4L1048 113.6L1056 117.1L1064 120.7L1072 124.6L1080 128.6L1088 132.7L1096 136.9L1104 141.2L1112 145.6L1120 150.0L1128 154.4L1136 158.8L1144 163.1L1152 167.3L1160 171.4L1168 175.4L1176 179.3L1184 182.9L1192 186.4L1200 189.6L1208 192.6L1216 195.3L1224 197.7L1232 199.9L1240 201.7L1248 203.3L1256 204.5L1264 205.3L1272 205.8L1280 206.0L1288 205.8L1296 205.3L1304 204.5L1312 203.3L1320 201.7L1328 199.9L1336 197.7L1344 195.3L1352 192.6L1360 189.6L1368 186.4L1376 182.9L1384 179.3L1392 175.4L1400 171.4L1408 167.3L1416 163.1L1424 158.8L1432 154.4L1440 150.0L1448 145.6L1456 141.2L1464 136.9L1472 132.7L1480 128.6L1488 124.6L1496 120.7L1504 117.1L1512 113.6L1520 110.4L1528 107.4L1536 104.7L1544 102.3L1552 100.1L1560 98.3L1568 96.7L1576 95.5L1584 94.7L1592 94.2L1600 94.0L1608 94.2L1616 94.7L1624 95.5L1632 96.7L1640 98.3L1648 100.1L1656 102.3L1664 104.7L1672 107.4L1680 110.4L1688 113.6L1696 117.1L1704 120.7L1712 124.6L1720 128.6L1728 132.7L1736 136.9L1744 141.2L1752 145.6L1760 150.0L1768 154.4L1776 158.8L1784 163.1L1792 167.3L1800 171.4L1808 175.4L1816 179.3L1824 182.9L1832 186.4L1840 189.6L1848 192.6L1856 195.3L1864 197.7L1872 199.9L1880 201.7L1888 203.3L1896 204.5L1904 205.3L1912 205.8L1920 206.0' fill='none' stroke='%23FFB454' stroke-width='4' stroke-opacity='.6'/></svg>") no-repeat 0 0/100% 100%}
+/* /THEME */
+/* ---------- 32 sticker: primary teacher, kids' workshop, playful classroom ---------- */
+/* THEME:sticker | Sticker | #7B3FE4 | https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap */
+html[data-theme="sticker"]{
+  --bg:#FFFDF7; --bg2:#FFF1D6; --ink:#2B2140; --ink2:#5E5577; --rule:#E9DFC8; --rule-strong:#2B2140;
+  --brand:#7B3FE4; --brand-text:#6A2FD4; --on-brand:#FFFFFF;
+  --hero-bg:#6229C9; --hero-ink:#FFFFFF; --hero-ink2:#E6DAFF; --hero-rule:#9A72EC; --hero-brand:#FFD45C;
+  --bleed-bg:#7B3FE4; --bleed-ink:#FFFFFF;
+  --f-display:"Fredoka","Trebuchet MS",Arial,sans-serif; --f-body:"Nunito","Trebuchet MS",Arial,sans-serif; --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --w-display:600; --ls-display:-0.005em; --em-style:normal;
+  --radius:24px; --chart-radius:10px; --rule-w:2px; --letterbox:#1C1530;
+  --s1:#7B3FE4; --s2:#F08C00; --s3:#0CA678; --muted-bar:#E4D9F7; --hot:#E8590C; --hot-text:#B8460A;
+  --code-bg:#2B2140; --code-ink:#FFFDF7; --c-kw:#C9A8FF; --c-str:#9BE7B4; --c-num:#FFD45C; --c-com:#A79DC0; --c-fn:#8FD3FF;
+}
+html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col,.tile:not(:has(>img)),.mat){background:#fff;border:5px solid #fff;border-radius:var(--radius);box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 12%,transparent),0 14px 30px color-mix(in srgb,var(--ink) 12%,transparent)}
+html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col):nth-child(odd){rotate:-1deg}html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col):nth-child(even){rotate:1deg}
+html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col){padding:28px 32px}
+html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat{border-top:5px solid #fff}
+html[data-theme="sticker"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .label{display:inline-block;align-self:flex-start;background:color-mix(in srgb,#FFD45C 75%,transparent);padding:0 14px;font-weight:800}
+html[data-theme="sticker"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
+html[data-theme="sticker"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'><g stroke='%23fff' stroke-width='8'><path d='M1610 150l26 54 60 8-44 42 11 59-53-28-53 28 11-59-44-42 60-8z' fill='%23FFD45C'/><circle cx='1760' cy='420' r='54' fill='%23FF8FB1'/><rect x='1500' y='520' width='120' height='120' rx='28' fill='%235CD6A8' transform='rotate(12 1560 580)'/><circle cx='1700' cy='760' r='38' fill='%238FD3FF'/></g></svg>") no-repeat center/cover}
 /* /THEME */
 /* ---------- 8 thesis: student, thesis defence ---------- */
 /* THEME:thesis | Thesis | #8A1538 | https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Mono:wght@400;500;700&display=swap */
@@ -735,8 +900,15 @@ html[data-fonts="spectral"]{--f-display:"Spectral",Georgia,serif;--f-body:"Publi
 /* /FONTS */
 
 /* LIBRARY:FONTS:START */
+/* FONTS:amiri | Amiri / Plex Sans Arabic (EN + AR, Naskh headings) | https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap */
+html[data-fonts="amiri"]{--f-display:"Amiri",Georgia,serif;--f-body:"IBM Plex Sans","IBM Plex Sans Arabic",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:0;--em-style:italic}
+:root[data-fonts="amiri"]{--f-ar-d:"Amiri","Noto Naskh Arabic",serif;--f-ar-b:"IBM Plex Sans Arabic",Tahoma,sans-serif;--w-display-ar:700}
+/* /FONTS */
 /* FONTS:archivo | Archivo Narrow / Archivo / Azeret Mono | https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Archivo:wght@400;500;600;700&family=Azeret+Mono:wght@400;500;700&display=swap */
 html[data-fonts="archivo"]{--f-display:"Archivo Narrow","Arial Narrow","Helvetica Neue",Arial,sans-serif;--f-body:"Archivo","Helvetica Neue",Arial,sans-serif;--f-mono:"Azeret Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.005em;--em-style:normal}
+/* /FONTS */
+/* FONTS:bangers | Bangers / Comic Neue / Courier Prime | https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Courier+Prime:wght@400;700&display=swap */
+html[data-fonts="bangers"]{--f-display:"Bangers","Impact","Arial Black",sans-serif;--f-body:"Comic Neue","Trebuchet MS",Arial,sans-serif;--f-mono:"Courier Prime","Courier New",monospace;--w-display:400;--ls-display:0.03em;--em-style:normal}
 /* /FONTS */
 /* FONTS:barlow | Barlow Condensed / Barlow | https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap */
 html[data-fonts="barlow"]{--f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--f-body:"Barlow","Helvetica Neue",Arial,sans-serif;--f-mono:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--w-display:700;--ls-display:0.005em;--em-style:normal}
@@ -750,8 +922,15 @@ html[data-fonts="bodoni"]{--f-display:"Bodoni Moda",Didot,Georgia,serif;--f-body
 /* FONTS:bricolage | Bricolage Grotesque / DM Sans | https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap */
 html[data-fonts="bricolage"]{--f-display:"Bricolage Grotesque",Arial,sans-serif;--f-body:"DM Sans",Arial,sans-serif;--f-mono:"DM Mono",ui-monospace,Menlo,monospace;--w-display:800;--ls-display:-0.04em;--em-style:normal}
 /* /FONTS */
+/* FONTS:cairo | Cairo (EN + AR) | https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap */
+html[data-fonts="cairo"]{--f-display:"Cairo",Arial,sans-serif;--f-body:"Cairo",Arial,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.01em;--em-style:normal}
+:root[data-fonts="cairo"]{--f-ar-d:"Cairo",Tahoma,sans-serif;--f-ar-b:"Cairo",Tahoma,sans-serif;--w-display-ar:700}
+/* /FONTS */
 /* FONTS:caslon | Libre Caslon Text / Work Sans / Chivo Mono | https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Work+Sans:wght@400;500;600;700&family=Chivo+Mono:wght@400;500;700&display=swap */
 html[data-fonts="caslon"]{--f-display:"Libre Caslon Text",Georgia,"Times New Roman",serif;--f-body:"Work Sans","Helvetica Neue",Arial,sans-serif;--f-mono:"Chivo Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.02em;--em-style:italic}
+/* /FONTS */
+/* FONTS:chakra | Chakra Petch / Exo 2 / Share Tech Mono | https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Exo+2:wght@400;500;600;700&family=Share+Tech+Mono&display=swap */
+html[data-fonts="chakra"]{--f-display:"Chakra Petch","Arial Narrow",Arial,sans-serif;--f-body:"Exo 2","Helvetica Neue",Arial,sans-serif;--f-mono:"Share Tech Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:0.005em;--em-style:normal}
 /* /FONTS */
 /* FONTS:epilogue | Epilogue / Instrument Sans / Martian Mono | https://fonts.googleapis.com/css2?family=Epilogue:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Martian+Mono:wght@400;500;700&display=swap */
 html[data-fonts="epilogue"]{--f-display:"Epilogue","Helvetica Neue",Arial,sans-serif;--f-body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--f-mono:"Martian Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.03em;--em-style:normal}
@@ -764,6 +943,9 @@ html[data-fonts="fira"]{--f-display:"Fira Sans",Arial,sans-serif;--f-body:"Fira 
 /* /FONTS */
 /* FONTS:franklin | Libre Franklin / Roboto Mono | https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap */
 html[data-fonts="franklin"]{--f-display:"Libre Franklin",Arial,sans-serif;--f-body:"Libre Franklin",Arial,sans-serif;--f-mono:"Roboto Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.03em;--em-style:normal}
+/* /FONTS */
+/* FONTS:fredoka | Fredoka / Nunito / DM Mono | https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap */
+html[data-fonts="fredoka"]{--f-display:"Fredoka","Trebuchet MS",Arial,sans-serif;--f-body:"Nunito","Trebuchet MS",Arial,sans-serif;--f-mono:"DM Mono",ui-monospace,Menlo,monospace;--w-display:600;--ls-display:-0.005em;--em-style:normal}
 /* /FONTS */
 /* FONTS:garamond | EB Garamond / Public Sans | https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap */
 html[data-fonts="garamond"]{--display-scale:1.1;--f-display:"EB Garamond",Garamond,Georgia,serif;--f-body:"Public Sans",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--w-display:500;--ls-display:-0.01em;--em-style:italic}
@@ -780,11 +962,29 @@ html[data-fonts="jakarta"]{--f-display:"Plus Jakarta Sans",Arial,sans-serif;--f-
 /* FONTS:jost | Jost / DM Mono | https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap */
 html[data-fonts="jost"]{--f-display:"Jost","Futura","Century Gothic",Arial,sans-serif;--f-body:"Jost","Futura","Century Gothic",Arial,sans-serif;--f-mono:"DM Mono",ui-monospace,Menlo,monospace;--w-display:400;--ls-display:-0.025em;--em-style:normal}
 /* /FONTS */
+/* FONTS:kufi-fustat | Bricolage + Noto Kufi Arabic / Fustat (EN + AR) | https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Libre+Franklin:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Kufi+Arabic:wght@500;700&family=Fustat:wght@300;400;500;600;700&display=swap */
+html[data-fonts="kufi-fustat"]{--f-display:"Bricolage Grotesque","Noto Kufi Arabic",Arial,sans-serif;--f-body:"Libre Franklin","Fustat",Arial,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.03em;--em-style:normal}
+:root[data-fonts="kufi-fustat"]{--f-ar-d:"Noto Kufi Arabic","Bricolage Grotesque",Tahoma,sans-serif;--f-ar-b:"Fustat","Libre Franklin",Tahoma,sans-serif;--w-display-ar:700}
+/* /FONTS */
 /* FONTS:lexend | Lexend / Atkinson Hyperlegible | https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&display=swap */
 html[data-fonts="lexend"]{--f-display:"Lexend","Trebuchet MS",Verdana,sans-serif;--f-body:"Atkinson Hyperlegible","Trebuchet MS",Verdana,sans-serif;--f-mono:"DM Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.02em;--em-style:normal}
 /* /FONTS */
+/* FONTS:lilita | Lilita One / Figtree / DM Mono | https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap */
+html[data-fonts="lilita"]{--f-display:"Lilita One","Arial Black",Arial,sans-serif;--f-body:"Figtree","Helvetica Neue",Arial,sans-serif;--f-mono:"DM Mono",ui-monospace,Menlo,monospace;--w-display:400;--ls-display:0.01em;--em-style:normal}
+/* /FONTS */
 /* FONTS:literata | Literata / Karla | https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500&family=Karla:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap */
 html[data-fonts="literata"]{--display-scale:1.02;--f-display:"Literata",Georgia,serif;--f-body:"Karla",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--w-display:500;--ls-display:-0.02em;--em-style:italic}
+/* /FONTS */
+/* FONTS:messiri | El Messiri / Readex Pro (EN + AR) | https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Readex+Pro:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap */
+html[data-fonts="messiri"]{--f-display:"El Messiri",Georgia,serif;--f-body:"Readex Pro",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.01em;--em-style:normal}
+:root[data-fonts="messiri"]{--f-ar-d:"El Messiri",Tahoma,sans-serif;--f-ar-b:"Readex Pro",Tahoma,sans-serif;--w-display-ar:700}
+/* /FONTS */
+/* FONTS:noto-arabic | Bricolage / DM Sans + Noto Sans Arabic (EN + AR) | https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap */
+html[data-fonts="noto-arabic"]{--f-display:"Bricolage Grotesque","Noto Sans Arabic",Arial,sans-serif;--f-body:"DM Sans","Noto Sans Arabic",Arial,sans-serif;--f-mono:"Space Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.03em;--em-style:normal}
+:root[data-fonts="noto-arabic"]{--f-ar-d:"Noto Sans Arabic","Bricolage Grotesque",Tahoma,sans-serif;--f-ar-b:"Noto Sans Arabic","DM Sans",Tahoma,sans-serif;--w-display-ar:700}
+/* /FONTS */
+/* FONTS:orbitron | Orbitron / Saira / JetBrains Mono | https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Saira:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap */
+html[data-fonts="orbitron"]{--f-display:"Orbitron","Arial Black",Arial,sans-serif;--f-body:"Saira","Helvetica Neue",Arial,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:0.02em;--em-style:normal}
 /* /FONTS */
 /* FONTS:outfit | Outfit / Albert Sans / Spline Sans Mono | https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Albert+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;700&display=swap */
 html[data-fonts="outfit"]{--f-display:"Outfit","Helvetica Neue",Arial,sans-serif;--f-body:"Albert Sans","Helvetica Neue",Arial,sans-serif;--f-mono:"Spline Sans Mono",ui-monospace,Menlo,monospace;--w-display:600;--ls-display:-0.025em;--em-style:normal}
@@ -795,6 +995,9 @@ html[data-fonts="overpass"]{--f-display:"Overpass","Helvetica Neue",Arial,sans-s
 /* FONTS:petrona | Petrona / Hanken Grotesk / Red Hat Mono | https://fonts.googleapis.com/css2?family=Petrona:ital,wght@0,500;0,600;0,700;1,500&family=Hanken+Grotesk:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;700&display=swap */
 html[data-fonts="petrona"]{--f-display:"Petrona",Georgia,serif;--f-body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;--f-mono:"Red Hat Mono",ui-monospace,Menlo,monospace;--w-display:600;--ls-display:-0.015em;--em-style:italic}
 /* /FONTS */
+/* FONTS:pixel | Pixelify Sans / Space Grotesk / Space Mono | https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap */
+html[data-fonts="pixel"]{--f-display:"Pixelify Sans","Courier New",monospace;--f-body:"Space Grotesk","Helvetica Neue",Arial,sans-serif;--f-mono:"Space Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:0.01em;--em-style:normal}
+/* /FONTS */
 /* FONTS:plexcond | Plex Condensed / Plex Sans | https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap */
 html[data-fonts="plexcond"]{--f-display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;--f-body:"IBM Plex Sans",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--w-display:600;--ls-display:-0.01em;--em-style:normal}
 /* /FONTS */
@@ -804,11 +1007,18 @@ html[data-fonts="readex"]{--f-display:"Readex Pro","IBM Plex Sans Arabic",Arial,
 /* FONTS:redhat | Red Hat Display / Red Hat Text / Red Hat Mono | https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;600;700;800&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500;700&display=swap */
 html[data-fonts="redhat"]{--f-display:"Red Hat Display","Helvetica Neue",Arial,sans-serif;--f-body:"Red Hat Text","Helvetica Neue",Arial,sans-serif;--f-mono:"Red Hat Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.025em;--em-style:normal}
 /* /FONTS */
+/* FONTS:rubik | Rubik / Martian Mono | https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500&display=swap */
+html[data-fonts="rubik"]{--f-display:"Rubik","Helvetica Neue",Arial,sans-serif;--f-body:"Rubik","Helvetica Neue",Arial,sans-serif;--f-mono:"Martian Mono",ui-monospace,Menlo,monospace;--w-display:800;--ls-display:-0.02em;--em-style:normal}
+/* /FONTS */
 /* FONTS:stix | STIX Two / Source Sans | https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap */
 html[data-fonts="stix"]{--f-display:"STIX Two Text","Times New Roman",Georgia,serif;--f-body:"Source Sans 3",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--w-display:600;--ls-display:-0.015em;--em-style:italic}
 /* /FONTS */
 /* FONTS:syne | Syne / Manrope | https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap */
 html[data-fonts="syne"]{--f-display:"Syne",Arial,sans-serif;--f-body:"Manrope",Arial,sans-serif;--f-mono:"DM Mono",ui-monospace,Menlo,monospace;--w-display:800;--ls-display:-0.04em;--em-style:normal}
+/* /FONTS */
+/* FONTS:tajawal | Tajawal (EN + AR) | https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap */
+html[data-fonts="tajawal"]{--f-display:"Tajawal",Arial,sans-serif;--f-body:"Tajawal",Arial,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--w-display:800;--ls-display:-0.01em;--em-style:normal}
+:root[data-fonts="tajawal"]{--f-ar-d:"Tajawal",Tahoma,sans-serif;--f-ar-b:"Tajawal",Tahoma,sans-serif;--w-display-ar:800}
 /* /FONTS */
 /* FONTS:youngserif | Young Serif / Alegreya Sans / Fragment Mono | https://fonts.googleapis.com/css2?family=Young+Serif&family=Alegreya+Sans:wght@400;500;700&family=Fragment+Mono&display=swap */
 html[data-fonts="youngserif"]{--f-display:"Young Serif",Georgia,serif;--f-body:"Alegreya Sans","Helvetica Neue",Arial,sans-serif;--f-mono:"Fragment Mono",ui-monospace,Menlo,monospace;--w-display:400;--ls-display:-0.01em;--em-style:normal}
@@ -830,7 +1040,7 @@ html[dir="rtl"],[dir="rtl"],:lang(ar){--f-display:var(--f-ar-d,"IBM Plex Sans Ar
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--letterbox,#000)}
 body{margin:0;height:100vh;overflow:hidden;background:var(--letterbox,#000)}
-.deck{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--bg);contain:layout paint}
+.deck{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--bg);contain:layout paint}
 html:not(.kp-ready) .deck{visibility:hidden}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -1113,6 +1323,20 @@ table.cmp{margin-block:auto}
 [data-layout="formula"] .terms dt sub{font-size:max(28px,.6em);line-height:0}
 [data-layout="formula"] .terms dd{margin:0;color:var(--ink2)}
 [data-layout="formula"] .example{margin-block-end:auto;margin-block-start:36px;font:calc(32px*var(--fit))/1.4 var(--f-mono);color:var(--ink2)}
+/* bento: a grid of tiles, the first one large (features, KPIs, a product tour); .wide spans two columns */
+[data-layout="bento"] h2{margin-block-end:36px}
+[data-layout="bento"] .bento{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);grid-auto-flow:dense;gap:28px}
+[data-layout="bento"] .tile{position:relative;overflow:hidden;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:32px 36px;background:var(--bg2);border-radius:var(--radius);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
+[data-layout="bento"] .tile:first-child{grid-column:span 2;grid-row:span 2}
+[data-layout="bento"] .tile.wide{grid-column:span 2}
+[data-layout="bento"] .tile b{font:var(--w-display) calc(64px*var(--fit))/1 var(--f-display);letter-spacing:var(--ls-display);color:var(--brand-text)}
+[data-layout="bento"] .tile:first-child b{font-size:calc(120px*var(--fit))}
+[data-layout="bento"] .tile h3{margin:0;font-size:max(28px,calc(38px*var(--fit)));line-height:1.15}
+[data-layout="bento"] .tile p{margin:0;font-size:max(28px,calc(28px*var(--fit)));line-height:1.3;color:var(--ink2)}
+[data-layout="bento"] .tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+[data-layout="bento"] .tile:has(>img){isolation:isolate;color:var(--on-image,#fff);background:#000}
+[data-layout="bento"] .tile:has(>img)::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 35%,rgba(0,0,0,.72))}
+[data-layout="bento"] .tile:has(>img) :is(p,b,h3){color:inherit}
 /* chip: a boxed inline token */
 .chip{display:inline-block;border:2px solid var(--ink);border-radius:var(--radius);padding:.12em .5em;font-family:var(--f-mono);font-weight:500;letter-spacing:0;line-height:1.25}
 .chip.hot{background:var(--hot);border-color:var(--hot);color:var(--on-brand)}
@@ -1150,6 +1374,53 @@ pre.code .ln{transition:opacity .45s}
 pre.code[data-f] .ln:not(.hl){opacity:.34}
 html.kp-all pre.code .ln,.kp-frame pre.code .ln{opacity:1!important}
 
+/* ---------- 4b. Effects (optional; each has a still state for print, thumbnails and reduced motion) ---------- */
+/* text builds: data-build="flap" (split-flap board), "scramble" (glyphs settle into the text), "type" (typed, with a caret) */
+.kp-live .kb:not(.is-on):is([data-kb="flap"],[data-kb="scramble"],[data-kb="type"]){opacity:0}
+.fx-ch{display:inline-block;white-space:pre;transform-origin:50% 55%}
+.fx-typing::after{content:"";display:inline-block;width:.5em;height:1.05em;margin-inline-start:.06em;vertical-align:-.15em;background:currentColor;animation:fx-caret 1s steps(1) infinite}
+@keyframes fx-caret{50%{opacity:0}}
+/* swap: children of .fx-swap share one place; each click shows the next (a quote or testimonial carousel) */
+.fx-swap{display:grid}.fx-swap>*{grid-area:1/1;min-width:0}
+.kp-live .fx-swap>*{transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
+.kp-live .fx-swap>.kb:not(.is-on){opacity:0;transform:translateY(32px)}
+.kp-live .fx-swap>.is-past{opacity:0;transform:translateY(-32px);visibility:hidden;transition:opacity .55s,transform .65s,visibility 0s .65s}
+.slide:not(.kp-live) .fx-swap>:not(:last-child){visibility:hidden}
+/* cycle: <span class="fx-cycle" data-words="teams|schools|you">teams</span> changes word every 2.2 s while its slide is shown */
+.fx-cycle{display:inline-block;color:var(--brand-text);white-space:nowrap;text-align:start}
+.fx-cycle.fx-out{animation:fx-cycle-out .32s cubic-bezier(.4,0,1,1) forwards}.fx-cycle.fx-in{animation:fx-cycle-in .42s cubic-bezier(.2,.7,.2,1)}
+@keyframes fx-cycle-out{to{opacity:0;transform:translateY(-.35em)}}@keyframes fx-cycle-in{from{opacity:0;transform:translateY(.35em)}}
+/* compare: <figure class="fx-compare"><img before><img after></figure>, drag (or arrow keys) to move the divider */
+.fx-compare{position:relative;overflow:hidden;margin:0;border-radius:var(--radius);--x:50%;min-height:0;touch-action:none}
+.fx-compare>img{display:block;width:100%;height:100%;object-fit:cover}
+.fx-compare>img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
+.fx-compare .fx-bar{position:absolute;top:0;bottom:0;left:var(--x);width:4px;margin-left:-2px;background:var(--on-image,#fff);box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+.fx-compare .fx-bar::after{content:"\2039\2003\203A";position:absolute;top:50%;left:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--on-image,#fff);color:#111;display:grid;place-items:center;font:700 34px/1 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.fx-compare input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.fx-compare figcaption{position:absolute;inset-block-end:20px;inset-inline-start:24px;padding:6px 14px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:24px}
+/* tilt and spotlight cards (pointer devices): .fx-tilt leans toward the pointer, .fx-spot lights up under it */
+.fx-tilt{transform:perspective(1400px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.fx-spot{position:relative;isolation:isolate}
+.fx-spot::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--brand) 22%,transparent),transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none;z-index:-1}
+.fx-spot.fx-lit::after{opacity:1}
+/* backgrounds behind a slide: data-bgfx="dots|grid|lines|beams|noise" (best on title, section and closing slides) */
+.slide[data-bgfx]{isolation:isolate}
+.fx-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.fx-bg::before,.fx-bg::after{content:"";position:absolute;inset:0}
+.fx-bg-dots::before{background:radial-gradient(color-mix(in srgb,var(--ink) 24%,transparent) 2px,transparent 2.6px) 0 0/48px 48px;-webkit-mask:radial-gradient(ellipse 70% 80% at 72% 40%,#000,transparent 75%);mask:radial-gradient(ellipse 70% 80% at 72% 40%,#000,transparent 75%)}
+.fx-bg-dots::after{background:radial-gradient(circle 360px at 30% 50%,color-mix(in srgb,var(--brand) 26%,transparent),transparent 70%);animation:fx-drift 14s ease-in-out infinite alternate}
+.fx-bg-grid::before{inset:42% -40% -20%;background:linear-gradient(color-mix(in srgb,var(--ink) 20%,transparent) 2px,transparent 2px) 0 0/96px 96px,linear-gradient(90deg,color-mix(in srgb,var(--ink) 20%,transparent) 2px,transparent 2px) 0 0/96px 96px;transform:perspective(700px) rotateX(64deg);transform-origin:50% 0;-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%);animation:fx-grid 6s linear infinite}
+.fx-bg-grid::after{background:radial-gradient(ellipse 60% 30% at 50% 46%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 70%)}
+.fx-bg-lines::before{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--ink) 12%,transparent) 0 2px,transparent 2px 26px);-webkit-mask:linear-gradient(90deg,transparent 35%,#000);mask:linear-gradient(90deg,transparent 35%,#000);animation:fx-lines 18s linear infinite}
+.fx-bg-beams::before{background:linear-gradient(105deg,transparent 42%,color-mix(in srgb,var(--brand) 34%,transparent) 50%,transparent 58%) 0 0/300% 100%;animation:fx-beam 9s ease-in-out infinite}
+.fx-bg-beams::after{background:linear-gradient(75deg,transparent 45%,color-mix(in srgb,var(--brand) 20%,transparent) 50%,transparent 55%) 0 0/260% 100%;animation:fx-beam 13s ease-in-out -4s infinite reverse}
+.fx-bg-noise::before{background:radial-gradient(circle 520px at 25% 30%,color-mix(in srgb,var(--brand) 28%,transparent),transparent 70%),radial-gradient(circle 460px at 80% 75%,color-mix(in srgb,var(--ink) 14%,transparent),transparent 70%);animation:fx-drift 16s ease-in-out infinite alternate}
+.fx-bg-noise::after{opacity:.16;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes fx-drift{to{transform:translate(8%,6%) scale(1.08)}}
+@keyframes fx-grid{to{background-position:0 96px,0 96px}}
+@keyframes fx-lines{to{background-position:520px 0}}
+@keyframes fx-beam{0%{background-position:100% 0}100%{background-position:0 0}}
+.slide:not(.is-current) .fx-bg::before,.slide:not(.is-current) .fx-bg::after,.kp-frame .fx-bg::before,.kp-frame .fx-bg::after{animation-play-state:paused}
 /* ---------- 5. Chart, code, tables ---------- */
 .chart{display:flex;flex-direction:column;min-height:0;margin:0}
 .chart .plot{flex:1;min-height:0;position:relative}
@@ -1210,13 +1481,31 @@ html.kp-idle .kp-ui{opacity:0;pointer-events:none}html.kp-idle .kp-ui:focus-with
   .kp-ui{bottom:8px;padding:3px;gap:2px;border-radius:10px}.kp-ui button{min-width:36px;height:36px}.kp-ui svg{width:18px;height:18px}
   .kp-ui .kp-count{min-width:50px;padding:0 4px;font-size:12px}.kp-ui .kp-sep{margin:6px 2px}
   .kp-ui :is([data-act="outline"],[data-act="pres"],[data-act="link"],[data-act="pen"]){display:none}}
-html.kp-clean :is(.kp-ui,.kp-pen,.kp-set,.kp-ol,.kp-progress,.kp-toast,.kp-laser){display:none!important}
+/* Wide phones held sideways: the slide fills the height, so the bar stands upright in the side letterbox instead of over the slide */
+@media (max-height:480px) and (min-aspect-ratio:17/9){
+  .kp-ui{left:auto;right:6px;bottom:50%;transform:translateY(50%);flex-direction:column;padding:3px}
+  [dir="rtl"] .kp-ui{right:auto;left:6px}
+  .kp-ui .kp-count{min-width:0;min-height:30px;padding:0;font-size:11px}.kp-ui .kp-sep{width:auto;height:1px;margin:2px 6px}}
+/* Phones held upright: the 16:9 slide is a thin band, so say how to see it bigger (under the slide, never over it) */
+@media (orientation:portrait) and (max-width:600px){body::after{content:"Turn your phone sideways for bigger slides";position:fixed;left:16px;right:16px;top:calc(50% + 28.125vw + 20px);text-align:center;font:500 15px/1.4 system-ui,sans-serif;color:rgba(255,255,255,.72);pointer-events:none;z-index:30}
+  html:lang(ar) body::after{content:"أدِر الهاتف أفقيًا لتكبير الشرائح"}
+  html.kp-clean body::after{content:none}}
+html.kp-clean :is(.kp-ui,.kp-pen,.kp-set,.kp-ol,.kp-progress,.kp-toast,.kp-laser,.kp-sound){display:none!important}
 .kp-progress{position:fixed;left:0;bottom:0;height:4px;width:100%;background:var(--brand,#0066cc);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s;z-index:40;pointer-events:none}
 [dir="rtl"] .kp-progress{transform-origin:100% 50%}
 .kp-live-region{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden}
 .kp-screen{position:fixed;inset:0;z-index:90;background:#000;display:none;color:#8e8e93;font:500 22px system-ui,sans-serif;place-items:center}.kp-screen.white{background:#fff}.kp-screen.on{display:block}.kp-screen.on.end{display:grid}
 .kp-toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:rgba(24,24,26,.9);color:#fff;font:600 28px system-ui,sans-serif;padding:10px 22px;border-radius:12px;z-index:95;opacity:0;transition:opacity .2s;pointer-events:none}
 .kp-toast.on{opacity:1}
+/* Sound marker: shown only when the deck's narration clips exist. A click is what browsers need before they play sound. */
+.kp-sound{position:fixed;top:20px;right:20px;z-index:60;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(24,24,26,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f2f2f2;font:600 16px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.28);transition:opacity .3s}
+[dir="rtl"] .kp-sound{right:auto;left:20px;padding:8px 16px 8px 8px}
+.kp-sound svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kp-sound button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;background:var(--brand,#0a84ff);color:#fff;font:700 16px system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.kp-sound button:hover{filter:brightness(1.12)}.kp-sound button:focus-visible{outline:2px solid #6db3ff;outline-offset:2px}
+.kp-sound.on button{background:rgba(255,255,255,.18)}
+html.kp-idle .kp-sound.on{opacity:0;pointer-events:none}html.kp-idle .kp-sound.on:focus-within{opacity:1;pointer-events:auto}
+@media (max-width:760px),(max-height:480px){.kp-sound{top:8px;right:8px;gap:8px;padding:4px 4px 4px 12px;font-size:13px}[dir="rtl"] .kp-sound{left:8px;padding:4px 12px 4px 4px}.kp-sound button{min-height:36px;padding:0 12px;font-size:13px}}
 .kp-ink{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;pointer-events:none;touch-action:none}
 html.kp-penmode .kp-ink{pointer-events:auto;cursor:crosshair}
 .kp-laser{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle,#ff2d20 0 28%,rgba(255,45,32,.55) 45%,rgba(255,45,32,0) 70%);pointer-events:none;z-index:96;display:none}
@@ -1271,8 +1560,9 @@ html.kp-idle .kp-set{opacity:1}
   .slide{position:relative!important;visibility:visible!important;opacity:1!important;transform:none!important;width:1920px;height:1080px;break-after:page;break-inside:avoid;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .slide:last-of-type{break-after:auto}
-  .kp-ui,.kp-progress,.kp-overview,.kp-screen,.kp-toast,.kp-ink,.kp-pen,.kp-set,.kp-ol{display:none!important}
+  .kp-ui,.kp-progress,.kp-overview,.kp-screen,.kp-toast,.kp-ink,.kp-pen,.kp-set,.kp-ol,.kp-sound{display:none!important}
   .kb,.kb *{opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}
+  .fx-swap>:not(:last-child){display:none}.fx-typing::after,.fx-compare .fx-bar::after{display:none}
   .kd{stroke-dashoffset:0!important}
   .chart .bar{transform:none!important}.chart .ln-path{stroke-dashoffset:0!important}.chart .val,.chart .dot{opacity:1!important}
   pre.code .ln{opacity:1!important}
@@ -1317,8 +1607,8 @@ html.kp-idle .kp-set{opacity:1}
   <img class="bleed ev-bg" src="../assets/ev-title.jpg" alt="">
   <p class="label">present-in-html skill, every layout</p>
   <h1>Northwind Array</h1>
-  <p class="sub">A fictional offshore wind farm, told once in each of the template&rsquo;s 28 layouts.</p>
-  <p class="meta"><span>Example deck</span><span>Press S for 32 themes</span><span>October 2026</span></p>
+  <p class="sub">A fictional offshore wind farm, told once in each of the template&rsquo;s 29 layouts.</p>
+  <p class="meta"><span>Example deck</span><span>Press S for 39 themes</span><span>October 2026</span></p>
   <aside class="notes"><p>This deck exists to show every layout the template has, one per slide, with one made-up story running through it: a 1.2 gigawatt offshore wind farm called Northwind Array. The small tag in the top corner of each slide names its layout. Press S to try any of the 32 themes; every slide should still read. The photos were generated locally with a Draw Things model.</p></aside>
 </section>
 
@@ -1498,6 +1788,17 @@ html.kp-idle .kp-set{opacity:1}
   <aside class="notes"><p>Materials layout: a board of swatches. Each one can be a colour, a CSS texture, or, as here, a photo. These four textures were generated locally.</p></aside>
 </section>
 
+<section class="slide" data-layout="bento">
+  <h2>One turbine, in numbers</h2>
+  <div class="bento">
+    <div class="tile fx-spot"><img src="../assets/ev-blade.jpg" alt=""><b>115 m</b><h3>Blade length</h3><p>Longer than a football pitch</p></div>
+    <div class="tile"><b>15 MW</b><p>Rated power</p></div>
+    <div class="tile"><b>25 yr</b><p>Design life</p></div>
+    <div class="tile wide"><h3>Floating base</h3><p>Moored in 80 m of water</p></div>
+  </div>
+  <aside class="notes"><p>Bento layout: three to six tiles, the first one large. A photo in a tile becomes its background. Move the pointer over the big tile: it lights up under the pointer.</p></aside>
+</section>
+
 <section class="slide" data-layout="case">
   <p class="label">Turbine T-14</p>
   <h2>A gearbox alarm on a winter night</h2>
@@ -1664,8 +1965,8 @@ const toLatin = s => String(s).replace(/[\u0660-\u0669]/g, d => AD.indexOf(d)).r
 const toArabic = s => String(s).replace(/\d/g, d => AD[d]).replace(/\./g, '\u066B').replace(/,/g, '\u066C');
 const numFmt = (loc, v, o) => { try { return v.toLocaleString(loc, o); } catch (e) { return v.toLocaleString('en-US', o); } };
 const loaded = new Set();
-function loadUrl(url) { // add a Google Fonts stylesheet once; resolves when loaded (or after 2.5 s)
-  if (!url || loaded.has(url)) return Promise.resolve(); loaded.add(url);
+function loadUrl(url) { // add a Google Fonts stylesheet once; resolves when loaded (or after 2.5 s). "embedded" (fonts inside the deck) loads nothing
+  if (!/^https:\/\//.test(url || '') || loaded.has(url)) return Promise.resolve(); loaded.add(url);
   const l = el('link'); l.rel = 'stylesheet'; l.href = url; document.head.appendChild(l);
   return new Promise(res => { l.onload = l.onerror = () => res(); setTimeout(res, 2500); });
 }
@@ -1680,7 +1981,7 @@ function applyLook(theme, fonts, persist, preview) {
   if (!preview) committed = {theme: t, fonts: p === 'theme' ? '' : p};
   if (persist) try { localStorage.setItem(storeKey, JSON.stringify({theme: t, fonts: p})); } catch (e) {}
   const urls = [p === 'theme' ? (REG.themes[t] || {}).url : REG.fonts[p].url];
-  if (/^ar/.test(root.lang) || root.dir === 'rtl' || $('[dir="rtl"]', deck)) urls.push(AR_URL);
+  if ((/^ar/.test(root.lang) || root.dir === 'rtl' || $('[dir="rtl"]', deck)) && urls[0] !== 'embedded') urls.push(AR_URL); // an embedded pairing carries its Arabic faces
   return Promise.all(urls.map(loadUrl)).then(() => (document.fonts ? document.fonts.ready : null)).then(() => { if (root.classList.contains('kp-ready')) refit(); });
 }
 
@@ -1717,6 +2018,7 @@ function prep(s, i) {
   $$('[data-build="draw"]', s).forEach(g => { const sh = g.matches(SHAPES) ? [g] : $$(SHAPES, g); sh.forEach((p, k) => { p.classList.add('kd'); p.setAttribute('pathLength', '1'); p.style.setProperty('--i', k); }); });
   $$('.timeline,.steps', s).forEach(o => o.dataset.n = o.children.length);
   $$('.num', s).forEach(n => n.setAttribute('aria-hidden', 'true'));
+  setupFx(s);
   parseBuilds(s);
 }
 
@@ -1866,12 +2168,77 @@ function setStep(s, step, animate) {
   s.kp.items.forEach(it => {
     const on = it.step <= step;
     if (it.kind === 'focus') return;
-    if (on !== it.el.classList.contains('is-on')) { it.el.classList.toggle('is-on', on); if (it.kind === 'count') runCount(it, on && animate); }
+    if (on !== it.el.classList.contains('is-on')) { it.el.classList.toggle('is-on', on); if (it.kind === 'count') runCount(it, on && animate); if (FX_TEXT.includes(it.kind)) fxText(it, on && animate); }
     else if (it.kind === 'count' && on) runCount(it, false);
+    else if (FX_TEXT.includes(it.kind) && it.undo) fxText(it, false);
   });
+  fxSwap(s);
   $$('pre[data-focus]', s).forEach(p => { const k = s.kp.items.filter(x => x.el === p && x.step <= step).length; setFocus(p, k); });
   if (quiet) { void s.offsetWidth; requestAnimationFrame(() => s.classList.remove('kp-instant')); }
 }
+
+/* ---------- 5b. Effects: text builds, swap, cycling words, compare, tilt/spotlight, backgrounds ---------- */
+const FX_TEXT = ['flap', 'scramble', 'type'], FX_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=?';
+const joined = t => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(t); // Arabic letters join: animate them as a fade only
+function fxText(it, animate) { // play (or settle) a text build; the DOM always ends with its original text
+  cancelAnimationFrame(it.raf); if (it.undo) { it.undo(); it.undo = null; } it.el.classList.remove('fx-typing');
+  if (!animate || reduced() || joined(it.el.textContent)) return;
+  const nodes = []; const w = document.createTreeWalker(it.el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.trim()) nodes.push({n, v: n.nodeValue});
+  const total = nodes.reduce((a, x) => a + x.v.length, 0); if (!total) return;
+  const t0 = performance.now(), rnd = () => FX_GLYPHS[Math.random() * FX_GLYPHS.length | 0];
+  if (it.kind === 'type') {
+    const dur = Math.min(2600, total * 32); it.el.classList.add('fx-typing');
+    it.undo = () => { nodes.forEach(x => x.n.nodeValue = x.v); it.el.classList.remove('fx-typing'); };
+    const tick = t => { let k = Math.round(total * Math.min(1, (t - t0) / dur)); nodes.forEach(x => { const c = Math.max(0, Math.min(x.v.length, k)); x.n.nodeValue = x.v.slice(0, c); k -= x.v.length; });
+      if (t - t0 < dur) it.raf = requestAnimationFrame(tick); else { it.undo(); it.undo = null; } };
+    it.raf = requestAnimationFrame(tick); return;
+  }
+  if (it.kind === 'scramble') {
+    const dur = Math.min(1600, 500 + total * 22);
+    it.undo = () => nodes.forEach(x => x.n.nodeValue = x.v);
+    const tick = t => { const p = Math.min(1, (t - t0) / dur); let i = 0;
+      nodes.forEach(x => { x.n.nodeValue = [...x.v].map(ch => { const done = (i++) / total < p * 1.15 - .1; return done || ch === ' ' ? ch : rnd(); }).join(''); });
+      if (p < 1) it.raf = requestAnimationFrame(tick); else { it.undo(); it.undo = null; } };
+    it.raf = requestAnimationFrame(tick); return;
+  }
+  // flap: every character is a tile that flips through letters before it lands, left to right
+  const spans = []; const parts = nodes.map(x => { const f = document.createDocumentFragment(); [...x.v].forEach(ch => { const sp = el('span', 'fx-ch'); sp.textContent = ch; sp.dataset.v = ch; f.appendChild(sp); if (ch !== ' ') spans.push(sp); }); const ph = document.createComment('fx'); x.n.replaceWith(ph); ph.after(f); return {ph, x, f: [...ph.parentNode.childNodes].slice([...ph.parentNode.childNodes].indexOf(ph) + 1, [...ph.parentNode.childNodes].indexOf(ph) + 1 + x.v.length)}; });
+  it.undo = () => parts.forEach(p => { p.f.forEach(s => s.remove()); p.ph.replaceWith(p.x.n); });
+  const lands = spans.map((sp, i) => 300 + i * Math.min(60, 1400 / spans.length) + Math.random() * 120), last = {};
+  const tick = t => { const e = t - t0; let live = false;
+    spans.forEach((sp, i) => { if (e < lands[i]) { live = true; const f = Math.floor(e / 70); if (last[i] !== f) { last[i] = f; sp.textContent = rnd(); sp.animate([{transform: 'rotateX(80deg)'}, {transform: 'rotateX(0)'}], {duration: 70}); } } else if (sp.textContent !== sp.dataset.v) sp.textContent = sp.dataset.v; });
+    if (live) it.raf = requestAnimationFrame(tick); else { it.undo(); it.undo = null; } };
+  it.raf = requestAnimationFrame(tick);
+}
+function fxSwap(s) { // in each .fx-swap, only the latest shown child stays visible
+  $$('.fx-swap', s).forEach(g => { const kids = [...g.children], cur = kids.reduce((c, k, i) => (!k.classList.contains('kb') || k.classList.contains('is-on')) ? i : c, 0); kids.forEach((k, i) => k.classList.toggle('is-past', i < cur)); });
+}
+function setupFx(s) {
+  $$('.fx-swap', s).forEach(g => [...g.children].forEach((k, i) => { if (i && !k.dataset.build) k.dataset.build = 'fade'; }));
+  $$('.fx-cycle', s).forEach(c => { const words = (c.dataset.words || '').split('|').map(x => x.trim()).filter(Boolean); if (!words.length) return; c._w = words; c.textContent = words[0];
+    const m = document.createElement('canvas').getContext('2d'); c._fit = () => { const cs = getComputedStyle(c); m.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; c.style.minWidth = Math.ceil(Math.max(...words.map(x => m.measureText(x).width))) + 'px'; }; });
+  $$('.fx-compare', s).forEach(f => { if ($('input', f)) return; const imgs = $$(':scope > img', f); if (imgs.length < 2) return;
+    const r = el('input'); r.type = 'range'; r.min = 0; r.max = 100; r.value = parseFloat(f.style.getPropertyValue('--x')) || 50; r.setAttribute('aria-label', f.dataset.label || `Compare: ${imgs[0].alt || 'before'} and ${imgs[1].alt || 'after'}`);
+    const bar = el('span', 'fx-bar'); bar.setAttribute('aria-hidden', 'true'); f.append(bar, r);
+    r.addEventListener('input', () => f.style.setProperty('--x', r.value + '%')); f.addEventListener('click', e => e.stopPropagation()); r.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); else r.blur(); }); r.addEventListener('pointerup', () => r.blur()); });
+  if (s.dataset.bgfx) { const b = el('div', 'fx-bg fx-bg-' + s.dataset.bgfx); b.setAttribute('aria-hidden', 'true'); s.prepend(b); }
+}
+let fxTimer = 0;
+function fxActive(s) { // runs on every move: cycling words only on the slide being shown
+  clearInterval(fxTimer); const cs = $$('.fx-cycle', s).filter(c => c._w && c._w.length > 1);
+  slides.forEach(o => { if (o !== s) $$('.fx-cycle', o).forEach(c => { if (c._w) { c.textContent = c._w[0]; c._i = 0; c.classList.remove('fx-in', 'fx-out'); } }); });
+  cs.forEach(c => c._fit());
+  if (!cs.length || reduced()) return;
+  fxTimer = setInterval(() => cs.forEach(c => { if (reduced()) return; c.classList.remove('fx-in'); c.classList.add('fx-out');
+    setTimeout(() => { c._i = ((c._i || 0) + 1) % c._w.length; c.textContent = c._w[c._i]; c.classList.remove('fx-out'); void c.offsetWidth; c.classList.add('fx-in'); }, 320); }), 2200);
+}
+addEventListener('pointermove', e => { // tilt and spotlight follow the pointer (in stage pixels, so they work at any scale)
+  const t = e.target.closest && e.target.closest('.fx-tilt,.fx-spot');
+  $$('.fx-lit').forEach(x => { if (x !== t) x.classList.remove('fx-lit'); }); $$('.fx-tilt[style*="--rx"]').forEach(x => { if (x !== t) { x.style.removeProperty('--rx'); x.style.removeProperty('--ry'); } });
+  if (!t) return; const r = t.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+  if (t.classList.contains('fx-spot')) { t.classList.add('fx-lit'); t.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); t.style.setProperty('--my', (py * 100).toFixed(1) + '%'); }
+  if (t.classList.contains('fx-tilt') && !reduced()) { t.style.setProperty('--ry', ((px - .5) * 12).toFixed(2) + 'deg'); t.style.setProperty('--rx', ((.5 - py) * 10).toFixed(2) + 'deg'); }
+}, {passive: true});
 
 /* ---------- 6. Transitions + Magic Move ---------- */
 const EASE = 'cubic-bezier(.65,0,.35,1)';
@@ -1959,7 +2326,7 @@ function update() {
   $('.kp-progress').style.transform = `scaleX(${N > 1 ? state.i / (N - 1) : 1})`;
   $('.kp-live-region').textContent = `Slide ${state.i + 1} of ${N}. ${titleOf(s)}`;
   if (location.hash !== '#' + SLUG[state.i]) try { history.replaceState(null, '', '#' + SLUG[state.i]); } catch (e) {}
-  ink.draw(); sendState(); markOutline(); narr.sync();
+  ink.draw(); sendState(); markOutline(); narr.sync(); fxActive(s);
   const nx = slides[state.i + 1]; if (nx) $$('img', nx).forEach(im => im.decode && im.decode().catch(() => {})); // decode ahead: no first-visit hitch
 }
 
@@ -2229,6 +2596,7 @@ addEventListener('beforeprint', () => { finish(); });
 /* ---------- 13. Narration: one recorded clip per slide ----------
    <main class="deck" data-narration="audio/my-deck/"> plays audio/my-deck/<slide link id>.mp3 for each slide (A or the speaker button).
    The button stays hidden until the first slide's clip loads, so a deck can ship before its audio exists.
+   Once it loads, a "This deck has sound" marker with a Play with sound button also appears (top corner; Arabic labels when lang="ar").
    While narration is on: arriving on a slide plays its clip and reveals its builds; when the clip ends the deck moves on. */
 const narr = (() => {
   const base = deck.dataset.narration;
@@ -2244,12 +2612,22 @@ const narr = (() => {
     a.src = url(state.i); a.play().catch(() => {});
     tRev = setTimeout(() => { if (on && cur === state.i && state.step < slides[state.i].kp.steps) go(state.i, Infinity); }, 900); // the narration speaks to the whole slide
   }
+  const T = /^ar/i.test(root.lang) ? {has: 'العرض ده بالصوت', play: 'شغّل بالصوت', playing: 'شغّال بالصوت', stop: 'وقّف'}
+    : {has: 'This deck has sound', play: 'Play with sound', playing: 'Playing with sound', stop: 'Stop'};
+  let pill = null;
+  function syncPill() { if (!pill) return; pill.classList.toggle('on', on); $('.kp-sound-txt', pill).textContent = on ? T.playing : T.has;
+    const b = $('button', pill); b.innerHTML = `<span aria-hidden="true">${on ? '■' : '▶'}</span> ${on ? T.stop : T.play}`; b.setAttribute('aria-pressed', on); }
+  function showPill() { // the marker and its start button; starting from the last slide goes back to the first
+    pill = el('div', 'kp-sound', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON.narr}</svg><span class="kp-sound-txt"></span><button type="button"></button>`);
+    pill.setAttribute('role', 'region'); pill.setAttribute('aria-label', T.has);
+    $('button', pill).addEventListener('click', e => { if (!on && state.i === N - 1) go(0, 0, {instant: true}); set(!on); if (e.detail > 0) e.currentTarget.blur(); });
+    document.body.appendChild(pill); syncPill(); }
   function set(v) { on = !!v && ok; const b = button(); if (b) b.setAttribute('aria-pressed', on); cur = -1; clear();
-    if (on) sync(); else a.pause(); toast(on ? 'Narration on (A to stop)' : 'Narration off'); }
+    if (on) sync(); else a.pause(); syncPill(); toast(on ? 'Narration on (A to stop)' : 'Narration off'); }
   a.addEventListener('ended', () => { if (on) advance(1200); });
   a.addEventListener('error', () => { if (!on || !a.getAttribute('src')) return; toast('No narration for this slide'); advance(3000); });
   function probe() { const p = new Audio(); p.preload = 'metadata';
-    p.addEventListener('loadedmetadata', () => { ok = true; const b = button(); if (b) { b.hidden = false; b.setAttribute('aria-pressed', 'false'); } }, {once: true});
+    p.addEventListener('loadedmetadata', () => { ok = true; const b = button(); if (b) { b.hidden = false; b.setAttribute('aria-pressed', 'false'); } showPill(); }, {once: true});
     p.src = url(0); }
   return {sync, probe, toggle: () => { if (ok) set(!on); }, on: () => on};
 })();

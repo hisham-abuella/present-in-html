@@ -1,0 +1,56 @@
+<!--meta {"theme":"arcade","fonts":"","title":"Postmortem: Lantern Run, first year","pageTitle":"Game postmortem: game developer and indie studio (present-in-html skill library)"} -->
+<section class="slide" data-layout="title">
+  <p class="label">Studio postmortem</p>
+  <h1>Lantern Run: <em>year one</em></h1>
+  <p class="sub">What players did, what we shipped, and what we fix before the console port.</p>
+  <p class="meta"><span>Mothlight Games (fictional)</span><span>Team review</span><span>December 2026</span></p>
+  <aside class="notes"><p>Fictional studio and figures. This is a blameless postmortem: patterns, not people.</p></aside>
+</section>
+
+<section class="slide" data-layout="statement">
+  <h2>Players quit at <em>level 3</em>, not at the end.</h2>
+  <aside class="notes"><p>The single finding that shaped the year. Everything else follows from it.</p></aside>
+</section>
+
+<section class="slide" data-layout="stats">
+  <h2>The year in numbers</h2>
+  <div class="stat"><b data-build="count">212K</b><span>players</span></div>
+  <div class="stat"><b data-build="count">41%</b><span>finish level 3</span></div>
+  <div class="stat"><b data-build="count">4.6</b><span>store rating</span></div>
+  <aside class="notes"><p>Sample figures. Finish rate is the share of players who start level 3 and reach its exit.</p></aside>
+</section>
+
+<section class="slide" data-layout="chart">
+  <h2>Level 3 is where we lose them</h2>
+  <p class="lede">After the tutorial, finish rates fall hardest on the first boss.</p>
+  <figure class="chart" data-chart="column" data-unit="%" data-highlight="3" data-build="draw" data-values="Level 1:94,Level 2:78,Level 3:41,Level 4:36,Level 5:33">
+    <figcaption>Share of starters who finish each level, sample data</figcaption>
+  </figure>
+  <aside class="notes"><p>The drop from 78 to 41 is the boss. Levels 4 and 5 hold steady once players are past it.</p></aside>
+</section>
+
+<section class="slide" data-layout="code">
+  <h2>The fix: a checkpoint before the boss</h2>
+  <pre class="code" data-lang="js" data-focus="1-2;3-5">const boss = level.find('boss');
+level.addCheckpoint(boss.x - 400);
+if (player.deaths(boss) >= 3) {
+  hints.show('lantern-dash');
+}</pre>
+  <aside class="notes"><p>Two changes: a checkpoint just before the fight, and a hint after the third death.</p></aside>
+</section>
+
+<section class="slide" data-layout="timeline">
+  <h2>Next three stages</h2>
+  <ol class="timeline" data-build="list">
+    <li><time>January</time><h3>Checkpoint patch</h3><p>Test with 500 players</p></li>
+    <li class="now"><time>March</time><h3>Level 3 rework</h3><p>Two new paths</p></li>
+    <li><time>June</time><h3>Console port</h3><p>Certification</p></li>
+  </ol>
+  <aside class="notes"><p>The port waits for the rework, so the fix ships to the larger audience.</p></aside>
+</section>
+
+<section class="slide" data-layout="closing">
+  <h2>Fix level 3, then <em>port</em>.</h2>
+  <p>Questions and playtest sign-ups</p>
+  <aside class="notes"><p>Ask for volunteers for the January playtest.</p></aside>
+</section>

@@ -1,0 +1,4 @@
+/* FONTS:messiri | El Messiri / Readex Pro (EN + AR) | https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Readex+Pro:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap */
+html[data-fonts="messiri"]{--f-display:"El Messiri",Georgia,serif;--f-body:"Readex Pro",Arial,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.01em;--em-style:normal}
+:root[data-fonts="messiri"]{--f-ar-d:"El Messiri",Tahoma,sans-serif;--f-ar-b:"Readex Pro",Tahoma,sans-serif;--w-display-ar:700}
+/* /FONTS */

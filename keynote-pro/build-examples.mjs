@@ -22,6 +22,7 @@ for (const [srcDir, outDir] of [['examples/src', 'examples'], ['library/src', 'l
   if (meta.lang) out = out.replace('<html lang="en"', `<html lang="${meta.lang}"${meta.dir ? ` dir="${meta.dir}"` : ''}`); // Arabic decks: lang and dir come from the meta line
   out = addLooks(out, {themes: meta.looks === 'all' ? 'all' : meta.looks || [], fonts: meta.looks === 'all' ? 'all' : [], keep: false}); // meta.looks: 'all' or [theme ids]; the deck's own theme and fonts are always added
   fs.writeFileSync(path.join(here, outDir, f), out); console.log('built ' + outDir + '/' + f);
+  if (meta.threeD) execFileSync('node', [path.join(here, 'tools/add-3d.mjs'), path.join(here, outDir, f)], {stdio: 'inherit'}); // 3D decks get three.js inlined
 }
 
 /* ---- fonts.html: a specimen library generated from the FONTS and THEME blocks in template.html ---- */

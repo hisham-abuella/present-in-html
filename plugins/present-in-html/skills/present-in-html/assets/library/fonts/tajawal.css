@@ -1,0 +1,4 @@
+/* FONTS:tajawal | Tajawal (EN + AR) | https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap */
+html[data-fonts="tajawal"]{--f-display:"Tajawal",Arial,sans-serif;--f-body:"Tajawal",Arial,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--w-display:800;--ls-display:-0.01em;--em-style:normal}
+:root[data-fonts="tajawal"]{--f-ar-d:"Tajawal",Tahoma,sans-serif;--f-ar-b:"Tajawal",Tahoma,sans-serif;--w-display-ar:800}
+/* /FONTS */

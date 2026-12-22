@@ -10,13 +10,21 @@ metadata:
 
 # Presentations as one HTML file
 
-The deck engine (Keynote Pro) is a single HTML file: a fixed 16:9 stage, 32 themes, auto-fitting type, builds, Magic Move,
+The deck engine (Keynote Pro) is a single HTML file: a fixed 16:9 stage, 39 themes, auto-fitting type, builds, Magic Move,
 charts from data, a presenter window, a link to every slide and PDF printing. No framework or build step; the deck opens from
 `file://`. You write plain HTML slides into a copy of the template.
 
 **Part of the deck workflow** (plan, build, review, publish; the `deck-workflow` skill runs it end to end). This skill
 covers planning (sections 1 to 5, the outline in `PLAN.md`) and building (section 6). A user can enter the workflow here,
 or anywhere later: with a `PLAN.md` it starts at the build, with a finished deck at the review.
+
+**Quick path** (enough for a first deck; read the rest only when a step needs it):
+1. Copy `$S/assets/template.html` next to the user's files; set `<title>`, `data-title`, `data-theme` (`keynote-white`,
+   `keynote-black`, `boardroom`, `swiss`, `editorial` or `studio`) and `lang`; delete the sample slides.
+2. One slide per idea: the `<h2>` is the claim. For each layout you use, open only `references/layouts/<name>.md`.
+3. Put `<aside class="notes">` (what to say, where numbers come from) last in every slide. Use only the user's facts.
+4. Run `node "$S/scripts/check.mjs" deck.html --themes --phone` and fix every error by cutting words or splitting slides.
+Sections 1 to 5 below matter for talks with an audience and a time slot; skim them before a deck that will be presented.
 
 ```bash
 S=<skill base dir>        # shown when this skill loads
@@ -29,15 +37,20 @@ Treat `$S` as read-only: copy the template into the user's folder and work on th
 | `assets/template.html` | the starting point; every layout once as a sample slide, so it is also the markup to copy |
 | `assets/library/` | profession themes and font pairings that `add-look.mjs` copies into a deck |
 | `assets/examples/beyond-slides.html` | model deck for live demos on slides (app UI, simulation, sound, code, video) |
-| `scripts/check.mjs` | the checker (overflow, text size, contrast, missing notes) and `--shots`, `--outline` |
+| `scripts/check.mjs` | the checker (overflow, overlapping text, text size, contrast, missing notes) and `--shots`, `--outline` (compares with `PLAN.md`), `--phone`, `--pdf`, `--pptx` |
 | `scripts/add-look.mjs` | copies a library theme or font pairing into a deck |
+| `scripts/add-3d.mjs` | adds three.js 3D scenes (bars, globe, exploded view, model) to a deck that needs them; `kp3d.js` is its runtime |
+| `scripts/pptx.mjs` | used by `check.mjs --pptx`: writes a PowerPoint file (slide pictures + notes) with no dependencies |
 | `scripts/assemble.mjs` | joins slide parts written in parallel into one deck |
 | `scripts/upgrade.mjs` | moves a deck made with an older engine onto the current one |
 | `references/looks.md` | every theme, font pairing, layout and feature on one page: read it to pick the look |
+| `references/layouts/<name>.md` | one layout per file: what it is for, its shortest markup and a full sample slide |
 | `references/manual.md` | the engine manual; section 2 is the layout cheat-sheet with markup for every layout |
 | `references/outline.md` | the `PLAN.md` format: the outline every deck is built from |
 | `references/engine.md` | slide links, live demos, narration, the `window.kp` API, slide attributes |
 | `references/design-refs.md` | mood recipes (paste-ready theme blocks), craft rules, and a DESIGN.md template for the user's own brand |
+| `references/arabic-fonts.md` | the six Arabic font pairings, which face for which job, and `--embed` for decks with no Google Fonts |
+| `references/no-scripts.md` | what to do when `assets/` or `scripts/` are not on disk or Node cannot run: template download, manual check |
 | `references/figures-and-motion.md` | isometric line figures in inline SVG, and slide-safe effects (backgrounds, reveals, beams) with fallbacks |
 
 ## 1. Start from the user's material
@@ -114,20 +127,22 @@ cp "$S/assets/template.html" my-deck.html
 
 1. Follow `PLAN.md` slide by slide: its order, `data-id`s, layouts and claims as the `<h2>`s. Reading only the titles in
    order should tell the whole argument.
-2. For each slide add the layout's markup from `references/manual.md` section 2, and `<aside class="notes">` with what to say and
+2. For each slide add the layout's markup from `references/layouts/<name>.md` (or `references/manual.md` section 2), and `<aside class="notes">` with what to say and
    where the numbers come from. The notes are the speaker's script and the presenter window shows them.
 3. Check, fix, check again:
    ```bash
    node "$S/scripts/check.mjs" my-deck.html              # fix every error; it prints "slide n: element, problem, fix:"
    node "$S/scripts/check.mjs" my-deck.html --themes     # same checks in every theme in the deck (someone will press S)
    node "$S/scripts/check.mjs" my-deck.html --shots shots/   # PNG per slide: look at the title, a chart, the densest slide, the close
+   node "$S/scripts/check.mjs" my-deck.html --phone     # on phones upright and sideways: overflow, fit, controls, tap size
    ```
    Fix the cause the checker names; when text overflows, cut words or split the slide rather than tuning CSS, since auto-fit
    already shrinks type to 78% and smaller text would fail the 28px floor. After three failing passes, restructure the slide.
+   If the skill's files are not on disk or Node cannot run, follow `references/no-scripts.md` instead.
    If Playwright is missing, the checker prints the exact install line; install it outside the skill folder
    (`mkdir -p ~/.kp-tools && cd ~/.kp-tools && npm i playwright@1.64.1 && npx playwright install chromium`).
 4. Compare the built deck with the plan: `node "$S/scripts/check.mjs" my-deck.html --outline` lists every slide's title
-   and layout; it should match `PLAN.md` row for row.
+   and layout and checks them against `PLAN.md` next to the deck; a different slide count, order or layout is an error.
 
 ### Large decks: write parts in parallel, assemble at the end
 
@@ -148,21 +163,28 @@ Read the assembled deck start to end yourself: one voice, no repeated points, nu
 - Vary layouts: no more than two bullet slides in a row; a section break every 3 to 5 slides in a long deck.
 - Motion has a job: a build reveals the next point, `count` lands a number, Magic Move links the same object across slides,
   `draw` shows a trend forming. No decorative motion, emoji icons or second accent colour; they make a deck look generated.
+  The optional effects (`flap`, `scramble`, `type` builds, `.fx-swap`, `.fx-cycle`, `.fx-compare`, `data-bgfx`, the `bento`
+  layout; `references/manual.md` section 5) follow the same rule: at most one per slide, where it carries the point.
+  For 3D, try CSS transforms first (a card flip, a cube); use `scripts/add-3d.mjs` scenes only when depth explains something.
 - Charts carry the takeaway in `.lede`, a source in `<figcaption>`, and `data-highlight` on the bar that matters.
 
 ## 8. Arabic and RTL
 
 `<html lang="ar" dir="rtl">` (or `dir="rtl"` on one `<section>` in a mixed deck) mirrors every layout. Translate `<title>`,
 `data-title` and the footer too, since the footer shows on every slide. Keep code in `dir="ltr"` and Latin brand names as they
-are. Write Egyptian or Modern Standard Arabic as the user asks. For bilingual decks use the `trainer` look. Check the screenshots:
+are. Write Egyptian or Modern Standard Arabic as the user asks. For bilingual decks use the `trainer` look. Pick an Arabic font
+pairing from `references/arabic-fonts.md` (`kufi-fustat`, `noto-arabic`, `cairo`, `tajawal`, `amiri`, `messiri`) and embed it so
+the deck needs no Google Fonts: `node "$S/scripts/add-look.mjs" my-deck.html --fonts kufi-fustat --embed`. Check the screenshots:
 headings, timelines and chart labels must read right to left.
 
 ## 9. Deliver
 
 Tell the user briefly: the file path; open it in Chrome and press **F** for fullscreen; **P** presenter window (notes, next
 slide, timer), **G** overview, **O** outline, **S** theme panel, **M** marker, **B** black screen, **K** copy this slide's link;
-PDF via Cmd/Ctrl+P (Save as PDF, margins None, background graphics on). Add the one-line look choice, the placeholders still
-to fill, and the checker result ("0 errors in 7 themes").
+PDF via `node "$S/scripts/check.mjs" deck.html --pdf deck.pdf` (or Cmd/Ctrl+P, Save as PDF, margins None, background
+graphics on); if someone needs PowerPoint, `--pptx deck.pptx` (slide pictures with the notes; not editable as text). On a phone it plays sideways (swipe to move; upright
+it shows a hint to turn the phone). Add the one-line look choice, the placeholders still to fill, and the checker result
+("0 errors in 7 themes, 0 on phones").
 
 Then mention the companion skills: **deck-workflow** to plan, build, review and publish in one run, **edit-deck** to fix
 wording in a click-and-type editor, **review-deck** to check the deck

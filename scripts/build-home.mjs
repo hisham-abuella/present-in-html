@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the repo's landing page, index.html: what present-in-html is, the skills, how to install, and the template
-// library (example decks, the 26 profession looks from keynote-pro/tools/library-data.mjs, and the earlier formats).
+// library (example decks, the 33 profession and game looks from keynote-pro/tools/library-data.mjs, and the earlier formats).
 //   node scripts/build-home.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +21,7 @@ const examples = [
   ['keynote-pro/examples/genai-101.html', 'keynote-pro/assets/thumb-genai-101.jpg', 'How LLMs actually work', 'Magic Move, diagrams that draw, charts, code. From a public GenAI course.', ['studio', 'dark']],
   ['keynote-pro/examples/how-it-works.html', 'keynote-pro/assets/thumb-how-it-works.jpg', 'How it works', 'The skill explained, with the deck as its own live demo.', ['studio', 'dark']],
   ['keynote-pro/examples/beyond-slides.html', 'keynote-pro/assets/thumb-beyond-slides.jpg', 'Slides that run', 'Live demos on slides: app UI, calculator, simulation, sound, code, a game.', ['keynote-black', 'dark']],
+  ['keynote-pro/examples/scenes-3d.html', 'keynote-pro/assets/thumb-scenes-3d.jpg', '3D on slides', 'A CSS cube, then three.js bars, a globe, an exploded view and a turning model in the theme colours.', ['keynote-black', 'dark']],
   ['keynote-pro/examples/arabic-sample.html', 'keynote-pro/assets/thumb-arabic-sample.jpg', 'Arabic, right to left', 'A whole deck in Arabic: layouts, timelines and charts mirror.', ['editorial', 'light', 'Arabic']],
   ['keynote-pro/examples/how-it-works-ar.html', 'keynote-pro/assets/thumb-how-it-works-ar.jpg', 'How it works, in Egyptian Arabic', 'The how-it-works deck, right to left.', ['studio', 'dark', 'Arabic']],
   ['keynote-pro/examples/beyond-slides-ar.html', 'keynote-pro/assets/thumb-beyond-slides-ar.jpg', 'Slides that run, in Egyptian Arabic', 'The live-demo deck, right to left.', ['keynote-black', 'dark', 'Arabic']],
@@ -63,7 +64,7 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>present-in-html: presentations written in HTML</title>
-<meta name="description" content="A Claude Code plugin that makes, edits, reviews and publishes slide decks as one HTML file, with 32 themes and a template library.">
+<meta name="description" content="A Claude Code plugin that makes, edits, reviews and publishes slide decks as one HTML file, with 39 themes and a template library.">
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -175,7 +176,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <h2>What every deck can do</h2>
   <p class="sub">The engine, the theme and the slides live in one HTML file. Nothing to install to present it.</p>
   <div class="feats">
-    <div class="feat"><b>32 themes</b><span>Six core looks and 26 made for a profession, each with fonts and a slide recipe.</span></div>
+    <div class="feat"><b>39 themes</b><span>Six core looks and 33 made for a profession or a game mood, each with fonts and a slide recipe.</span></div>
     <div class="feat"><b>28 layouts</b><span>From title and chart to case review, quiz, ask and materials board. Text fits itself.</span></div>
     <div class="feat"><b>Presenter window</b><span>Notes, the next build, a timer or countdown. Press P.</span></div>
     <div class="feat"><b>Builds and Magic Move</b><span>Lists reveal, numbers count, charts draw, objects morph between slides.</span></div>

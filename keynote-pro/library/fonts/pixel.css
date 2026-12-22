@@ -1,0 +1,3 @@
+/* FONTS:pixel | Pixelify Sans / Space Grotesk / Space Mono | https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap */
+html[data-fonts="pixel"]{--f-display:"Pixelify Sans","Courier New",monospace;--f-body:"Space Grotesk","Helvetica Neue",Arial,sans-serif;--f-mono:"Space Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:0.01em;--em-style:normal}
+/* /FONTS */

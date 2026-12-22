@@ -19,6 +19,8 @@ Shipped with the skill: `assets/template.html` (every layout once: the starting 
 
 Core font pairings (`data-fonts`): inter, sora, grotesk, plex, fraunces, playfair, spectral, cormorant, system (offline).
 Empty `data-fonts` uses the theme's own pairing.
+Arabic pairings (`add-look.mjs --fonts <id> --embed` puts the fonts inside the deck, no Google Fonts): kufi-fustat, noto-arabic,
+cairo, tajawal, amiri, messiri. Which to pick: `references/arabic-fonts.md`.
 
 ## Library themes (add with `scripts/add-look.mjs deck.html --theme <id>`)
 
@@ -52,8 +54,15 @@ Each has its own font pairing (also usable with any theme as `data-fonts`). Reci
 | `wireframe` | UX / product designer | A design canvas. (light + near-black hero) | `epilogue` | title, statement (the finding), chart (column), rows (observed, why, change), two-column (flow A vs B), process, closing |
 | `pitchside` | Sports coach / performance analyst | The touchline. (light + pitch-green hero) | `barlow` | title, stats, chart (line), two-column (worked, cost us), comparison (formations), timeline (pre-season), closing |
 | `archive` | Historian / museum curator | A catalogue card. (light + slate hero) | `bodoni` | title, quote (primary source), timeline, case (object record), chart (line), two-column (readings), closing |
+| `arcade` | Game developer / indie studio | An arcade cabinet at boot. (dark) | `pixel` | title (PRESS START), statement (the finding), stats, chart (funnel by level), code (focus), timeline (next stages), closing |
+| `handheld` | Toy / consumer product designer | A toy on a museum plinth. (light + yellow hero) | `rubik` | title, statement (the play finding), materials, process (how a kid uses it), comparison (shapes tested), closing |
+| `arena` | Esports / tournament organiser | A broadcast overlay. (dark) | `chakra` | title, stats (scoreboard), chart (bar, viewers), timeline (road to the final), comparison (venue), closing |
+| `comic` | Children's author / storyteller | A cel-shaded comic page. (light + yellow hero) | `bangers` | title, quote (speech bubble), two-column x3 (panels), process (making the book), bullets (your turn), closing |
+| `hud` | Aerospace / drone operations engineer | A head-up display. (dark) | `orbitron` | title, stats (instruments), chart (line), rows (observed, cause, fix), closing |
+| `sticker` | Primary teacher / kids' workshop | A sticker book on a classroom table. (light + purple hero) | `fredoka` | title, agenda (today we will), stats (three kinds), quiz (guess), bullets (make it), closing |
+| `quizshow` | Quiz host / team trainer | A TV quiz stage. (dark) | `lilita` | title, section (LEVEL 1), quiz, quiz, big-number (score to beat), closing |
 
-Fields: Engineering and data, Health and science, Education, Business, Law and design, Built world and trades, Public and media, People and hospitality.
+Fields: Engineering and data, Health and science, Education, Business, Law and design, Built world and trades, Public and media, People and hospitality, Games and play.
 
 ## Layouts (`data-layout`)
 
@@ -83,9 +92,10 @@ Fields: Engineering and data, Health and science, Education, Business, Law and d
 | `rows` | labelled rows: issue/rule/application/conclusion, claim/evidence/caveat |
 | `quiz` | a question; the click reveals the answer |
 | `materials` | a board of swatches or samples |
+| `bento` | a grid of 3 to 6 feature tiles, the first one large |
 | `references` | sources and further reading |
 
-Markup for each is in `references/manual.md` section 2 (the cheat-sheet).
+Markup for each: `references/layouts/<name>.md` (one small file per layout), or all at once in `references/manual.md` section 2.
 
 ## Features worth using
 

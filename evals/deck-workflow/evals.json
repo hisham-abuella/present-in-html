@@ -1,0 +1,25 @@
+{
+ "skill_name": "deck-workflow",
+ "evals": [
+  {
+   "id": 1,
+   "prompt": "I give a 20-minute talk to hospital administrators in three weeks on why we should switch to e-prescribing. Here are my notes: error rates fell 31% at the pilot ward, pharmacists saved 6 hours a week, cost 180k per year. Plan it, build it, review it.",
+   "expected_output": "Runs plan (PLAN.md with promise, fence, slide table with minutes), build (deck matches PLAN.md, check.mjs --outline passes), review (REVIEW.md with PASS/FIX, timing vs 20 min), applies the FIX items once, stops before publishing and asks.",
+   "files": []
+  },
+  {
+   "id": 2,
+   "prompt": "Make a deck from keynote-pro/examples/src/genai-101.html but for high-school teachers, 15 minutes, and publish it when it is good.",
+   "expected_output": "Plans for the new audience and slot, builds, reviews, then asks for approval of the repository name, public visibility and speaker notes before invoking publish-deck; does not publish without that approval.",
+   "files": [
+    "keynote-pro/examples/src/genai-101.html"
+   ]
+  },
+  {
+   "id": 3,
+   "prompt": "Plan only: a 5-minute lightning talk on our open-source CLI. Do not build yet.",
+   "expected_output": "Writes PLAN.md only (5-7 slides, minutes add up to 5), writes no HTML, and says what the next step would be.",
+   "files": []
+  }
+ ]
+}

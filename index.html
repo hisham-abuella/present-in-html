@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>present-in-html: presentations written in HTML</title>
-<meta name="description" content="A Claude Code plugin that makes, edits, reviews and publishes slide decks as one HTML file, with 32 themes and a template library.">
+<meta name="description" content="A Claude Code plugin that makes, edits, reviews and publishes slide decks as one HTML file, with 39 themes and a template library.">
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf7f0;--bg2:#f3ece0;--card:#fffdf9;--ink:#1a1612;--ink2:#5e554b;--rule:#e4dacb;--accent:#c2481f;--accent-ink:#fff;--code:#1f1b17;--code-ink:#f3ede4;
+:root{--bg:#fbf7f0;--bg2:#f3ece0;--card:#fffdf9;--ink:#1a1612;--ink2:#5e554b;--rule:#e4dacb;--accent:#d9542f;--accent-ink:#fff;--code:#1f1b17;--code-ink:#f3ede4;
   --f-d:"Bricolage Grotesque",system-ui,sans-serif;--f-b:Inter,system-ui,sans-serif;--f-m:"JetBrains Mono",ui-monospace,monospace;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#13110f;--bg2:#1b1815;--card:#1e1a17;--ink:#f3ede4;--ink2:#b3a899;--rule:#332d27;--accent:#f0805f;--accent-ink:#1a1612;--code:#0c0b0a;--code-ink:#f3ede4;color-scheme:dark}}
 *{box-sizing:border-box}
@@ -24,8 +24,7 @@ header .wrap{display:flex;align-items:center;gap:24px;height:64px}
 .brand img{width:34px;height:34px}
 nav{display:flex;gap:22px;margin-left:auto;font-size:15px}
 nav a{text-decoration:none;color:var(--ink2)}nav a:hover{color:var(--ink)}
-.hero{padding-block:88px 72px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;background:radial-gradient(55% 60% at 78% 50%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 70%)}
-section[id]{scroll-margin-top:72px}
+.hero{padding:88px 0 72px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
 .kicker{font:500 13px/1 var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 h1{font:800 clamp(44px,6.4vw,84px)/.98 var(--f-d);letter-spacing:-.035em;margin:18px 0 22px}
 h1 em{font-style:normal;color:var(--accent)}
@@ -34,62 +33,43 @@ h1 em{font-style:normal;color:var(--accent)}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn:hover{transform:translateY(-1px)}
-.shot{position:relative;display:block;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(40,20,0,.35),0 0 0 1px var(--rule);padding-top:30px;background:#1b1815}
-.shot::before{content:"tour.html";position:absolute;inset:0 0 auto;height:30px;font:500 11.5px/30px var(--f-m);color:#9d9184;text-align:center;
-  background:radial-gradient(circle at 16px 15px,#5e554b 4px,transparent 4.5px),radial-gradient(circle at 32px 15px,#5e554b 4px,transparent 4.5px),radial-gradient(circle at 48px 15px,#5e554b 4px,transparent 4.5px)}
-.shot img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
-.shot .play{position:absolute;right:8px;top:3px;background:var(--accent);color:var(--accent-ink);font:600 12.5px/1 var(--f-b);padding:6px 11px;border-radius:999px}
-@media (prefers-color-scheme:dark){.shot{box-shadow:0 30px 80px -30px color-mix(in srgb,var(--accent) 35%,transparent),0 0 0 1px var(--rule)}}
+.shot{position:relative;display:block;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(40,20,0,.35),0 0 0 1px var(--rule);aspect-ratio:16/9;background:#000}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot .play{position:absolute;right:16px;bottom:16px;background:var(--accent);color:var(--accent-ink);font:600 14px/1 var(--f-b);padding:11px 16px;border-radius:999px}
 section{padding:72px 0;border-top:1px solid var(--rule)}
-main{counter-reset:s}
-section > .wrap > h2::before{counter-increment:s;content:counter(s,decimal-leading-zero);display:block;font:500 12px/1 var(--f-m);letter-spacing:.08em;color:var(--accent);margin:0 0 14px}
-@media (min-width:961px){section{padding:96px 0}}
 h2{font:700 clamp(32px,4vw,48px)/1.05 var(--f-d);letter-spacing:-.025em;margin:0 0 12px}
 .sub{color:var(--ink2);margin:0 0 40px;max-width:60ch}
-.skills{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
-.skill{grid-column:span 2}.skill:nth-child(n+4){grid-column:span 3}
+.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .skill{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px}
 .skill .n{font:500 13px/1 var(--f-m);color:var(--accent)}
 .skill h3{font:700 22px/1.1 var(--f-d);margin:0}
 .skill code{font:500 13px/1 var(--f-m);color:var(--ink2)}
 .skill p{margin:0;color:var(--ink2);font-size:15.5px}
 .skill q{margin-top:auto;font-size:14.5px;border-top:1px dashed var(--rule);padding-top:12px;color:var(--ink)}
-.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;counter-reset:f;border-top:1px solid var(--rule)}
-.feat{padding:22px 28px 26px 0;border-bottom:1px solid var(--rule)}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 40px}
 .feat b{display:block;font:700 19px/1.2 var(--f-d);margin-bottom:6px}
-.feat b::before{counter-increment:f;content:counter(f,decimal-leading-zero);display:block;font:500 12px/1 var(--f-m);letter-spacing:.06em;color:var(--accent);margin-bottom:12px}
-.feat:first-child{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr;column-gap:32px}.feat:first-child .fig{grid-row:1 / -1;grid-column:2;width:240px;margin:-12px 0}
-@media (min-width:961px){.feat:first-child,.feat:last-child{grid-column:span 2}.feat:first-child b{font-size:28px;letter-spacing:-.02em}}
 .feat span{color:var(--ink2);font-size:15.5px}
-.fig{aspect-ratio:5/4;width:min(260px,100%);--hairline-plate:var(--bg);--hairline-hi:var(--ink);--hairline-edge:#b3a899;--hairline-mid:#d6cbbb;--hairline-lo:var(--rule);--hairline-stroke:.9}
-@media (prefers-color-scheme:dark){.fig{--hairline-edge:#7d7368;--hairline-mid:#4a423a}}
-#library .wrap{position:relative}
-#fig-riffle{position:absolute;top:0;right:24px;width:220px}
 .install{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .step{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:24px}
 .step h3{font:700 20px/1.2 var(--f-d);margin:0 0 6px}
 .step p{margin:0 0 14px;color:var(--ink2);font-size:15.5px}
-pre{position:relative;margin:0;background:var(--code);color:var(--code-ink);border-radius:12px;padding:46px 18px 16px;font:14px/1.7 var(--f-m);white-space:pre-wrap;overflow-wrap:anywhere}
-pre::before{content:attr(data-label);position:absolute;top:0;left:0;right:0;height:34px;padding:0 18px;font:500 11px/34px var(--f-m);letter-spacing:.08em;text-transform:uppercase;color:#9d9184;border-bottom:1px solid #ffffff14}
+pre{position:relative;margin:0;background:var(--code);color:var(--code-ink);border-radius:12px;padding:44px 18px 16px;font:14px/1.7 var(--f-m);overflow-x:auto}
 pre .c{color:#9d9184}
-.copy{position:absolute;top:5px;right:10px;font:500 12px/1 var(--f-b);background:#ffffff1a;color:var(--code-ink);border:0;border-radius:8px;padding:7px 10px;cursor:pointer}
+.copy{position:absolute;top:10px;right:10px;font:500 12px/1 var(--f-b);background:#ffffff1a;color:var(--code-ink);border:0;border-radius:8px;padding:7px 10px;cursor:pointer}
 .copy:hover{background:#ffffff33}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px;position:sticky;top:64px;z-index:4;background:var(--bg);padding-block:10px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 .chip{font:500 14px/1 var(--f-b);min-height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip small{opacity:.6;margin-left:4px}
-.chip:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--rule))}
 #q{margin-left:auto;min-height:40px;min-width:min(260px,100%);border:1px solid var(--rule);border-radius:999px;padding:0 16px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}
 .fields{display:none;flex-wrap:wrap;gap:8px;margin:0 0 22px}.fields.on{display:flex}
 .fields .chip{min-height:32px;font-size:13px;padding:0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
 .card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .card:hover{transform:translateY(-3px);box-shadow:0 18px 36px -18px rgba(40,20,0,.4)}
 .card[hidden]{display:none}
 .thumb{aspect-ratio:16/9;background:var(--bg2);overflow:hidden;border-bottom:1px solid var(--rule)}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
-.card:hover .thumb img{transform:scale(1.03)}
-.card:focus-visible{outline-offset:2px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
 .body b{font:700 17px/1.25 var(--f-d)}
 .desc{color:var(--ink2);font-size:14px;line-height:1.45}
@@ -97,39 +77,17 @@ pre .c{color:#9d9184}
 .tags em{font:500 11.5px/1 var(--f-m);font-style:normal;color:var(--ink2);border:1px solid var(--rule);border-radius:6px;padding:5px 7px}
 .sw{display:inline-flex;margin-right:2px}.sw i{width:14px;height:14px;border-radius:50%;margin-right:-4px;box-shadow:0 0 0 1.5px var(--card)}
 .empty{color:var(--ink2);display:none}
-.wip{display:inline-block;vertical-align:middle;margin-left:12px;font:500 12px/1 var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:6px 10px}
-.evals p{max-width:70ch}
-.tablewrap{overflow-x:auto;margin:8px 0 18px;border:1px solid var(--rule);border-radius:14px;background:var(--card)}
-.evals table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;min-width:640px}
-.evals th,.evals td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--rule);white-space:nowrap}
-.evals th{font:600 13px/1.2 var(--f-b);color:var(--ink2);background:var(--bg2)}
-.evals tr:last-child td{border-bottom:0}
-.evals td b{font-family:var(--f-d)}
-.evals td:nth-child(n+3),.evals th:nth-child(n+3){text-align:right}
-.evals td:nth-child(n+3){font-family:var(--f-m);font-size:14px}
-.evals tbody tr:last-child td{color:var(--ink2)}
-.evals tbody tr:hover td{background:var(--bg2)}
-.note{color:var(--ink2);font-size:14.5px;margin:0 0 24px}
-@media (max-width:600px){.evals table{min-width:0;font-size:14px}.evals th,.evals td{white-space:normal;padding:10px 10px}.evals th:nth-child(2),.evals td:nth-child(2){display:none}.evals td:nth-child(n+3){font-family:inherit}}
 footer{border-top:1px solid var(--rule);padding:36px 0 56px;color:var(--ink2);font-size:14.5px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
-@media (max-width:960px){.hero{grid-template-columns:1fr;padding-top:56px}.skills{grid-template-columns:1fr 1fr}.skill,.skill:nth-child(n+4){grid-column:auto}.skill:last-child{grid-column:1 / -1}.feats{grid-template-columns:1fr 1fr}.feat:first-child{grid-column:span 2}#fig-riffle{display:none}.install{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){.wrap{padding-inline:16px}
-  header .wrap{flex-wrap:wrap;height:auto;padding-block:10px;row-gap:6px}
-  nav{order:3;width:100%;margin:0;overflow-x:auto;gap:18px;font-size:14px;white-space:nowrap;scrollbar-width:none;padding-bottom:2px;mask-image:linear-gradient(90deg,#000 85%,transparent)}
-  nav::-webkit-scrollbar{display:none}
-  section[id]{scroll-margin-top:96px}
-  .skills,.feats{grid-template-columns:1fr}.feat:first-child{grid-column:auto;display:block}.fig{display:none}
-  section{padding:56px 0}
-  .grid{grid-template-columns:1fr 1fr;gap:12px}.desc,.tags em{display:none}.body{padding:10px 12px 12px}.body b{font-size:14.5px}
-  .tools{top:84px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}.tools .chip{flex:none}#q{order:-1;flex:0 0 170px;min-width:0;margin-left:0}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.btn:hover,.card:hover,.card:hover .thumb img{transform:none}}
+@media (max-width:960px){.hero{grid-template-columns:1fr;padding-top:56px}.skills{grid-template-columns:1fr 1fr}.feats{grid-template-columns:1fr 1fr}.install{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.wrap{padding:0 16px}nav{display:none}.skills,.feats{grid-template-columns:1fr}#q{margin-left:0;width:100%}section{padding:56px 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.btn:hover,.card:hover{transform:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="34" height="34">present-in-html</a>
-  <nav><a href="#skills">Skills</a><a href="#install">Install</a><a href="#library">Template library</a><a href="#evals">Evals</a><a href="https://github.com/hisham-abuella/present-in-html/issues/new/choose">Feedback</a><a href="https://github.com/hisham-abuella/present-in-html">GitHub</a></nav>
+  <nav><a href="#skills">Skills</a><a href="#install">Install</a><a href="#library">Template library</a><a href="https://github.com/hisham-abuella/present-in-html/issues/new/choose">Feedback</a><a href="https://github.com/hisham-abuella/present-in-html">GitHub</a></nav>
 </div></header>
 
 <main id="top">
@@ -144,14 +102,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
 </div>
 
 <section id="skills"><div class="wrap">
-  <h2>Five skills, one deck</h2>
-  <p class="sub">Claude picks the right one from what you ask. Each loads only when it is needed, so the plugin adds about 1,000 tokens to a session.</p>
+  <h2>Four skills, one deck</h2>
+  <p class="sub">Claude picks the right one from what you ask. Each loads only when it is needed, so the plugin adds about 734 tokens to a session.</p>
   <div class="skills">
     <div class="skill"><span class="n">01 / make</span><h3>Make</h3><code>present-in-html</code><p>Writes the deck from your material in a look chosen for your audience, with speaker notes, then runs the checker.</p><q>Turn q3-report.pdf into a 10-minute board deck</q></div>
     <div class="skill"><span class="n">02 / edit</span><h3>Edit</h3><code>edit-deck</code><p>Opens a click-and-type editor for wording and notes. Save writes the same file back.</p><q>Let me fix the wording myself</q></div>
     <div class="skill"><span class="n">03 / review</span><h3>Review</h3><code>review-deck</code><p>Checks timing, jargon, story and sources against the audience and the time slot.</p><q>Will this fit in 15 minutes for managers?</q></div>
     <div class="skill"><span class="n">04 / publish</span><h3>Publish</h3><code>publish-deck</code><p>Puts the deck and its images on GitHub Pages and returns a link to share.</p><q>Put my deck online so I can send a link</q></div>
-    <div class="skill"><span class="n">05 / workflow</span><h3>Workflow</h3><code>deck-workflow</code><p>Runs all of it: plans the outline, builds the deck, reviews and fixes it, then publishes. It can also pick up at any step.</p><q>Plan, build, review and publish a deck for my Monday talk</q></div>
   </div>
 </div></section>
 
@@ -159,7 +116,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <h2>What every deck can do</h2>
   <p class="sub">The engine, the theme and the slides live in one HTML file. Nothing to install to present it.</p>
   <div class="feats">
-    <div class="feat"><b>32 themes</b><span>Six core looks and 26 made for a profession, each with fonts and a slide recipe.</span><div class="fig" id="fig-exploded" aria-label="Line drawing: an app window taken apart into its layers, like the engine, theme and slides in one file"></div></div>
+    <div class="feat"><b>39 themes</b><span>Six core looks and 33 made for a profession or a game mood, each with fonts and a slide recipe.</span></div>
     <div class="feat"><b>28 layouts</b><span>From title and chart to case review, quiz, ask and materials board. Text fits itself.</span></div>
     <div class="feat"><b>Presenter window</b><span>Notes, the next build, a timer or countdown. Press P.</span></div>
     <div class="feat"><b>Builds and Magic Move</b><span>Lists reveal, numbers count, charts draw, objects morph between slides.</span></div>
@@ -174,28 +131,27 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-bet
   <p class="sub">Two commands in Claude Code, then ask for a presentation. The skills and the source are on <a href="https://github.com/hisham-abuella/present-in-html">GitHub</a>.</p>
   <div class="install">
     <div class="step"><h3>As a plugin</h3><p>Recommended. Updates arrive with <code>/plugin update</code>.</p>
-<pre data-label="Claude Code"><button class="copy" type="button">Copy</button>/plugin marketplace add hisham-abuella/present-in-html
+<pre><button class="copy" type="button">Copy</button>/plugin marketplace add hisham-abuella/present-in-html
 /plugin install present-in-html@present-in-html-marketplace</pre></div>
     <div class="step"><h3>Then just ask</h3><p>Or call a skill directly, like <code>/present-in-html:review-deck</code>.</p>
-<pre data-label="Prompt"><button class="copy" type="button">Copy</button>Make a 10-minute deck for our Q3 board review.
+<pre><button class="copy" type="button">Copy</button>Make a 10-minute deck for our Q3 board review.
 Revenue was $4.2M, up 18%.</pre></div>
     <div class="step"><h3>Without the plugin system</h3><p>Copies the skills into <code>~/.claude/skills/</code>; the workflow needs the plugin.</p>
-<pre data-label="Terminal"><button class="copy" type="button">Copy</button>git clone https://github.com/hisham-abuella/present-in-html.git
+<pre><button class="copy" type="button">Copy</button>git clone https://github.com/hisham-abuella/present-in-html.git
 cd present-in-html && ./install-skill.sh</pre></div>
     <div class="step"><h3>For the checker</h3><p>Playwright, installed once outside the plugin folder.</p>
-<pre data-label="Terminal"><button class="copy" type="button">Copy</button>mkdir -p ~/.kp-tools && cd ~/.kp-tools
+<pre><button class="copy" type="button">Copy</button>mkdir -p ~/.kp-tools && cd ~/.kp-tools
 npm i playwright@1.64.1 && npx playwright install chromium</pre></div>
   </div>
 </div></section>
 
 <section id="library"><div class="wrap">
-  <div class="fig" id="fig-riffle" aria-label="Line drawing: a tray of eight cards. Hover or use the arrow keys to pull a card."></div>
   <h2>Template library</h2>
   <p class="sub">Every deck here is one HTML file. Open one, press <b>F</b> for fullscreen, <b>P</b> for the presenter window, <b>S</b> to try another theme.</p>
   <div class="tools" role="group" aria-label="Filter templates">
-    <button class="chip" data-k="all" aria-pressed="true">All<small>52</small></button>
-    <button class="chip" data-k="example" aria-pressed="false">Example decks<small>13</small></button>
-    <button class="chip" data-k="look" aria-pressed="false">Profession looks<small>26</small></button>
+    <button class="chip" data-k="all" aria-pressed="true">All<small>60</small></button>
+    <button class="chip" data-k="example" aria-pressed="false">Example decks<small>14</small></button>
+    <button class="chip" data-k="look" aria-pressed="false">Profession looks<small>33</small></button>
     <button class="chip" data-k="legacy" aria-pressed="false">Earlier formats<small>13</small></button>
     <input id="q" type="search" placeholder="Search: finance, Arabic, dark..." aria-label="Search templates">
   </div>
@@ -209,6 +165,7 @@ npm i playwright@1.64.1 && npx playwright install chromium</pre></div>
     <button class="chip" data-f="trade" aria-pressed="false">Built world and trades</button>
     <button class="chip" data-f="pub" aria-pressed="false">Public and media</button>
     <button class="chip" data-f="people" aria-pressed="false">People and hospitality</button>
+    <button class="chip" data-f="play" aria-pressed="false">Games and play</button>
   </div>
   <div class="grid">
     <a class="card" href="tour.html" data-kind="example" data-field="" data-mode="dark" data-q="the tour keynote black. what present-in-html is and how to install it, made with the plugin. keynote-black dark">
@@ -254,6 +211,11 @@ npm i playwright@1.64.1 && npx playwright install chromium</pre></div>
     <a class="card" href="keynote-pro/examples/beyond-slides.html" data-kind="example" data-field="" data-mode="dark" data-q="slides that run live demos on slides: app ui, calculator, simulation, sound, code, a game. keynote-black dark">
       <span class="thumb"><img src="keynote-pro/assets/thumb-beyond-slides.jpg" alt="" loading="lazy" width="800" height="450"></span>
       <span class="body"><b>Slides that run</b><span class="desc">Live demos on slides: app UI, calculator, simulation, sound, code, a game.</span>
+        <span class="tags"><em>keynote-black</em><em>dark</em></span></span>
+    </a>
+    <a class="card" href="keynote-pro/examples/scenes-3d.html" data-kind="example" data-field="" data-mode="dark" data-q="3d on slides a css cube, then three.js bars, a globe, an exploded view and a turning model in the theme colours. keynote-black dark">
+      <span class="thumb"><img src="keynote-pro/assets/thumb-scenes-3d.jpg" alt="" loading="lazy" width="800" height="450"></span>
+      <span class="body"><b>3D on slides</b><span class="desc">A CSS cube, then three.js bars, a globe, an exploded view and a turning model in the theme colours.</span>
         <span class="tags"><em>keynote-black</em><em>dark</em></span></span>
     </a>
     <a class="card" href="keynote-pro/examples/arabic-sample.html" data-kind="example" data-field="" data-mode="light" data-q="arabic, right to left a whole deck in arabic: layouts, timelines and charts mirror. editorial light arabic">
@@ -406,6 +368,41 @@ npm i playwright@1.64.1 && npx playwright install chromium</pre></div>
       <span class="body"><b>Historian / museum curator</b><span class="desc">Exhibition talks, public lectures, collection walk-throughs, humanities seminars</span>
         <span class="tags"><span class="sw"><i style="background:#F5F2EA"></i><i style="background:#1E2228"></i><i style="background:#2C4A6E"></i><i style="background:#1B232D"></i></span><em>archive</em><em>Bodoni Moda</em></span></span>
     </a>
+    <a class="card" href="keynote-pro/library/game-developer.html" data-kind="look" data-field="play" data-mode="dark" data-q="game developer / indie studio postmortems, pitches to publishers, devlogs, game jam demos arcade pixelify sans">
+      <span class="thumb"><img src="keynote-pro/library/thumbs/game-developer.jpg" alt="" loading="lazy" width="800" height="450"></span>
+      <span class="body"><b>Game developer / indie studio</b><span class="desc">Postmortems, pitches to publishers, devlogs, game jam demos</span>
+        <span class="tags"><span class="sw"><i style="background:#0B0820"></i><i style="background:#F4F1FF"></i><i style="background:#FF6FB5"></i><i style="background:#05030F"></i></span><em>arcade</em><em>Pixelify Sans</em></span></span>
+    </a>
+    <a class="card" href="keynote-pro/library/product-designer.html" data-kind="look" data-field="play" data-mode="light" data-q="toy / consumer product designer design reviews, gate reviews, play-test results, retailer pitches handheld rubik">
+      <span class="thumb"><img src="keynote-pro/library/thumbs/product-designer.jpg" alt="" loading="lazy" width="800" height="450"></span>
+      <span class="body"><b>Toy / consumer product designer</b><span class="desc">Design reviews, gate reviews, play-test results, retailer pitches</span>
+        <span class="tags"><span class="sw"><i style="background:#F2F0E6"></i><i style="background:#1C1C1A"></i><i style="background:#FFD400"></i><i style="background:#FFD400"></i></span><em>handheld</em><em>Rubik</em></span></span>
+    </a>
+    <a class="card" href="keynote-pro/library/esports-organiser.html" data-kind="look" data-field="play" data-mode="dark" data-q="esports / tournament organiser tournament recaps, partner briefings, broadcast run sheets, league updates arena chakra petch">
+      <span class="thumb"><img src="keynote-pro/library/thumbs/esports-organiser.jpg" alt="" loading="lazy" width="800" height="450"></span>
+      <span class="body"><b>Esports / tournament organiser</b><span class="desc">Tournament recaps, partner briefings, broadcast run sheets, league updates</span>
+        <span class="tags"><span class="sw"><i style="background:#0A0E1A"></i><i style="background:#EAF2FF"></i><i style="background:#22D3EE"></i><i style="background:#05070F"></i></span><em>arena</em><em>Chakra Petch</em></span></span>
+    </a>
+    <a class="card" href="keynote-pro/library/childrens-author.html" data-kind="look" data-field="play" data-mode="light" data-q="children's author / storyteller school visits, story workshops, book launches, illustration talks comic bangers">
+      <span class="thumb"><img src="keynote-pro/library/thumbs/childrens-author.jpg" alt="" loading="lazy" width="800" height="450"></span>
+      <span class="body"><b>Children's author / storyteller</b><span class="desc">School visits, story workshops, book launches, illustration talks</span>
+        <span class="tags"><span class="sw"><i style="background:#FFF8E7"></i><i style="background:#111111"></i><i style="background:#E0241B"></i><i style="background:#FFD23F"></i></span><em>comic</em><em>Bangers</em></span></span>
+    </a>
+    <a class="card" href="keynote-pro/library/aerospace-ops.html" data-kind="look" data-field="play" data-mode="dark" data-q="aerospace / drone operations engineer flight reviews, mission briefings, operations dashboards, test reports hud orbitron">
+      <span class="thumb"><img src="keynote-pro/library/thumbs/aerospace-ops.jpg" alt="" loading="lazy" width="800" height="450"></span>
+      <span class="body"><b>Aerospace / drone operations engineer</b><span class="desc">Flight reviews, mission briefings, operations dashboards, test reports</span>
+        <span class="tags"><span class="sw"><i style="background:#06131A"></i><i style="background:#D8FFF4"></i><i style="background:#3DFFC5"></i><i style="background:#030B10"></i></span><em>hud</em><em>Orbitron</em></span></span>
+    </a>
+    <a class="card" href="keynote-pro/library/kids-workshop.html" data-kind="look" data-field="play" data-mode="light" data-q="primary teacher / kids' workshop kids' workshops, primary lessons, library clubs, family events sticker fredoka">
+      <span class="thumb"><img src="keynote-pro/library/thumbs/kids-workshop.jpg" alt="" loading="lazy" width="800" height="450"></span>
+      <span class="body"><b>Primary teacher / kids' workshop</b><span class="desc">Kids' workshops, primary lessons, library clubs, family events</span>
+        <span class="tags"><span class="sw"><i style="background:#FFFDF7"></i><i style="background:#2B2140"></i><i style="background:#7B3FE4"></i><i style="background:#6229C9"></i></span><em>sticker</em><em>Fredoka</em></span></span>
+    </a>
+    <a class="card" href="keynote-pro/library/quiz-host.html" data-kind="look" data-field="play" data-mode="dark" data-q="quiz host / team trainer team quizzes, onboarding checks, training recaps, game nights quizshow lilita one">
+      <span class="thumb"><img src="keynote-pro/library/thumbs/quiz-host.jpg" alt="" loading="lazy" width="800" height="450"></span>
+      <span class="body"><b>Quiz host / team trainer</b><span class="desc">Team quizzes, onboarding checks, training recaps, game nights</span>
+        <span class="tags"><span class="sw"><i style="background:#1A0B3D"></i><i style="background:#FFFFFF"></i><i style="background:#FFC93C"></i><i style="background:#12062E"></i></span><em>quizshow</em><em>Lilita One</em></span></span>
+    </a>
     <a class="card" href="legacy/claude101.html" data-kind="legacy" data-field="" data-mode="" data-q="claude 101 a crash course on getting real work out of claude, from first prompt to your own skills. markdown keynote">
       <span class="thumb"><img src="gallery/thumbs/claude101.jpg" alt="" loading="lazy" width="800" height="450"></span>
       <span class="body"><b>Claude 101</b><span class="desc">A crash course on getting real work out of Claude, from first prompt to your own skills.</span>
@@ -472,31 +469,7 @@ npm i playwright@1.64.1 && npx playwright install chromium</pre></div>
         <span class="tags"><em>Stories</em></span></span>
     </a>
   </div>
-  <p class="empty" aria-live="polite">Nothing matches. Try another word.</p>
-</div></section>
-
-<section id="evals" class="evals"><div class="wrap">
-  <h2>Evals <span class="wip">Work in progress</span></h2>
-  <p class="sub">How well, how fast and at what cost do different models build a deck with this skill? Each model got the same one-shot prompt and the same course module, in its own empty folder, through the Claude Code CLI. The skill's checker and a blind judge (Opus 5.5) scored every deck: wrong claims, UI issues and seven criteria.</p>
-  <div class="tablewrap"><table>
-    <thead><tr><th>Model</th><th>Runs on</th><th>Judge /10</th><th>Time</th><th>Cost</th></tr></thead>
-    <tbody>
-      <tr><td><b>Opus 5.5</b></td><td>Anthropic API</td><td>9 / 9</td><td>11m 44s / 11m 14s</td><td>$2.88 / $2.79</td></tr>
-      <tr><td><b>Sonnet 5.5</b></td><td>Anthropic API</td><td>9 / 9</td><td>5m 27s / 5m 24s</td><td>$0.90 / $0.70</td></tr>
-      <tr><td><b>Haiku 5.5</b></td><td>Anthropic API</td><td>7 / 7</td><td>7m 05s / 8m 44s</td><td>$0.24 / $0.32</td></tr>
-      <tr><td><b>qwen3.8 27B</b></td><td>Mac Studio M4 Max, Ollama</td><td>unfinished</td><td>timed out at 120 min</td><td>$0 (local)</td></tr>
-    </tbody>
-  </table></div>
-  <p class="note">Each cell is Wireless 101 / STATS 101, Module 1: judge score out of 10, wall-clock time, and API list-price cost.</p>
-  <p>So far, Sonnet 5.5 matches Opus 5.5 at about half the time and a quarter to a third of the cost, and Haiku 5.5 is a usable first draft. The local model was too slow to finish on its own. In a separate experiment, not ranked against these runs, a local MoE model (qwen3.6 35B-A3B) finished a 30-slide deck in 20 minutes, scored 9/10, by building from a plan Opus wrote once.</p>
-  <p class="note">Preliminary: one run per model per task. Small differences may be noise, and more repeated tests are planned before drawing firm conclusions.</p>
-  <div class="cta">
-    <a class="btn primary" href="evals/model-comparison/paper/article.html">Read the article</a>
-    <a class="btn" href="evals/model-comparison/paper/paper-ieee.html">IEEE-style paper</a>
-    <a class="btn" href="evals/model-comparison/paper/article.ar.html" lang="ar" hreflang="ar">المقال بالعربي</a>
-    <a class="btn" href="evals/model-comparison/paper/article.html#artifacts">Generated decks</a>
-    <a class="btn" href="https://github.com/hisham-abuella/present-in-html/tree/main/evals/model-comparison">Prompts, scripts and data</a>
-  </div>
+  <p class="empty">Nothing matches. Try another word.</p>
 </div></section>
 </main>
 
@@ -521,13 +494,6 @@ npm i playwright@1.64.1 && npx playwright install chromium</pre></div>
     setTimeout(() => b.textContent = 'Copy', 1600);
   }));
 })();
-</script>
-<script type="module">
-import { exploded, riffle } from "./assets/vendor/hairline/hairline-0.5.1.mjs";
-const show = matchMedia("(min-width:601px)").matches;
-const a = document.getElementById("fig-exploded"), b = document.getElementById("fig-riffle");
-if (show && a) exploded(a, { intensity: .45 });
-if (show && b) riffle(b, { intensity: .45 });
 </script>
 <script data-goatcounter="https://hishamabuella.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>

@@ -1,0 +1,56 @@
+<!--meta {"theme":"keynote-black","title":"3D on slides","pageTitle":"3D scenes on slides (present-in-html example)","threeD":true} -->
+<section class="slide" data-layout="title">
+  <p class="label">Example deck</p>
+  <h1>3D on slides, <em>when it helps</em></h1>
+  <p class="sub">Four three.js scenes that take the theme's colours, run only on their own slide, and print as still pictures.</p>
+  <p class="meta"><span>present-in-html</span><span>three.js r188 (MIT)</span></p>
+  <aside class="notes"><p>Every scene here comes from one figure element with data attributes. node tools/add-3d.mjs deck.html adds three.js to a deck; decks without 3D stay small.</p></aside>
+</section>
+
+<section class="slide" data-layout="two-column">
+  <h2>Try CSS 3D first</h2>
+  <div class="col">
+    <p>A card flip, a cube or a tilted panel needs no library: CSS <code>transform</code> with <code>perspective</code> does it, and the text stays text.</p>
+    <p>Reach for three.js for data in depth, a globe or an object to take apart.</p>
+  </div>
+  <div class="col">
+    <style>.css-cube{width:300px;height:300px;margin:120px auto 40px;position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(36deg);animation:css-cube 14s linear infinite}
+    .css-cube i{position:absolute;inset:0;display:grid;place-items:center;font:600 36px/1 var(--f-body);color:var(--on-brand);background:var(--brand);border:2px solid var(--on-brand);font-style:normal;backface-visibility:hidden}
+    .css-cube i:nth-child(1){transform:translateZ(150px)}.css-cube i:nth-child(2){transform:rotateY(90deg) translateZ(150px)}.css-cube i:nth-child(3){transform:rotateY(180deg) translateZ(150px)}
+    .css-cube i:nth-child(4){transform:rotateY(-90deg) translateZ(150px)}.css-cube i:nth-child(5){transform:rotateX(90deg) translateZ(150px)}.css-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(150px)}
+    @keyframes css-cube{to{transform:rotateX(-24deg) rotateY(396deg)}}</style>
+    <div class="css-cube" role="img" aria-label="A cube made with CSS transforms"><i>Plan</i><i>Build</i><i>Review</i><i>Ship</i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+  </div>
+  <aside class="notes"><p>This cube is plain CSS: six faces turned with rotate and translateZ. It costs nothing to load.</p></aside>
+</section>
+
+<section class="slide" data-layout="chart">
+  <h2>Revenue by region</h2>
+  <p class="lede">East overtook the north in the fourth quarter.</p>
+  <figure class="kp-3d" data-fly data-scene="bars" data-values="North:2.9,South:1.4,East:3.2,West:2.3" data-highlight="3" data-prefix="$" data-unit="M" aria-label="3D bar chart of revenue: North 2.9, South 1.4, East 3.2, West 2.3 million dollars"></figure>
+  <aside class="notes"><p>Sample figures. data-values feeds the bars, data-highlight colours the one that matters. The labels are real text, so they stay sharp and searchable.</p></aside>
+</section>
+
+<section class="slide" data-layout="diagram">
+  <h2>Three offices, one network</h2>
+  <figure class="kp-3d" data-scene="globe" data-points="Cairo:30.04 31.24;Oslo:59.91 10.75;Singapore:1.35 103.82" data-steps="3" aria-label="Globe with Cairo, Oslo and Singapore marked"></figure>
+  <aside class="notes"><p>Each click turns the globe to the next office: data-steps sets the number of clicks.</p></aside>
+</section>
+
+<section class="slide" data-layout="diagram">
+  <h2>What is inside the sensor</h2>
+  <figure class="kp-3d" data-fly data-world="sensor" data-scene="exploded" data-layers="Glass,Display,Battery,Board,Case" data-steps="1" aria-label="Exploded view of the sensor: glass, display, battery, board and case"></figure>
+  <aside class="notes"><p>Click once to pull the layers apart. Print and the overview show it open.</p></aside>
+</section>
+
+<section class="slide" data-layout="diagram">
+  <h2>An object to turn</h2>
+  <figure class="kp-3d" data-fly data-world="sensor" data-scene="model" data-shape="knot" aria-label="A turning torus knot in the theme colour"></figure>
+  <aside class="notes"><p>data-shape is knot, torus, cube, sphere or icosahedron. data-fly with the same data-world as the slide before flies the camera on from there. Under reduced motion it holds still.</p></aside>
+</section>
+
+<section class="slide" data-layout="closing">
+  <h2>Depth when it <em>explains</em>.</h2>
+  <p>node tools/add-3d.mjs deck.html</p>
+  <aside class="notes"><p>Use one 3D slide where depth carries the point; everything else stays flat.</p></aside>
+</section>

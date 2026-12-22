@@ -1,0 +1,21 @@
+/* ---------- 28 handheld: toy and consumer product designer ---------- */
+/* THEME:handheld | Handheld | #FFD400 | https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500&display=swap */
+html[data-theme="handheld"]{
+  --bg:#F2F0E6; --bg2:#E4E1D3; --ink:#1C1C1A; --ink2:#55544D; --rule:#CFCBB8; --rule-strong:#1C1C1A;
+  --brand:#1C1C1A; --brand-text:#1C1C1A; --on-brand:#FFD400;
+  --hero-bg:#FFD400; --hero-ink:#1C1C1A; --hero-ink2:#4A4200; --hero-rule:#1C1C1A; --hero-brand:#1C1C1A;
+  --bleed-bg:#FFD400; --bleed-ink:#1C1C1A;
+  --f-display:"Rubik","Helvetica Neue",Arial,sans-serif; --f-body:"Rubik","Helvetica Neue",Arial,sans-serif; --f-mono:"Martian Mono",ui-monospace,Menlo,monospace;
+  --w-display:800; --ls-display:-0.02em; --em-style:normal;
+  --radius:22px; --chart-radius:6px; --rule-w:3px; --letterbox:#14140F;
+  --s1:#1C1C1A; --s2:#E0B400; --s3:#9B978A; --muted-bar:#CFCBB8; --hot:#C2410C; --hot-text:#B03A0A;
+  --code-bg:#1C1C1A; --code-ink:#F2F0E6; --c-kw:#FFD400; --c-str:#B8E07A; --c-num:#FFB27A; --c-com:#A8A596; --c-fn:#9CC9FF;
+}
+html[data-theme="handheld"] .slide :is(h1,h2) em{-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:currentColor;color:var(--ink);margin-inline-end:0;padding-inline-end:0;background:linear-gradient(transparent 58%,#FFD400 58%,#FFD400 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html[data-theme="handheld"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]) :is(h1,h2) em{background:linear-gradient(transparent 58%,#FFFFFF 58%,#FFFFFF 92%,transparent 92%)}
+html[data-theme="handheld"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .label{display:inline-block;align-self:flex-start;background:#FFD400;color:#1C1C1A;padding:4px 14px;border-radius:999px;font-weight:600}
+html[data-theme="handheld"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col,.tile,.opts li,.mat){border-radius:var(--radius)}
+html[data-theme="handheld"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .kp-foot span:first-child::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:#C2410C;margin-inline-end:12px;vertical-align:0}
+html[data-theme="handheld"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
+html[data-theme="handheld"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset-block-end:80px;inset-inline-end:120px;width:300px;height:180px;z-index:-1;pointer-events:none;opacity:.9;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 180'><g fill='%231C1C1A'><rect x='30' y='70' width='90' height='30' rx='6'/><rect x='60' y='40' width='30' height='90' rx='6'/><circle cx='210' cy='105' r='26'/><circle cx='262' cy='70' r='26'/></g></svg>") no-repeat center/contain}
+/* /THEME */

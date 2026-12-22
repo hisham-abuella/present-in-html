@@ -1,12 +1,18 @@
 #!/usr/bin/env node
 /* Keynote Pro checker.  Usage:
-     node check.mjs deck.html [more.html ...] [--themes] [--shots out/] [--outline]
+     node check.mjs deck.html [more.html ...] [--themes] [--shots out/] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx]
    Opens each deck at 1920x1080, shows every slide with all builds revealed and reports, per slide:
-     layout   unknown data-layout (the list is read from template.html), no title, bullet lists over 6 items or 40 words
+     layout   unknown data-layout (the list is read from template.html), no title, bullet lists over 6 items or 40 words,
+              a PLAN.md label left on the slide ("Fence: ...")
      media    missing image file or alt, bad data-chart type, malformed data-values / table numbers
-     fit      content outside the safe area, text wider than its box, audience text under 28px, contrast under 4.5:1
-     other    console errors; WARNINGS (do not fail): slides without speaker notes
-   Exit code 1 on any error.  --themes repeats the run in every theme; --shots saves PNGs (toolbar hidden); --outline prints the outline.
+     fit      content outside the safe area, text wider than its box, text on top of other text, audience text under 28px,
+              contrast under 4.5:1, a combining mark the font draws beside its letter (x + U+0304)
+     other    console errors; WARNINGS (do not fail): slides without speaker notes, titles that differ from PLAN.md
+   Exit code 1 on any error.  --themes repeats the run in every theme; --shots saves PNGs (toolbar hidden); --outline prints the
+   outline and compares it with PLAN.md next to the deck (slide count, order by data-id, layouts are errors); --plan names the file.
+   --phone also opens the deck on phones (390x844 upright, 844x390 and 667x375 sideways; touch, DPR 3) and reports a page wider
+   or taller than the screen, a slide that does not fit, toolbar buttons off screen or under 24px, position:fixed or oversized
+   media inside slides, demo controls too small to tap, and console errors; it prints how big 28px text reads on each phone.
    Needs Playwright; it is searched for automatically (see findPlaywright).  If it fails the error prints the env-var line to use. */
 import path from 'node:path';
 import fs from 'node:fs';
@@ -16,8 +22,37 @@ const args = process.argv.slice(2);
 const flag = n => args.includes(n);
 const wantOutline = args.includes('--outline');
 const shotsDir = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
-const files = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--shots');
-if (!files.length) { console.error('usage: node check.mjs deck.html [...] [--themes] [--shots dir]'); process.exit(2); }
+const planArg = args.includes('--plan') ? args[args.indexOf('--plan') + 1] : null;
+const pdfOut = args.includes('--pdf') ? args[args.indexOf('--pdf') + 1] : null, pptxOut = args.includes('--pptx') ? args[args.indexOf('--pptx') + 1] : null;
+const files = args.filter((a, i) => !a.startsWith('--') && !['--shots', '--plan', '--pdf', '--pptx'].includes(args[i - 1]));
+if (!files.length) { console.error('usage: node check.mjs deck.html [...] [--themes] [--shots dir] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx]'); process.exit(2); }
+
+/* --outline (or --plan file) compares the deck with its outline: PLAN.md next to the deck unless --plan names one */
+const planFor = abs => { if (planArg) return path.resolve(planArg); if (!wantOutline) return null; const p = path.join(path.dirname(abs), 'PLAN.md'); return fs.existsSync(p) ? p : null; };
+function readPlan(file) {
+  const rows = [], lines = fs.readFileSync(file, 'utf8').split('\n').filter(l => /^\s*\|/.test(l));
+  const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  const head = lines.map(cells).find(c => c.some(x => /^layout$/i.test(x)));
+  if (!head) return rows;
+  const col = re => head.findIndex(x => re.test(x));
+  const iN = col(/^#$/), iId = col(/data-id/i), iLay = col(/^layout$/i), iClaim = col(/claim|h2|title/i);
+  for (const c of lines.map(cells)) if (/^\d+$/.test(c[iN] || '')) rows.push({n: +c[iN], id: iId < 0 ? '' : c[iId].replace(/`/g, ''), layout: c[iLay].replace(/`/g, ''), claim: iClaim < 0 ? '' : c[iClaim]});
+  return rows;
+}
+const norm = t => String(t).toLowerCase().replace(/[*_`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+async function comparePlan(page, file) {
+  const out = [], warn = [], plan = readPlan(file), name = path.basename(file);
+  if (!plan.length) { warn.push({slide: '-', m: `${name} has no slide table (| # | data-id | layout | claim | ... |)`, fix: 'write the table in the format of references/outline.md'}); return {out, warn}; }
+  const deck = await page.evaluate(() => window.kp.outline().map((r, i) => ({...r, id: window.kp.slides[i].dataset.id || ''})));
+  if (deck.length !== plan.length) out.push({slide: 0, m: `the deck has ${deck.length} slides, ${name} has ${plan.length} rows`, fix: `build every row of ${name} and nothing else, or update ${name} first`});
+  for (let i = 0; i < Math.min(deck.length, plan.length); i++) {
+    const d = deck[i], p = plan[i];
+    if (p.id && d.id !== p.id) { const k = deck.findIndex(x => x.id === p.id); out.push({slide: i + 1, m: `has data-id "${d.id || '(none)'}" where ${name} row ${p.n} is "${p.id}"${k >= 0 ? ` (that slide is at ${k + 1})` : ' (not in the deck)'}`, fix: `keep the order of ${name}: move the slide, or update ${name} if the change was agreed`}); continue; }
+    if (p.layout && d.layout !== p.layout) out.push({slide: i + 1, m: `is data-layout="${d.layout}" where ${name} row ${p.n} says ${p.layout}`, fix: `use the planned layout, or update ${name}`});
+    if (p.claim && norm(d.title) !== norm(p.claim)) warn.push({slide: i + 1, m: `title "${d.title.slice(0, 50)}" differs from ${name} row ${p.n}: "${p.claim.slice(0, 50)}"`, fix: `make the h2 the planned claim, or update ${name}`});
+  }
+  return {out, warn};
+}
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const HOME = process.env.HOME || '';
@@ -103,6 +138,17 @@ async function authoring(layouts) {
     }
     if (![...s.querySelectorAll('.notes')].some(a => a.textContent.trim())) noNotes.push(n);
   }
+  /* Arabic text whose font never loaded (offline, a pairing without Arabic, a typo): the browser draws it in a system face */
+  await document.fonts.ready;
+  const arFallback = new Map();
+  const arabicFace = fam => [...document.fonts].some(f => f.family.replace(/["']/g, '') === fam && f.status === 'loaded' && /U\+(0-10FFFF|6[0-9A-F]{2}\b|06|0600)/i.test(f.unicodeRange));
+  for (let i = 0; i < slides.length; i++) for (const e of slides[i].querySelectorAll('*')) {
+    if (e.closest('.notes,.kp-foot,svg')) continue;
+    if (![...e.childNodes].some(n => n.nodeType === 3 && /[\u0600-\u06ff]/.test(n.nodeValue))) continue;
+    const fam = getComputedStyle(e).fontFamily.split(',')[0].trim().replace(/["']/g, '');
+    if (!arabicFace(fam)) { if (!arFallback.has(fam)) arFallback.set(fam, new Set()); arFallback.get(fam).add(i + 1); }
+  }
+  for (const [fam, ns] of arFallback) warn.push({slide: [...ns].slice(0, 8).join(', '), m: `Arabic text set in "${fam}" falls back to a system font (no loaded Arabic face)`, fix: 'pick an Arabic pairing (kufi-fustat, noto-arabic, cairo, tajawal, amiri, messiri) and embed it: add-look.mjs deck.html --fonts kufi-fustat --embed'});
   if (noNotes.length) warn.push({slide: noNotes.length > 8 ? noNotes.slice(0, 8).join(', ') + ` ... (${noNotes.length} total)` : noNotes.join(', '), m: 'no speaker notes', fix: 'add <aside class="notes"><p>what to say</p></aside>'});
   return {out, warn};
 }
@@ -154,7 +200,151 @@ function inPage([i, [MIN_PX, MIN_SMALL]]) {
     }
   }
   if (s.scrollHeight > 1081 || s.scrollWidth > 1921) sev(`slide content scrolls (${s.scrollWidth}x${s.scrollHeight})`, 'shorten the content');
+
+  /* text that holds its own words: the boxes the next three checks look at */
+  const texts = [...s.querySelectorAll('*')].filter(e => !skip(e) && vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()));
+  const ownText = e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join('').replace(/\s+/g, ' ').trim();
+
+  /* PLAN.md field labels copied onto the slide ("Fence: gain does not add energy") */
+  const PLAN_LABEL = /^(promise|fence|thesis|signpost|contribution|role|claim|backup)\s*:/i;
+  for (const e of texts) if (PLAN_LABEL.test(ownText(e))) sev(`${name(e)} starts with a PLAN.md label`, 'delete the label: the outline\'s roles are for planning, the audience sees only the point');
+
+  /* text drawn on top of other text (an eyebrow under the title, timeline columns running into each other) */
+  const boxes = [];
+  for (const e of texts) {
+    let rs;
+    if (e.closest('svg')) rs = [e.getBoundingClientRect()];
+    else rs = [...e.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim()).flatMap(n => { const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()]; });
+    for (const r of rs) if (r.width > 2 && r.height > 2) { const dy = r.height * .2; boxes.push({e, l: r.left + 2, r: r.right - 2, t: r.top + dy, b: r.bottom - dy}); }
+  }
+  const seenPair = new Set();
+  for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
+    const A = boxes[a], B = boxes[b];
+    if (A.e === B.e || A.e.contains(B.e) || B.e.contains(A.e)) continue;
+    if (Math.min(A.r, B.r) - Math.max(A.l, B.l) <= 0 || Math.min(A.b, B.b) - Math.max(A.t, B.t) <= 0) continue;
+    const k = [A.e, B.e].map(name).join('|'); if (seenPair.has(k)) continue; seenPair.add(k);
+    sev(`${name(A.e)} overlaps ${name(B.e)}`, 'give them room: shorten the text, use fewer columns, or move the label above the title in .label');
+  }
+
+  /* combining marks the font cannot place (x + U+0304 drawn beside the x instead of above it) */
+  const MARK = /[\u0300-\u036f\u20d0-\u20ff]/;
+  const cv = document.createElement('canvas'); cv.width = 400; cv.height = 300; const cx = cv.getContext('2d', {willReadFrequently: true});
+  const ink = (txt, font) => { cx.clearRect(0, 0, 400, 300); cx.font = font; cx.fillStyle = '#000'; cx.fillText(txt, 100, 200); return cx.getImageData(0, 0, 400, 300).data; };
+  const tested = new Map();
+  for (const e of texts) {
+    const t = ownText(e); if (!MARK.test(t)) continue;
+    const cs = getComputedStyle(e), font = `${cs.fontStyle} ${cs.fontWeight} 120px ${cs.fontFamily}`;
+    for (const m of t.matchAll(/(\P{M})([\u0300-\u036f\u20d0-\u20ff]+)/gu)) {
+      const key = font + m[0];
+      if (!tested.has(key)) {
+        const base = ink(m[1], font), both = ink(m[0], font);
+        let x0 = 1e9, x1 = -1, mx = 0, mn = 0;
+        for (let p = 3; p < base.length; p += 4) { const x = ((p - 3) / 4) % 400; if (base[p] > 60) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } else if (both[p] > 60) { mx += x; mn++; } }
+        const w = Math.max(1, x1 - x0), c = mn ? mx / mn : 0;
+        tested.set(key, !mn ? 'missing' : (c < x0 - .15 * w || c > x1 + .15 * w) ? 'beside' : '');
+      }
+      const bad = tested.get(key);
+      if (bad) sev(`${name(e)} "${m[0]}": the font draws the combining mark ${bad === 'missing' ? 'not at all' : 'beside the letter, not over it'}`, `write the symbol another way: a precomposed letter if one exists, <span style="text-decoration:overline">${m[1]}</span>, or MathML <mover><mi>${m[1]}</mi><mo>&#175;</mo></mover>; or use a font with mark positioning`);
+    }
+  }
   return out;
+}
+
+/* ---- --phone: the deck on phone screens (touch, DPR 3), upright and sideways ---- */
+const PHONES = [['phone upright', 390, 844], ['phone sideways', 844, 390], ['small phone sideways', 667, 375]];
+function phonePage([i, W, H]) {
+  const out = [], warn = [], s = window.kp.slides[i], sr = s.getBoundingClientRect(), de = document.documentElement;
+  const vis = e => { const cs = getComputedStyle(e), r = e.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0 && r.width > 0 && r.height > 0; };
+  const name = e => { const tx = (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24); return e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/)[0] : '') + (tx ? ` "${tx}"` : ''); };
+  if (i === 0) {
+    if (innerWidth > W + 1 || de.scrollWidth > W + 1) out.push({m: `the page is ${Math.max(innerWidth, de.scrollWidth)}px wide on a ${W}px screen: the phone zooms out and the slide leaves the screen`, fix: 'something outside the stage is wider than the screen: keep extra elements inside a slide, or position:fixed'});
+    if (de.scrollHeight > H + 1) out.push({m: `the page scrolls vertically (${de.scrollHeight}px on a ${H}px screen)`, fix: 'remove content placed outside the deck, or make it position:fixed'});
+    for (const b of document.querySelectorAll('.kp-ui button, .kp-sound button')) {
+      if (!vis(b)) continue; const r = b.getBoundingClientRect();
+      if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) out.push({m: `control ${name(b)} is off the screen`, fix: 'engine bug: the toolbar must fit the phone'});
+      else if (r.width < 24 || r.height < 24) out.push({m: `control ${name(b)} is ${Math.round(r.width)}x${Math.round(r.height)}px, too small to tap (min 24px)`, fix: 'engine bug: tap targets need 24px or more'});
+    }
+  }
+  if (i === 0 && (sr.left < -1 || sr.top < -1 || sr.right > W + 1 || sr.bottom > H + 1)) out.push({m: `the slide (${Math.round(sr.width)}x${Math.round(sr.height)}) does not fit the ${W}x${H} screen`, fix: 'an older engine: node scripts/upgrade.mjs deck.html'});
+  const k = sr.width / 1920;
+  /* things inside the slide that escape the screen, or that a finger cannot use */
+  for (const e of s.querySelectorAll('*')) {
+    if (e.closest('.notes,.sr-only') || !vis(e)) continue;
+    const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+    if (cs.position === 'fixed') out.push({m: `${name(e)} is position:fixed inside a slide: on a phone it sits outside the scaled slide`, fix: 'use position:absolute inside the slide'});
+    if (/^(IFRAME|VIDEO|CANVAS|IMG|TABLE|PRE)$/.test(e.tagName) && (r.right > W + 1 || r.left < -1)) out.push({m: `${name(e)} runs off a ${W}px phone screen`, fix: 'size it in slide pixels (it scales with the slide), not in vw or a fixed width outside the stage'});
+    if (W > H && e.matches('.bx-ui :is(button,input,select,textarea,a,[role=button],[tabindex])') && (r.width < 24 || r.height < 24)) warn.push({m: `demo control ${name(e)} is ${Math.round(r.width)}x${Math.round(r.height)}px on this phone, hard to tap (24px or more)`, fix: `make it at least ${Math.ceil(24 / k)}px in slide pixels`});
+    if (e.matches('.bx-ui *') && cs.overflowX !== 'visible' && e.scrollWidth > e.clientWidth + 2) warn.push({m: `demo area ${name(e)} scrolls sideways, which fights the deck's swipe`, fix: 'fit the content to its box'});
+  }
+  /* the toolbar drawn over the slide's text while it is shown (sideways phones: the slide fills the height) */
+  const ui = document.querySelector('.kp-ui');
+  if (ui && vis(ui) && W / H > 1.8) { const u = ui.getBoundingClientRect(); // a 16:9 screen has no letterbox: the bar must overlay and hides when idle
+    for (const e of s.querySelectorAll('h1,h2,h3,p,li,figcaption,td,th,.big,blockquote')) { if (e.closest('.notes,.kp-foot') || !vis(e)) continue; const r = e.getBoundingClientRect();
+      if (Math.min(r.right, u.right) - Math.max(r.left, u.left) > 4 && Math.min(r.bottom, u.bottom) - Math.max(r.top, u.top) > 4) { warn.push({m: `the toolbar covers ${name(e)} while it is shown (it hides after a few seconds)`, fix: 'keep text out of the bottom 12% of the slide centre, or accept it'}); break; } } }
+  return {out, warn, k};
+}
+async function phoneRun(abs) {
+  let bad = 0;
+  for (const [label, W, H] of PHONES) {
+    const ctx = await browser.newContext({viewport: {width: W, height: H}, deviceScaleFactor: 3, isMobile: true, hasTouch: true});
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', e => errs.push(String(e)));
+    await page.goto(pathToFileURL(abs).href); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000}); await page.waitForTimeout(150);
+    const n = await page.evaluate(() => window.kp.count), issues = [], warns = []; let k = 1;
+    for (let i = 0; i < n; i++) {
+      await page.evaluate(i => { window.kp.showAll(i); document.documentElement.classList.remove('kp-idle', 'kp-clean'); }, i); await page.waitForTimeout(30);
+      const r = await page.evaluate(phonePage, [i, W, H]); k = r.k;
+      r.out.forEach(x => issues.push({slide: i + 1, ...x})); r.warn.forEach(x => warns.push({slide: i + 1, ...x}));
+    }
+    if (H > W) { const hint = await page.evaluate(() => getComputedStyle(document.body, '::after').content); if (!hint || hint === 'none') warns.push({slide: '-', m: 'no "turn your phone sideways" hint: this deck has an older engine', fix: 'node scripts/upgrade.mjs deck.html'}); }
+    errs.forEach(e => issues.push({slide: 0, m: 'console error on a phone: ' + e.slice(0, 160), fix: 'fix the script error'}));
+    bad += issues.length;
+    console.log(`${issues.length ? 'FAIL' : 'ok  '} ${path.basename(abs)} [${label} ${W}x${H}]: slide at ${Math.round(k * 100)}%, ${MIN_PX}px text reads as ${(MIN_PX * k).toFixed(1)}px; ${issues.length} issue${issues.length === 1 ? '' : 's'}`);
+    dedupe(warns).slice(0, 12).forEach(w => console.log(`  warn  slide ${w.slide}: ${w.m}\n           fix: ${w.fix}`));
+    dedupe(issues).slice(0, 30).forEach(x => console.log(`  slide ${x.slide || '-'}: ${x.m}\n           fix: ${x.fix}`));
+    await ctx.close();
+  }
+  return bad;
+}
+
+/* --pdf / --pptx: export after the checks. PDF uses the deck's own print styles (one 1920x1080 page per slide, every build shown);
+   PPTX holds one picture per slide (builds shown, toolbar hidden) with the speaker notes as PowerPoint notes. */
+async function wait3d(page) { // 3D decks: wait for the still pictures (they are redrawn after a theme change), then report failures
+  const has = await page.evaluate(() => !!document.querySelector('.kp-3d')); if (!has) return [];
+  if (!await page.evaluate(() => !!document.getElementById('kp-three-core'))) return [{slide: '-', m: '3D figure (.kp-3d) but three.js is not in the deck', fix: 'node scripts/add-3d.mjs deck.html'}];
+  await page.waitForTimeout(200); await page.waitForFunction(() => window.kp3d && window.kp3d.ready, null, {timeout: 20000}).catch(() => {});
+  return page.evaluate(() => { const out = (window.kp3d?.errors || []).map(e => ({slide: '-', m: '3D scene failed: ' + e, fix: 'check data-scene and its data-* values; WebGL must be available'}));
+    [...document.querySelectorAll('.deck > .slide')].forEach((s, i) => s.querySelectorAll('.kp-3d').forEach(f => { const im = f.querySelector('.kp-3d-poster');
+      if (!im || !/^data:image/.test(im.getAttribute('src') || '')) out.push({slide: i + 1, m: `3D scene "${f.dataset.scene || '?'}" has no still picture (did not render)`, fix: 'check the console for WebGL errors; print and thumbnails need the still'});
+      if (!f.getAttribute('aria-label')) out.push({slide: i + 1, m: `3D scene "${f.dataset.scene || '?'}" has no aria-label`, fix: 'describe what the scene shows in aria-label (it is the alt text of the still picture)'}); }));
+    return out; });
+}
+
+async function exportRun(abs) {
+  const out = (o, ext) => files.length > 1 ? path.join(o.endsWith(ext) ? path.dirname(o) : o, path.basename(abs, '.html') + ext) : o;
+  const page = await browser.newPage({viewport: {width: 1920, height: 1080}});
+  await page.goto(pathToFileURL(abs).href); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000});
+  await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300); await wait3d(page);
+  if (pdfOut) {
+    const f = out(pdfOut, '.pdf'); fs.mkdirSync(path.dirname(path.resolve(f)), {recursive: true});
+    await page.emulateMedia({media: 'print'}); await page.pdf({path: f, printBackground: true, preferCSSPageSize: true}); await page.emulateMedia({media: 'screen'});
+    console.log(`pdf  ${f} (${(fs.statSync(f).size / 1024 / 1024).toFixed(1)} MB)`);
+  }
+  if (pptxOut) {
+    let mod; for (const p of ['./tools/pptx.mjs', './pptx.mjs']) { const u = new URL(p, import.meta.url); if (fs.existsSync(u)) { mod = await import(u.href); break; } }
+    if (!mod) { console.error('pptx.mjs not found next to check.mjs'); return 1; }
+    await page.addStyleTag({content: '.kp-ui,.kp-pen,.kp-set,.kp-toast,.kp-hint,.kp-progress{display:none!important}'});
+    const n = await page.evaluate(() => window.kp.count), slides = [];
+    for (let i = 0; i < n; i++) {
+      await page.evaluate(i => window.kp.showAll(i), i); await page.waitForTimeout(60);
+      const meta = await page.evaluate(i => { const s = document.querySelectorAll('.deck > .slide')[i]; const t = s.querySelector('h1,h2,blockquote,.big'); return {title: t ? t.textContent.trim().replace(/\s+/g, ' ') : '', notes: [...s.querySelectorAll('.notes p, .notes li')].map(p => p.textContent.trim().replace(/\s+/g, ' ')).join('\n') || (s.querySelector('.notes')?.textContent || '').trim()}; }, i);
+      slides.push({png: await page.screenshot({type: 'png'}), ...meta});
+    }
+    const f = out(pptxOut, '.pptx'); fs.mkdirSync(path.dirname(path.resolve(f)), {recursive: true});
+    const r = mod.writePptx(f, slides, {title: await page.title()});
+    console.log(`pptx ${f} (${r.slides} slides with notes, ${(r.bytes / 1024 / 1024).toFixed(1)} MB; slides are pictures: edit the HTML, not the PPTX)`);
+  }
+  await page.close(); return 0;
 }
 
 function dedupe(list) { const seen = new Map(); for (const x of list.sort((a, b) => a.slide - b.slide)) { const k = x.slide + '|' + x.m.replace(/"[^"]*"/, ''); if (seen.has(k)) seen.get(k).n++; else seen.set(k, {...x, n: 1}); } return [...seen.values()].map(x => x.n > 1 ? {...x, m: x.m + ` (x${x.n})`} : x); }
@@ -169,9 +359,11 @@ for (const file of files) {
     await page.goto(pathToFileURL(abs).href); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000});
     if (theme) { await page.evaluate(t => window.kp.applyLook(t, document.documentElement.getAttribute('data-fonts'), false), theme); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { document.querySelectorAll('.chart').length; window.kp.refit(); }); }
     await page.evaluate(() => document.documentElement.classList.add('kp-idle')); const n = await page.evaluate(() => window.kp.count); const issues = [], warns = [];
+    issues.push(...await wait3d(page));
     if (firstRun) { firstRun = false; const a = await page.evaluate(authoring, LAYOUTS); issues.push(...a.out); warns.push(...a.warn); if (!LAYOUTS) warns.push({slide: '-', m: 'template.html not found next to check.mjs, layout names not verified', fix: 'keep check.mjs beside template.html'}); }
     if (shotsDir) await page.addStyleTag({content: '.kp-ui,.kp-pen,.kp-set,.kp-toast,.kp-hint{display:none!important}'});
     if (wantOutline) { console.log(`outline of ${path.basename(file)}:`); (await page.evaluate(() => window.kp.outline())).forEach(r => console.log(`  ${r.level ? '   ' : ''}${String(r.n).padStart(2)}. ${r.title}  [${r.layout}${r.builds ? ', ' + r.builds + ' builds' : ''}${r.magic ? ', magic' : ''}${r.notes ? '' : ', NO NOTES'}]`)); }
+    if (planFor(abs) && theme === themeList[0]) { const p = await comparePlan(page, planFor(abs)); issues.push(...p.out); warns.push(...p.warn); }
     for (let i = 0; i < n; i++) {
       await page.evaluate(i => window.kp.showAll(i), i); await page.waitForTimeout(40);
       const r = await page.evaluate(inPage, [i, [MIN_PX, MIN_SMALL]]); r.forEach(x => issues.push({slide: i + 1, ...x}));
@@ -185,6 +377,8 @@ for (const file of files) {
     if (issues.length > 40) console.log(`  ... ${issues.length - 40} more`);
     await page.close();
   }
+  if (flag('--phone')) failed += await phoneRun(abs);
+  if (pdfOut || pptxOut) failed += await exportRun(abs);
 }
 await browser.close();
 process.exit(failed ? 1 : 0);

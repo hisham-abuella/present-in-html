@@ -1,0 +1,23 @@
+/* ---------- 33 quizshow: quiz host, trainer, team-building facilitator ---------- */
+/* THEME:quizshow | Quiz Show | #FFC93C | https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap */
+html[data-theme="quizshow"]{
+  --bg:#1A0B3D; --bg2:#26125A; --ink:#FFFFFF; --ink2:#C9BDF2; --rule:#3E2A7A; --rule-strong:#FFFFFF;
+  --brand:#FFC93C; --brand-text:#FFC93C; --on-brand:#1A0B3D;
+  --hero-bg:#12062E; --hero-ink:#FFFFFF; --hero-ink2:#C9BDF2; --hero-rule:#3E2A7A; --hero-brand:#FFC93C;
+  --bleed-bg:#FFC93C; --bleed-ink:#1A0B3D;
+  --f-display:"Lilita One","Arial Black",Arial,sans-serif; --f-body:"Figtree","Helvetica Neue",Arial,sans-serif; --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --w-display:400; --ls-display:0.01em; --em-style:normal;
+  --radius:18px; --chart-radius:8px; --rule-w:2px; --letterbox:#0A0320;
+  --s1:#FFC93C; --s2:#2EE6A6; --s3:#8F7FD1; --muted-bar:#3E2A7A; --hot:#FF5A8A; --hot-text:#FF7AA2;
+  --code-bg:#12062E; --code-ink:#FFFFFF; --c-kw:#FFC93C; --c-str:#2EE6A6; --c-num:#FF7AA2; --c-com:#9C8FD6; --c-fn:#8FD3FF;
+}
+html[data-theme="quizshow"] .slide :is(h1,h2){letter-spacing:var(--ls-display)}
+html[data-theme="quizshow"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])){isolation:isolate}
+html[data-theme="quizshow"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::before{content:"\2665\2002\2665\2002\2665";position:absolute;top:34px;inset-inline-end:120px;z-index:-1;pointer-events:none;font:400 28px/1 var(--f-body);letter-spacing:.1em;color:var(--hot-text)}
+html[data-theme="quizshow"] [data-layout="quiz"] .opts li{border-radius:var(--radius)}
+html[data-theme="quizshow"] .kp-live .kb[data-kb="reveal"].is-on li[data-correct]{box-shadow:0 0 0 4px var(--brand),0 0 40px color-mix(in srgb,var(--brand) 55%,transparent)}
+html[data-theme="quizshow"] [data-layout="quiz"] .opts li[data-correct]::after{content:"+100";margin-inline-start:auto;padding-inline-start:24px;font:400 36px/1 var(--f-display);color:var(--on-brand)}
+html[data-theme="quizshow"] .kp-live .kb[data-kb="reveal"]:not(.is-on) li[data-correct]::after{opacity:0}
+html[data-theme="quizshow"] [data-layout="section"] .num::before{content:"LEVEL ";font-size:.35em;letter-spacing:.06em;vertical-align:.9em}
+html[data-theme="quizshow"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--brand) 26%,transparent),transparent 55%),repeating-conic-gradient(from 0deg at 50% 120%,color-mix(in srgb,var(--brand) 7%,transparent) 0 6deg,transparent 6deg 12deg),var(--bg)}
+/* /THEME */

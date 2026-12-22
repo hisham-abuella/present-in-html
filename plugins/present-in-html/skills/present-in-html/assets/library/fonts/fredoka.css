@@ -1,0 +1,3 @@
+/* FONTS:fredoka | Fredoka / Nunito / DM Mono | https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap */
+html[data-fonts="fredoka"]{--f-display:"Fredoka","Trebuchet MS",Arial,sans-serif;--f-body:"Nunito","Trebuchet MS",Arial,sans-serif;--f-mono:"DM Mono",ui-monospace,Menlo,monospace;--w-display:600;--ls-display:-0.005em;--em-style:normal}
+/* /FONTS */

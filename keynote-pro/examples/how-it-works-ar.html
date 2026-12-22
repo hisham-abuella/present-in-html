@@ -222,7 +222,7 @@ html[data-theme="campaign"] .slide .label{display:inline-block;align-self:flex-s
 html[data-theme="campaign"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .kp-foot{border-top:3px solid var(--ink);padding-top:12px}
 html[data-theme="campaign"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]) h1{font-size:calc(124px*var(--fh))}
 html[data-theme="campaign"][dir="rtl"] .label,html[data-theme="campaign"] [dir="rtl"] .label{transform:translate(-4px,12px) rotate(1.5deg);transform-origin:100% 0}
-html[data-theme="campaign"] .slide [data-layout="big-number"] .big{-webkit-text-stroke:0}
+html[data-theme="campaign"] .slide[data-layout="big-number"] .big{-webkit-text-stroke:0}
 html[data-theme="campaign"] .slide[data-layout="ask"] .amount b{font-size:calc(220px*var(--fit))} /* the extended display face is about 35% wider; 300px pushes a 3-digit amount out of its column */
 /* /THEME */
 /* ---------- 7 chalk: university lecturer ---------- */
@@ -830,7 +830,7 @@ html[dir="rtl"],[dir="rtl"],:lang(ar){--f-display:var(--f-ar-d,"IBM Plex Sans Ar
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--letterbox,#000)}
 body{margin:0;height:100vh;overflow:hidden;background:var(--letterbox,#000)}
-.deck{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--bg);contain:layout paint}
+.deck{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--bg);contain:layout paint}
 html:not(.kp-ready) .deck{visibility:hidden}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -1210,13 +1210,31 @@ html.kp-idle .kp-ui{opacity:0;pointer-events:none}html.kp-idle .kp-ui:focus-with
   .kp-ui{bottom:8px;padding:3px;gap:2px;border-radius:10px}.kp-ui button{min-width:36px;height:36px}.kp-ui svg{width:18px;height:18px}
   .kp-ui .kp-count{min-width:50px;padding:0 4px;font-size:12px}.kp-ui .kp-sep{margin:6px 2px}
   .kp-ui :is([data-act="outline"],[data-act="pres"],[data-act="link"],[data-act="pen"]){display:none}}
-html.kp-clean :is(.kp-ui,.kp-pen,.kp-set,.kp-ol,.kp-progress,.kp-toast,.kp-laser){display:none!important}
+/* Wide phones held sideways: the slide fills the height, so the bar stands upright in the side letterbox instead of over the slide */
+@media (max-height:480px) and (min-aspect-ratio:17/9){
+  .kp-ui{left:auto;right:6px;bottom:50%;transform:translateY(50%);flex-direction:column;padding:3px}
+  [dir="rtl"] .kp-ui{right:auto;left:6px}
+  .kp-ui .kp-count{min-width:0;min-height:30px;padding:0;font-size:11px}.kp-ui .kp-sep{width:auto;height:1px;margin:2px 6px}}
+/* Phones held upright: the 16:9 slide is a thin band, so say how to see it bigger (under the slide, never over it) */
+@media (orientation:portrait) and (max-width:600px){body::after{content:"Turn your phone sideways for bigger slides";position:fixed;left:16px;right:16px;top:calc(50% + 28.125vw + 20px);text-align:center;font:500 15px/1.4 system-ui,sans-serif;color:rgba(255,255,255,.72);pointer-events:none;z-index:30}
+  html:lang(ar) body::after{content:"أدِر الهاتف أفقيًا لتكبير الشرائح"}
+  html.kp-clean body::after{content:none}}
+html.kp-clean :is(.kp-ui,.kp-pen,.kp-set,.kp-ol,.kp-progress,.kp-toast,.kp-laser,.kp-sound){display:none!important}
 .kp-progress{position:fixed;left:0;bottom:0;height:4px;width:100%;background:var(--brand,#0066cc);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s;z-index:40;pointer-events:none}
 [dir="rtl"] .kp-progress{transform-origin:100% 50%}
 .kp-live-region{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden}
 .kp-screen{position:fixed;inset:0;z-index:90;background:#000;display:none;color:#8e8e93;font:500 22px system-ui,sans-serif;place-items:center}.kp-screen.white{background:#fff}.kp-screen.on{display:block}.kp-screen.on.end{display:grid}
 .kp-toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:rgba(24,24,26,.9);color:#fff;font:600 28px system-ui,sans-serif;padding:10px 22px;border-radius:12px;z-index:95;opacity:0;transition:opacity .2s;pointer-events:none}
 .kp-toast.on{opacity:1}
+/* Sound marker: shown only when the deck's narration clips exist. A click is what browsers need before they play sound. */
+.kp-sound{position:fixed;top:20px;right:20px;z-index:60;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(24,24,26,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f2f2f2;font:600 16px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.28);transition:opacity .3s}
+[dir="rtl"] .kp-sound{right:auto;left:20px;padding:8px 16px 8px 8px}
+.kp-sound svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kp-sound button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;background:var(--brand,#0a84ff);color:#fff;font:700 16px system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.kp-sound button:hover{filter:brightness(1.12)}.kp-sound button:focus-visible{outline:2px solid #6db3ff;outline-offset:2px}
+.kp-sound.on button{background:rgba(255,255,255,.18)}
+html.kp-idle .kp-sound.on{opacity:0;pointer-events:none}html.kp-idle .kp-sound.on:focus-within{opacity:1;pointer-events:auto}
+@media (max-width:760px),(max-height:480px){.kp-sound{top:8px;right:8px;gap:8px;padding:4px 4px 4px 12px;font-size:13px}[dir="rtl"] .kp-sound{left:8px;padding:4px 12px 4px 4px}.kp-sound button{min-height:36px;padding:0 12px;font-size:13px}}
 .kp-ink{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;pointer-events:none;touch-action:none}
 html.kp-penmode .kp-ink{pointer-events:auto;cursor:crosshair}
 .kp-laser{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle,#ff2d20 0 28%,rgba(255,45,32,.55) 45%,rgba(255,45,32,0) 70%);pointer-events:none;z-index:96;display:none}
@@ -1271,7 +1289,7 @@ html.kp-idle .kp-set{opacity:1}
   .slide{position:relative!important;visibility:visible!important;opacity:1!important;transform:none!important;width:1920px;height:1080px;break-after:page;break-inside:avoid;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .slide:last-of-type{break-after:auto}
-  .kp-ui,.kp-progress,.kp-overview,.kp-screen,.kp-toast,.kp-ink,.kp-pen,.kp-set,.kp-ol{display:none!important}
+  .kp-ui,.kp-progress,.kp-overview,.kp-screen,.kp-toast,.kp-ink,.kp-pen,.kp-set,.kp-ol,.kp-sound{display:none!important}
   .kb,.kb *{opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}
   .kd{stroke-dashoffset:0!important}
   .chart .bar{transform:none!important}.chart .ln-path{stroke-dashoffset:0!important}.chart .val,.chart .dot{opacity:1!important}
@@ -1337,7 +1355,7 @@ html.kp-idle .kp-set{opacity:1}
 .how-keys.how-ui{gap:14px 16px;margin-block-end:56px}
 .how-k{display:inline-block;font:600 32px/1 var(--f-mono);color:var(--ink);border:2px solid var(--ink);border-radius:var(--radius);padding:8px 14px;margin-inline-end:10px}
 .how-arrow{position:absolute;inset-inline-end:150px;bottom:150px;width:460px;height:240px;pointer-events:none;overflow:visible}
-.how-note{position:absolute;inset-inline-end:430px;bottom:96px;font:italic var(--w-display) 44px/1 var(--f-display);color:var(--ink2)}
+.how-note{position:absolute;inset-inline-end:120px;bottom:184px;font:italic var(--w-display) 44px/1 var(--f-display);color:var(--ink2)}
 .how-term{display:flex;flex-direction:column;background:var(--code-bg);color:var(--code-ink);border-radius:var(--radius);padding:30px 44px;font:500 30px/1.5 var(--f-mono);margin-block:auto}
 .how-term p{white-space:pre;margin:0}
 /* Arabic has no monospace face: Arabic labels in the mono font switch to the body font */
@@ -1624,8 +1642,8 @@ const toLatin = s => String(s).replace(/[\u0660-\u0669]/g, d => AD.indexOf(d)).r
 const toArabic = s => String(s).replace(/\d/g, d => AD[d]).replace(/\./g, '\u066B').replace(/,/g, '\u066C');
 const numFmt = (loc, v, o) => { try { return v.toLocaleString(loc, o); } catch (e) { return v.toLocaleString('en-US', o); } };
 const loaded = new Set();
-function loadUrl(url) { // add a Google Fonts stylesheet once; resolves when loaded (or after 2.5 s)
-  if (!url || loaded.has(url)) return Promise.resolve(); loaded.add(url);
+function loadUrl(url) { // add a Google Fonts stylesheet once; resolves when loaded (or after 2.5 s). "embedded" (fonts inside the deck) loads nothing
+  if (!/^https:\/\//.test(url || '') || loaded.has(url)) return Promise.resolve(); loaded.add(url);
   const l = el('link'); l.rel = 'stylesheet'; l.href = url; document.head.appendChild(l);
   return new Promise(res => { l.onload = l.onerror = () => res(); setTimeout(res, 2500); });
 }
@@ -1640,7 +1658,7 @@ function applyLook(theme, fonts, persist, preview) {
   if (!preview) committed = {theme: t, fonts: p === 'theme' ? '' : p};
   if (persist) try { localStorage.setItem(storeKey, JSON.stringify({theme: t, fonts: p})); } catch (e) {}
   const urls = [p === 'theme' ? (REG.themes[t] || {}).url : REG.fonts[p].url];
-  if (/^ar/.test(root.lang) || root.dir === 'rtl' || $('[dir="rtl"]', deck)) urls.push(AR_URL);
+  if ((/^ar/.test(root.lang) || root.dir === 'rtl' || $('[dir="rtl"]', deck)) && urls[0] !== 'embedded') urls.push(AR_URL); // an embedded pairing carries its Arabic faces
   return Promise.all(urls.map(loadUrl)).then(() => (document.fonts ? document.fonts.ready : null)).then(() => { if (root.classList.contains('kp-ready')) refit(); });
 }
 
@@ -2189,6 +2207,7 @@ addEventListener('beforeprint', () => { finish(); });
 /* ---------- 13. Narration: one recorded clip per slide ----------
    <main class="deck" data-narration="audio/my-deck/"> plays audio/my-deck/<slide link id>.mp3 for each slide (A or the speaker button).
    The button stays hidden until the first slide's clip loads, so a deck can ship before its audio exists.
+   Once it loads, a "This deck has sound" marker with a Play with sound button also appears (top corner; Arabic labels when lang="ar").
    While narration is on: arriving on a slide plays its clip and reveals its builds; when the clip ends the deck moves on. */
 const narr = (() => {
   const base = deck.dataset.narration;
@@ -2204,12 +2223,22 @@ const narr = (() => {
     a.src = url(state.i); a.play().catch(() => {});
     tRev = setTimeout(() => { if (on && cur === state.i && state.step < slides[state.i].kp.steps) go(state.i, Infinity); }, 900); // the narration speaks to the whole slide
   }
+  const T = /^ar/i.test(root.lang) ? {has: 'العرض ده بالصوت', play: 'شغّل بالصوت', playing: 'شغّال بالصوت', stop: 'وقّف'}
+    : {has: 'This deck has sound', play: 'Play with sound', playing: 'Playing with sound', stop: 'Stop'};
+  let pill = null;
+  function syncPill() { if (!pill) return; pill.classList.toggle('on', on); $('.kp-sound-txt', pill).textContent = on ? T.playing : T.has;
+    const b = $('button', pill); b.innerHTML = `<span aria-hidden="true">${on ? '■' : '▶'}</span> ${on ? T.stop : T.play}`; b.setAttribute('aria-pressed', on); }
+  function showPill() { // the marker and its start button; starting from the last slide goes back to the first
+    pill = el('div', 'kp-sound', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON.narr}</svg><span class="kp-sound-txt"></span><button type="button"></button>`);
+    pill.setAttribute('role', 'region'); pill.setAttribute('aria-label', T.has);
+    $('button', pill).addEventListener('click', e => { if (!on && state.i === N - 1) go(0, 0, {instant: true}); set(!on); if (e.detail > 0) e.currentTarget.blur(); });
+    document.body.appendChild(pill); syncPill(); }
   function set(v) { on = !!v && ok; const b = button(); if (b) b.setAttribute('aria-pressed', on); cur = -1; clear();
-    if (on) sync(); else a.pause(); toast(on ? 'Narration on (A to stop)' : 'Narration off'); }
+    if (on) sync(); else a.pause(); syncPill(); toast(on ? 'Narration on (A to stop)' : 'Narration off'); }
   a.addEventListener('ended', () => { if (on) advance(1200); });
   a.addEventListener('error', () => { if (!on || !a.getAttribute('src')) return; toast('No narration for this slide'); advance(3000); });
   function probe() { const p = new Audio(); p.preload = 'metadata';
-    p.addEventListener('loadedmetadata', () => { ok = true; const b = button(); if (b) { b.hidden = false; b.setAttribute('aria-pressed', 'false'); } }, {once: true});
+    p.addEventListener('loadedmetadata', () => { ok = true; const b = button(); if (b) { b.hidden = false; b.setAttribute('aria-pressed', 'false'); } showPill(); }, {once: true});
     p.src = url(0); }
   return {sync, probe, toggle: () => { if (ok) set(!on); }, on: () => on};
 })();

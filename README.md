@@ -65,7 +65,7 @@ One `.html` file. Open it in Chrome and press **F** for fullscreen, **P** for th
 timer), **G** for an overview of every slide, **S** to try another theme, **A** to play its narration when the deck has
 voice clips. Print to PDF with Cmd/Ctrl+P.
 
-32 themes (26 made for a profession, from clinician to lawyer to founder), 28 layouts, charts from your data, builds and
+39 themes (33 made for a profession or a game mood, from clinician to lawyer to founder to quiz host), 29 layouts, charts from your data, builds and
 Magic Move, narration (one voice clip per slide; the How it works and Slides that run examples are narrated), and Arabic/RTL. See them all on the **[website](https://hisham-abuella.github.io/present-in-html/)**: every
 example deck and look opens live in your browser.
 

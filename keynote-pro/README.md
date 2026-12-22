@@ -77,6 +77,8 @@ Every snippet goes inside `<section class="slide" data-layout="NAME"> ... </sect
 <!-- rows -->        <h2>Title</h2><ol class="rows"><li data-k="Issue"><p>Text</p></li><li data-k="Conclusion" data-hot><h3>Bold line</h3><p>Text</p></li></ol>
                      <!-- labelled rows: issue / rule / application / conclusion; situation / complication / resolution; claim / evidence / caveat. data-hot highlights one -->
 <!-- quiz -->        <h2>Question?</h2><ol class="opts" data-build="reveal"><li>A</li><li data-correct>B</li><li>C</li><li>D</li></ol>   <!-- the click marks the data-correct option -->
+<!-- bento -->       <h2>Title</h2><div class="bento"><div class="tile"><b>32</b><h3>Themes</h3><p>Line</p></div><div class="tile"><h3>Two</h3></div><div class="tile wide"><h3>Three</h3></div></div>
+                     <!-- 3 to 6 tiles; the first is large, .wide spans two columns, an <img> in a tile becomes its background -->
 <!-- materials -->   <h2>Title</h2><div class="board"><figure class="mat" style="--sw:#9a9892"><figcaption><b>Concrete</b><span>Where it goes</span></figcaption></figure>...</div>   <!-- or an <img> in each figure; --tx adds a texture gradient -->
 <!-- formula -->     <h2>Title</h2><div class="eq"><i>P<sub>r</sub></i> = <i>P<sub>t</sub></i> &minus; <span class="hot"><i>L</i></span></div><dl class="terms"><div><dt><i>P<sub>t</sub></i></dt><dd>Meaning</dd></div></dl>
 <!-- two-column x3 -> add data-cols="3" to the section for three columns (now / next / later) -->
@@ -175,10 +177,44 @@ Set one with `data-fonts="sora"` on `<html>`. To recolour any theme, add one lin
 | `data-focus="1-3;5-7;*"` on a `pre` | each click lights the next range of lines (`*` = all) |
 | `data-order="2"` | builds with the same order arrive together; give all builds an order or none |
 | `data-delay="200"` | extra delay in ms |
+| `data-build="flap"` | split-flap board: each letter flips through characters and lands, left to right (titles, short codes, dates) |
+| `data-build="scramble"` | random glyphs settle into the text (a reveal, a decode, a security claim) |
+| `data-build="type"` | typed with a caret (a command in `pre.code`, a prompt, a search) |
+| `.fx-swap` around 2+ children | each click replaces the shown child with the next (testimonials, quotes, before/after captions) |
 
 Print, overview thumbnails and `check.mjs` always show every build; the presenter window's Next pane shows the next one. Charts take `data-target="200"` (a dashed target line), `data-delta="pct"` or `"abs"` (a delta label on two-series columns), `data-muted="2"` (which series is the muted reference; with two bar series the second is one by default, `data-equal` turns that off) and `data-highlight` (also on line charts). Chart data is exposed to screen readers as a hidden table. Use builds where order matters; most slides need none.
 
 **Skip, appendix and the end.** `data-skip` on a slide keeps it in the overview, outline and PDF but jumps over it in play (Keynote's Skip Slide); use it for backup slides. A slide with `data-layout="appendix"` renders as a section divider and it and every slide after it are skipped in play. Pressing next on the last slide shows an "End of show" screen (`data-end="off"` on the deck turns it off). Cite sources with `<sup class="cite">[1]</sup>` and list them on a `references` slide (`<ol class="refs"><li><div><cite>Title</cite> <span>Detail</span></div></li></ol>`). Recipes: an agenda that returns at each section break, with `aria-current` on the current item; a Q&A slide is a `closing` slide whose label says Questions.
+
+**Effects.** All are optional, use plain CSS and JS, work offline, and have a still state: print, thumbnails and
+reduced motion show the final text, the last `.fx-swap` child and still backgrounds. Arabic text in `flap`, `scramble` or
+`type` simply fades in (its letters join, so they are never split). Use one effect per slide, on the slide that earns it.
+
+| Markup | Effect |
+|---|---|
+| `<span class="fx-cycle" data-words="teams\|schools\|you">teams</span>` | the word changes every 2.2 s while its slide is shown (the space is sized to the longest word) |
+| `<figure class="fx-swap"><figure><blockquote>..</blockquote><cite>..</cite></figure>...</figure>` | a quote carousel on the `quote` layout, one click per quote |
+| `<figure class="fx-compare"><img before alt><img after alt></figure>` | drag the divider (or Tab to it and use the arrow keys) to compare two images; put it in the `figure` of `image-left`/`image-right` |
+| `class="fx-tilt"` / `class="fx-spot"` on a card or `.tile` | the card leans toward the pointer / lights up under it (pointer devices) |
+| `data-bgfx="dots"`, `grid`, `lines`, `beams`, `noise` on a slide | a moving background in the theme's colours; best on title, section and closing slides |
+
+**3D scenes.** Try CSS 3D first: a card flip, a cube or a tilted panel is `transform` with `perspective` and costs nothing
+(see `examples/scenes-3d.html`, slide 2). For data in depth, a globe or an object to take apart, `node tools/add-3d.mjs deck.html`
+inlines three.js r188 (MIT; pinned by SHA-256 and security-reviewed; about 2.1 MB, so only decks that use it pay for it;
+`--remove` takes it out). Then put a figure in a slide, usually on the `chart` or `diagram` layout:
+
+| Markup | Scene |
+|---|---|
+| `<figure class="kp-3d" data-scene="bars" data-values="Q1:12,Q2:18" data-highlight="2" data-unit="M" data-prefix="$">` | 3D bar chart with value and axis labels |
+| `<figure class="kp-3d" data-scene="globe" data-points="Cairo:30.0 31.2;Oslo:59.9 10.7" data-steps="2">` | globe with labelled points; each click turns to the next |
+| `<figure class="kp-3d" data-scene="exploded" data-layers="Glass,Display,Battery,Case" data-steps="1">` | stacked layers that a click pulls apart |
+| `<figure class="kp-3d" data-scene="model" data-shape="knot">` | a turning object: `knot`, `torus`, `cube`, `sphere`, `icosahedron` |
+
+Add `data-fly` and the camera flies in when the slide opens: from a wide view, or, when the previous 3D slide has the same
+`data-world="name"`, on from that slide's camera, so a run of 3D slides plays as one fly-through. Every scene needs `aria-label` (it is the still picture's alt text). WebGL runs only on the slide being shown and is freed when you
+leave; colours come from the theme and follow the S panel; labels are HTML text in the theme's fonts. Print, PDF, PPTX, the overview
+and reduced motion show a still picture of the final state. The checker fails a 3D figure in a deck without three.js, a scene that
+did not render, and a scene without `aria-label`. Scenes take no URLs and load nothing from the network.
 
 **Transitions.** Default is a quick dissolve. `data-transition="push"`, `"move-in"` or `"none"` per slide (the incoming slide's setting wins).
 
@@ -235,16 +271,30 @@ page, all builds shown, backgrounds kept, toolbar and marker hidden. Headless: `
 Set `dir="rtl" lang="ar"` on `<html>` (the lang drives chart number formatting: Arabic-Indic digits for `ar`, and `data-build="count"` accepts Arabic-Indic digits) or on a single `<section>`. See `examples/arabic-sample.html`. Serif themes carry `--f-ar-d` (Noto Naskh Arabic) for Arabic headings; Arabic headings get line-height 1.25. All layout uses logical properties, so slides mirror (image-left becomes right, timelines run
 right to left, the wipe direction flips). An Arabic face loads on demand. Keep code in `dir="ltr"` blocks (the code layout already is).
 
+Arabic font pairings (`data-fonts`): `kufi-fustat` (Noto Kufi Arabic / Fustat, the Khutwa 101 set), `noto-arabic`, `cairo`, `tajawal`, `amiri` (Naskh)
+and `messiri`; each sets `--f-ar-d`/`--f-ar-b` too. `node tools/add-look.mjs deck.html --fonts kufi-fustat --embed` puts the font files inside the deck
+(base64 woff2, SIL OFL 1.1), so it makes no font request at all. The files and their licences are in `library/fonts/files/`, listed per pairing in
+`library/fonts/embed.json`; `node tools/vendor-fonts.mjs <pairing>` downloads them (build time only).
+
 ## 10. Checker
 
 ```
-node check.mjs deck.html [more.html] [--themes] [--shots out/] [--outline]
+node check.mjs deck.html [more.html] [--themes] [--shots out/] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx]
 ```
 
 Opens each deck at 1920x1080, shows every slide with all builds revealed and prints a short list: `slide n: element, what is wrong, fix:`. It reports
 content outside the safe area (120 px sides, 96 px top/bottom) or the slide, text wider than its box, text under 20 px, text contrast under 4.5:1 (including
-gradient-filled headline accents), and console errors. Exit code 1 on failure; a 15-slide deck takes about 2 seconds. `--themes` repeats the run in every
-theme the deck defines (use it before sending a deck to someone who might press S). `--shots` saves a PNG per slide. `--outline` prints the deck's outline (n, title, layout, builds, magic, and `NO NOTES` where notes are missing), handy for reviewing a generated deck without opening it.
+gradient-filled headline accents), text drawn on top of other text (an eyebrow under the title, timeline columns running together),
+a combining mark the font draws beside its letter instead of over it (x̄ as x‾), a `PLAN.md` label left on a slide (`Fence:`), and console errors. Exit code 1 on failure; a 15-slide deck takes about 2 seconds. `--themes` repeats the run in every
+theme the deck defines (use it before sending a deck to someone who might press S). `--shots` saves a PNG per slide. `--outline` prints the deck's outline (n, title, layout, builds, magic, and `NO NOTES` where notes are missing), handy for reviewing a generated deck without opening it,
+and compares it with `PLAN.md` next to the deck: a different slide count, order (by `data-id`) or layout is an error, a different title a warning. `--plan file` names another outline file.
+`--pdf out.pdf` saves the PDF from the command line (the print styles: one 1920x1080 page per slide, every build shown, links kept).
+`--pptx out.pptx` saves a PowerPoint file for people who need one: each slide is a picture (builds shown) and the speaker notes are
+its PowerPoint notes, so it plays and prints anywhere but is not editable as text; edit the HTML and export again. No extra install.
+`--phone` also opens the deck on phones (390x844 upright, 844x390 and 667x375 sideways, touch, 3x pixels) and reports a page wider or taller than the
+screen, a slide that does not fit, toolbar buttons off screen or under 24 px, `position:fixed` or oversized media inside a slide, demo controls under
+24 px when sideways, and console errors; it prints how large 28 px text reads on each phone. On phones the deck plays sideways (the toolbar moves into
+the side letterbox on wide phones); upright, a hint under the slide says to turn the phone.
 
 Needs Playwright: `npm i playwright@1.64.1 && npx playwright install chromium`. Or set `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs` and
 `CHROME_PATH=/path/to/chrome`.
@@ -335,7 +385,7 @@ makes sound only while the slide is current. The video in it (`assets/edit-in-br
 <!-- LIBRARY:START (generated by tools/build-gallery.mjs from tools/library-data.mjs; edit the data file) -->
 ## 14. Theme library: one look per profession
 
-Twenty-six themes and twenty-six font pairings, each tested on a six-to-eight slide sample deck in `library/`. Open `library/index.html` for the gallery (filter by field and by light or dark).
+Thirty-three themes and thirty-three font pairings, each tested on a six-to-eight slide sample deck in `library/`. Open `library/index.html` for the gallery (filter by field and by light or dark).
 Library themes are not in `template.html`: copy one into a deck with `node tools/add-look.mjs deck.html --theme id` (or `--all`), then switch in the settings panel (**S**) or with `data-theme` and `data-fonts`. A theme's own font pairing is its default;
 the matching `data-fonts` id is listed so you can pair it with any other theme.
 
@@ -367,6 +417,13 @@ the matching `data-fonts` id is listed so you can pair it with any other theme.
 | 24 | UX / product designer | `wireframe` | Epilogue / Instrument Sans / Martian Mono (`epilogue`) | title, statement (the finding), chart (column), rows (observed, why, change), two-column (flow A vs B), process, closing | [ux-designer](library/ux-designer.html) |
 | 25 | Sports coach / performance analyst | `pitchside` | Barlow Condensed / Barlow (`barlow`) | title, stats, chart (line), two-column (worked, cost us), comparison (formations), timeline (pre-season), closing | [sports-coach](library/sports-coach.html) |
 | 26 | Historian / museum curator | `archive` | Bodoni Moda / Alegreya / Fragment Mono (`bodoni`) | title, quote (primary source), timeline, case (object record), chart (line), two-column (readings), closing | [historian-curator](library/historian-curator.html) |
+| 27 | Game developer / indie studio | `arcade` | Pixelify Sans / Space Grotesk / Space Mono (`pixel`) | title (PRESS START), statement (the finding), stats, chart (funnel by level), code (focus), timeline (next stages), closing | [game-developer](library/game-developer.html) |
+| 28 | Toy / consumer product designer | `handheld` | Rubik / Martian Mono (`rubik`) | title, statement (the play finding), materials, process (how a kid uses it), comparison (shapes tested), closing | [product-designer](library/product-designer.html) |
+| 29 | Esports / tournament organiser | `arena` | Chakra Petch / Exo 2 / Share Tech Mono (`chakra`) | title, stats (scoreboard), chart (bar, viewers), timeline (road to the final), comparison (venue), closing | [esports-organiser](library/esports-organiser.html) |
+| 30 | Children's author / storyteller | `comic` | Bangers / Comic Neue / Courier Prime (`bangers`) | title, quote (speech bubble), two-column x3 (panels), process (making the book), bullets (your turn), closing | [childrens-author](library/childrens-author.html) |
+| 31 | Aerospace / drone operations engineer | `hud` | Orbitron / Saira / JetBrains Mono (`orbitron`) | title, stats (instruments), chart (line), rows (observed, cause, fix), closing | [aerospace-ops](library/aerospace-ops.html) |
+| 32 | Primary teacher / kids' workshop | `sticker` | Fredoka / Nunito / DM Mono (`fredoka`) | title, agenda (today we will), stats (three kinds), quiz (guess), bullets (make it), closing | [kids-workshop](library/kids-workshop.html) |
+| 33 | Quiz host / team trainer | `quizshow` | Lilita One / Figtree / DM Mono (`lilita`) | title, section (LEVEL 1), quiz, quiz, big-number (score to beat), closing | [quiz-host](library/quiz-host.html) |
 
 New layouts these recipes use: `case`, `ask`, `rows`, `quiz`, `materials`, `formula`, and `data-cols="3"` on `two-column` (see the cheat-sheet in section 2).
 Build tools: `node tools/build-library.mjs` (expands `library/themes/src` into `library/themes`, indexes `library/looks.json`, splices layouts into `template.html`), `node tools/add-look.mjs deck.html --theme id` (copies a look into a deck), `node build-examples.mjs` (rebuilds examples, library decks and `fonts.html`),
@@ -581,4 +638,60 @@ Build tools: `node tools/build-library.mjs` (expands `library/themes/src` into `
 - **Shape.** Square corners, 1 px rules, a double rule above the footer.
 - **Signature.** An index-card margin line and punch hole on content slides, an `ACC. 2026.014` accession tag in the top right corner, tracked capital labels, and ruled index lines with a brass margin on title slides. The `case` layout works as an object record.
 - **Do / Don't.** Do cite the source or the accession number for every object. Do not put the object caption in the title; keep it to the record.
+
+#### 27. Arcade (`arcade`): Game developer / indie studio
+- **Overview.** An arcade cabinet at boot. Deep indigo screen, scanlines and a soft vignette over every slide, pixel headlines with a pink glow, and a blinking PRESS START on the title.
+- **Colors.** bg `#0B0820`, surface `#17123A`, ink `#F4F1FF`, ink2 `#B9B2E0`, rule `#2E2766`, brand `#FF6FB5` (pink), hot `#FFE14D` (coin yellow); hero `#05030F`. Series `#FF6FB5`, `#4DE1FF`, `#8A84B8`.
+- **Typography.** Pixelify Sans 700 titles, Space Grotesk body, Space Mono for labels and code. Pixel type only for headlines; body copy stays smooth.
+- **Shape.** Square corners, 4 px rules, a notched pixel frame on content slides.
+- **Signature.** CRT scanlines and vignette on every slide, a play arrow before each label, STAGE before the slide number, and PRESS START blinking on the title slide (still under reduced motion and in print).
+- **Do / Don't.** Do keep pixel type to titles of a few words. Do not set body text, tables or numbers in the pixel face.
+
+#### 28. Handheld (`handheld`): Toy / consumer product designer
+- **Overview.** A toy on a museum plinth. Warm grey plastic pages, near-black type, and one bold yellow: the hero slides, the highlighter under emphasis, and the label pill.
+- **Colors.** bg `#F2F0E6`, surface `#E4E1D3`, ink `#1C1C1A`, ink2 `#55544D`, rule `#CFCBB8`, brand `#1C1C1A`, hot `#C2410C` (power LED); hero `#FFD400` with ink `#1C1C1A`. Series `#1C1C1A`, `#E0B400`, `#9B978A`.
+- **Typography.** Rubik 800 titles (-0.02em), Rubik body, Martian Mono labels.
+- **Shape.** 22 px radius, 3 px rules, rounded bars.
+- **Signature.** Yellow highlighter under emphasis, a yellow pill label, a red power LED before the footer title, and a D-pad with two buttons on title slides.
+- **Do / Don't.** Do use the yellow once per slide. Do not set yellow text on the light page; it fails contrast.
+
+#### 29. Arena (`arena`): Esports / tournament organiser
+- **Overview.** A broadcast overlay. Navy-black stage, two team colours (cyan and magenta) meeting in a split bar across the top, and stats on angled scoreboard plates.
+- **Colors.** bg `#0A0E1A`, surface `#121A2E`, ink `#EAF2FF`, ink2 `#9FB0CC`, rule `#24304A`, brand `#22D3EE` (team one), hot `#FF3D7F` (team two); hero `#05070F`. Series `#22D3EE`, `#FF3D7F`, `#6B7A99`.
+- **Typography.** Chakra Petch 700 titles in capitals, Exo 2 body, Share Tech Mono labels.
+- **Shape.** Square corners with 28 px cut corners on plates, 2 px rules.
+- **Signature.** A two-team split bar across the top of content slides, cut-corner scoreboard plates with alternating team colours, and a diagonal team split with a neon glow on title slides.
+- **Do / Don't.** Do keep the two team colours for the two sides of a comparison. Do not add a third neon.
+
+#### 30. Comic (`comic`): Children's author / storyteller
+- **Overview.** A cel-shaded comic page. Newsprint cream, heavy black outlines with hard offset shadows, a yellow halftone hero, and quotes in speech bubbles.
+- **Colors.** bg `#FFF8E7`, surface `#FFEFC2`, ink `#111111`, ink2 `#3D3A33`, brand `#E0241B` (text `#B8170F`), hot `#1D5FD1`; hero `#FFD23F` with ink `#111111`. Series `#E0241B`, `#1D5FD1`, `#8A8578`.
+- **Typography.** Bangers titles, Comic Neue bold body, Courier Prime labels.
+- **Shape.** 4 px black outlines, 8 px offset shadows, square panels.
+- **Signature.** Columns, stats and cards are panels with a black outline and offset shadow, quotes are speech bubbles with a tail, labels are yellow caption boxes, and title slides carry halftone dots in a panel frame.
+- **Do / Don't.** Do keep each panel to one beat. Do not use Bangers for anything longer than a title.
+
+#### 31. HUD (`hud`): Aerospace / drone operations engineer
+- **Overview.** A head-up display. Dark teal glass, phosphor-green readouts, corner brackets framing each slide and a tick ladder down the side, with a reticle on title slides.
+- **Colors.** bg `#06131A`, surface `#0B2029`, ink `#D8FFF4`, ink2 `#8FC2B4`, rule `#1C3B44`, brand `#3DFFC5` (phosphor), hot `#FFB020` (caution amber); hero `#030B10`. Series `#3DFFC5`, `#FFB020`, `#5D8A8F`.
+- **Typography.** Orbitron 700 titles, Saira body, JetBrains Mono for labels and readouts.
+- **Shape.** Square corners, 1 px rules, bracketed corners.
+- **Signature.** Corner brackets on content slides, a tick ladder on the left edge, bracketed mono labels, stats as instrument readouts with a phosphor edge, and a reticle on title slides.
+- **Do / Don't.** Do use amber only for cautions. Do not set long titles in Orbitron; it is wide.
+
+#### 32. Sticker (`sticker`): Primary teacher / kids' workshop
+- **Overview.** A sticker book on a classroom table. Bright paper, cards that sit slightly askew like stuck-on stickers, a tape-strip label, and a purple hero with star and dot stickers.
+- **Colors.** bg `#FFFDF7`, surface `#FFF1D6`, ink `#2B2140`, ink2 `#5E5577`, rule `#E9DFC8`, brand `#7B3FE4` (text `#6A2FD4`), hot `#E8590C`; hero `#6229C9` with yellow `#FFD45C`. Series `#7B3FE4`, `#F08C00`, `#0CA678`.
+- **Typography.** Fredoka 600 titles, Nunito body, DM Mono labels.
+- **Shape.** 24 px radius, white sticker borders, soft drop shadows.
+- **Signature.** Cards and quiz options as white-bordered stickers turned one degree either way, a yellow tape label turned two degrees, and stickers (star, dot, rounded square) on title slides.
+- **Do / Don't.** Do keep one instruction per card. Do not tilt text blocks other than cards and labels.
+
+#### 33. Quiz Show (`quizshow`): Quiz host / team trainer
+- **Overview.** A TV quiz stage. Deep purple set, gold spotlight rays on title slides, three lives in the corner, and answers that light up gold with a +100 when revealed.
+- **Colors.** bg `#1A0B3D`, surface `#26125A`, ink `#FFFFFF`, ink2 `#C9BDF2`, rule `#3E2A7A`, brand `#FFC93C` (gold), hot `#FF5A8A` (lives); hero `#12062E`. Series `#FFC93C`, `#2EE6A6`, `#8F7FD1`.
+- **Typography.** Lilita One titles, Figtree body, DM Mono labels.
+- **Shape.** 18 px radius, 2 px rules.
+- **Signature.** Three hearts (lives) in the top corner of content slides, LEVEL before the number on section slides, a gold glow and +100 on the revealed answer, and spotlight rays on title slides.
+- **Do / Don't.** Do reveal one answer per click. Do not put more than four options on a question.
 <!-- LIBRARY:END -->

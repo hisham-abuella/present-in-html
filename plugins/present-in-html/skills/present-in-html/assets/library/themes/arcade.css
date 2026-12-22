@@ -1,0 +1,24 @@
+/* ---------- 27 arcade: game developer / indie studio ---------- */
+/* THEME:arcade | Arcade | #FF6FB5 | https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap */
+html[data-theme="arcade"]{
+  --bg:#0B0820; --bg2:#17123A; --ink:#F4F1FF; --ink2:#B9B2E0; --rule:#2E2766; --rule-strong:#F4F1FF;
+  --brand:#FF6FB5; --brand-text:#FF6FB5; --on-brand:#0B0820;
+  --hero-bg:#05030F; --hero-ink:#F4F1FF; --hero-ink2:#B9B2E0; --hero-rule:#2E2766; --hero-brand:#FFE14D;
+  --bleed-bg:#FF6FB5; --bleed-ink:#0B0820;
+  --f-display:"Pixelify Sans","Courier New",monospace; --f-body:"Space Grotesk","Helvetica Neue",Arial,sans-serif; --f-mono:"Space Mono",ui-monospace,Menlo,monospace;
+  --w-display:700; --ls-display:0.01em; --em-style:normal;
+  --radius:0px; --chart-radius:0px; --rule-w:4px; --letterbox:#020108;
+  --s1:#FF6FB5; --s2:#4DE1FF; --s3:#8A84B8; --muted-bar:#3A3370; --hot:#FFE14D; --hot-text:#FFE14D;
+  --code-bg:#05030F; --code-ink:#F4F1FF; --c-kw:#FF6FB5; --c-str:#7CF29A; --c-num:#FFE14D; --c-com:#8A84B8; --c-fn:#4DE1FF;
+}
+html[data-theme="arcade"] .slide{isolation:isolate}
+html[data-theme="arcade"] .slide::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.22) 3px 4px),radial-gradient(ellipse 80% 75% at 50% 50%,transparent 60%,rgba(0,0,0,.45))}
+html[data-theme="arcade"] .slide :is(h1,h2){text-shadow:0 0 18px color-mix(in srgb,var(--brand) 45%,transparent)}
+html[data-theme="arcade"] .slide .label::before{content:"\25B6  ";color:var(--hot)}
+html[data-theme="arcade"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::before{content:"";position:absolute;inset:34px;z-index:-1;pointer-events:none;border:4px solid var(--rule);clip-path:polygon(0 12px,12px 12px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 12px) calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 12px),0 calc(100% - 12px))}
+html[data-theme="arcade"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col,.tile,.opts li){border-radius:0}
+html[data-theme="arcade"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .kp-foot span:last-child::before{content:"STAGE "}
+html[data-theme="arcade"] .slide[data-layout="title"]::before{content:"PRESS START";position:absolute;inset-inline-end:120px;top:96px;font:400 32px/1 var(--f-display);letter-spacing:.12em;color:var(--hero-brand);animation:arcade-blink 1.1s steps(1) infinite}
+html[data-theme="arcade"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){background:radial-gradient(ellipse 60% 45% at 50% 120%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 70%),var(--bg)}
+@keyframes arcade-blink{50%{opacity:0}}
+/* /THEME */

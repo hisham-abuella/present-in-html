@@ -96,6 +96,8 @@
 /* ideas */
 [data-id="more"] .col li small{display:block;font-size:28px;color:var(--ink2);margin-top:4px}
 @media (prefers-reduced-motion:reduce){.bx-sw::after{transition:none}}
+/* touch screens: a phone shows the slide at about 36%, so controls get slide-pixel sizes that stay 24px or more under a finger */
+@media (pointer:coarse){.bx-ctl input[type=range]{height:72px}.bx-b{min-height:72px}.bx-ant{width:72px;height:72px;margin:-36px 0 0 -36px}.bx-ui input:is([type=checkbox],[type=radio]){width:72px;height:72px}.bx-sw{scale:1.3;margin:9px 15px}.bx-ui input:is([type=text],[type=number],:not([type])){min-height:72px}}
 </style>
 
 <section data-id="start" class="slide" data-layout="title">

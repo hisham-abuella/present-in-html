@@ -1,0 +1,4 @@
+/* FONTS:kufi-fustat | Bricolage + Noto Kufi Arabic / Fustat (EN + AR) | https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Libre+Franklin:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Kufi+Arabic:wght@500;700&family=Fustat:wght@300;400;500;600;700&display=swap */
+html[data-fonts="kufi-fustat"]{--f-display:"Bricolage Grotesque","Noto Kufi Arabic",Arial,sans-serif;--f-body:"Libre Franklin","Fustat",Arial,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--w-display:700;--ls-display:-0.03em;--em-style:normal}
+:root[data-fonts="kufi-fustat"]{--f-ar-d:"Noto Kufi Arabic","Bricolage Grotesque",Tahoma,sans-serif;--f-ar-b:"Fustat","Libre Franklin",Tahoma,sans-serif;--w-display-ar:700}
+/* /FONTS */

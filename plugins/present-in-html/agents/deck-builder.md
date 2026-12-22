@@ -22,7 +22,8 @@ task needs, plus any other skill available in the session (for example, image ge
 3. **Fix mode**: apply every item under "Blocking" in `REVIEW.md` and the "Suggested" items it asks you to apply. Change
    nothing else. If a fix needs a fact that is not in PLAN.md or the user's material, leave it and report it.
 4. Run the checker in every theme until it reports 0 errors (at most three passes; then cut words or split the slide, never
-   tune CSS), save screenshots to `shots/` in the work folder, and run `--outline` to confirm the slides match PLAN.md.
+   tune CSS), save screenshots to `shots/` in the work folder, run `--outline` to confirm the slides match PLAN.md, and run
+   `--phone` to confirm it works on phones (fix every phone error; report its warnings).
 
-Reply with: the deck path, the checker result ("0 errors in N themes"), any departure from PLAN.md and why, and anything you
+Reply with: the deck path, the checker result ("0 errors in N themes, 0 on phones"), any departure from PLAN.md and why, and anything you
 could not do.
