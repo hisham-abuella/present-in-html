@@ -85,10 +85,10 @@ if (process.argv.includes('--self-test')) {
 const SECRET_FILE = /(^|\/)(\.env(\..*)?|[^/]*\.pem|[^/]*\.key|[^/]*\.p12|id_(rsa|ed25519|ecdsa)|\.npmrc|\.netrc|credentials\.json)$/i;
 const rI = process.argv.indexOf('--range');
 if (rI >= 0) {   // e.g. --range origin/main..HEAD, or --range <sha> --not --remotes (all of it passed to git log)
-  const spec = process.argv.slice(rI + 1); if (!spec.length || spec.some(a => !/^[\w./~^@{}-]+$/.test(a) && a !== '--not' && a !== '--remotes')) { console.error('check-security: --range takes git revisions'); process.exit(2); }
-  const log = git('log', '-p', '--no-color', '--no-ext-diff', ...spec, '--', '.', ':!*.jpg', ':!*.png', ':!*.mp3', ':!*.mp4', ':!*.woff2', ':!*vendor/three/*', ':!scripts/check-security.mjs');
+  const spec = process.argv.slice(rI + 1); if (!spec.length || spec.some(a => !/^[\w./~^@{}-]+$/.test(a) && a !== '--not' && !/^--remotes(=[\w.-]+)?$/.test(a))) { console.error('check-security: --range takes git revisions'); process.exit(2); }
+  const log = git('log', '-p', '-m', '--text', '--no-color', '--no-ext-diff', ...spec, '--', '.', ':!*.jpg', ':!*.png', ':!*.mp3', ':!*.mp4', ':!*.woff2', ':!*vendor/three/*', ':!scripts/check-security.mjs');
   for (const m of secrets('pushed commits', log)) fail('secrets', m);
-  for (const f of git('log', '--no-color', '--diff-filter=A', '--name-only', '--format=', ...spec).split('\n').filter(Boolean)) if (SECRET_FILE.test(f)) fail('secret files', `${f} is added in the pushed commits`);
+  for (const f of git('log', '-m', '--no-renames', '--no-color', '--diff-filter=AC', '--name-only', '--format=', ...spec).split('\n').filter(Boolean)) if (SECRET_FILE.test(f)) fail('secret files', `${f} is added in the pushed commits`);
   if (fails.length) { console.error(`check-security: ${fails.length} problem(s) in the pushed commits\n  ` + fails.join('\n  ')); process.exit(1); }
   console.log('check-security: pushed commits ok (every diff scanned)'); process.exit(0);
 }
@@ -152,7 +152,7 @@ try {
 <aside title="class=x" class=notes>PLANTED6</aside>
 <!--><aside class="notes">PLANTED8</aside><script>x</script x><aside class="notes">PLANTED9</aside>
 <svg><title><aside class="notes">PLANTED10</aside></title></svg><noscript><aside class="notes">PLANTED11</aside></noscript>
-<!-- <aside class="notes">PLANTED12</aside> --></body></html>`);
+<!-- <aside class="notes">PLANTED12</aside> --><aside class="notes"/>PLANTED13</aside><svg><g class="notes"/></svg></body></html>`);
   fs.writeFileSync(path.join(d, 'appendix.html'), '<!doctype html><html><body><img src="img/app.png" alt=""><aside class="notes">PLANTED3</aside></body></html>');
   const bs = path.join(ROOT, `${SK}/publish-deck/scripts/build-site.mjs`), o = path.join(tmp, 'site');
   execFileSync('node', [bs, path.join(d, 'deck.html'), '--out', o, '--strip-notes'], {stdio: 'pipe'});
@@ -187,7 +187,7 @@ finally { fs.rmSync(tmp, {recursive: true, force: true}); }
 
 /* ---------- history ---------- */
 if (process.argv.includes('--history')) {
-  const log = git('log', '-p', '--all', '--no-color', '--no-ext-diff', '--', '.', ':!*.jpg', ':!*.png', ':!*.mp3', ':!*.mp4', ':!*.woff2', ':!*vendor/three/*', ':!scripts/check-security.mjs');
+  const log = git('log', '-p', '-m', '--text', '--all', '--no-color', '--no-ext-diff', '--', '.', ':!*.jpg', ':!*.png', ':!*.mp3', ':!*.mp4', ':!*.woff2', ':!*vendor/three/*', ':!scripts/check-security.mjs');
   for (const m of secrets('git history', log)) fail('secrets', m);
 }
 

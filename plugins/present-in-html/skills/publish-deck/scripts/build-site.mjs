@@ -62,7 +62,7 @@ function tokens(html) {
     if (m) {
       let j = i + m[0].length, q = null;
       for (; j < n; j++) { const c = html[j]; if (q) { if (c === q) q = null; } else if (c === '"' || c === "'") q = c; else if (c === '>') break; }
-      const end = Math.min(n, j + 1), tok = {t: m[1] ? 'close' : 'open', name: m[2].toLowerCase(), s: i, e: end, raw: html.slice(i, end)};
+      const end = Math.min(n, j + 1), tok = {t: m[1] ? 'close' : 'open', name: m[2].toLowerCase(), s: i, e: end, raw: html.slice(i, end), foreign: foreign > 0};
       out.push(tok); i = end;
       if (/^(svg|math)$/.test(tok.name) && !/\/>$/.test(tok.raw)) foreign += tok.t === 'open' ? 1 : -1;
       if (tok.t === 'open' && !foreign && RAW.test(tok.name)) {
@@ -89,7 +89,8 @@ function stripNotes(html, label) {
     if (tk[k].t === 'comment') { if (!KEEP_COMMENT.test(html.slice(tk[k].s, tk[k].e))) cut.push([tk[k].s, tk[k].e]); continue; }
     if (!isNoteTag(tk[k])) continue;
     const name = tk[k].name; let end = -1;
-    if (VOID.test(name) || /\/>$/.test(tk[k].raw)) end = k;
+    // "/>" closes an element only inside svg/math; on an HTML element browsers ignore the slash, so the note goes on
+    if (VOID.test(name) || (tk[k].foreign && /\/>$/.test(tk[k].raw))) end = k;
     else for (let d = 1, x = k + 1; x < tk.length; x++) {
       if (tk[x].t === 'raw') throw new Error(`${label}: a speaker note contains <${tk[x].name}>; take it out of the note, then publish again`);
       if (tk[x].name !== name) continue; d += tk[x].t === 'open' ? 1 : tk[x].t === 'close' ? -1 : 0; if (!d) { end = x; break; }

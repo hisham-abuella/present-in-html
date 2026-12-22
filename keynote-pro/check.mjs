@@ -96,7 +96,10 @@ const PW_PIN = '1.64.1';
 const pw = pwFound.mod, chromium = pw.chromium || pw.default.chromium;
 let browser;
 // The deck's scripts run in this browser: keep Chromium's sandbox on; fall back (with a note) only where it cannot start.
-const launch = async opt => { try { return await chromium.launch({...opt, chromiumSandbox: true}); } catch (e) {
+// --offline also sends the whole browser through a dead proxy (only the font hosts and this machine bypass it), so
+// requests the context routes cannot see, such as those from workers, still cannot leave
+const opt0 = offline ? {proxy: {server: 'http://127.0.0.1:9', bypass: 'fonts.googleapis.com,fonts.gstatic.com,localhost,127.0.0.1,<-loopback>'}} : {};
+const launch = async opt => { opt = {...opt0, ...opt}; try { return await chromium.launch({...opt, chromiumSandbox: true}); } catch (e) {
   const b = await chromium.launch(opt); console.error('check.mjs: the browser sandbox is not available here; running without it'); return b; } };
 try { browser = await launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {}); }
 catch (e) {
@@ -111,7 +114,7 @@ const TEMPLATE = [path.join(HERE, 'template.html'), path.join(HERE, '..', 'asset
 try { LAYOUTS = [...new Set([...fs.readFileSync(TEMPLATE, 'utf8').matchAll(/data-layout="([a-z0-9-]+)"/g)].map(m => m[1]))]; } catch {}
 /* network: note every remote host a deck contacts; with --offline block them (font hosts stay allowed) */
 const FONT_HOSTS = /^(fonts\.googleapis\.com|fonts\.gstatic\.com)$/, REMOTE = new Set();
-// The guard sits on the browser CONTEXT, so popups (window.open), frames and workers are covered too; service workers are
+// The guard sits on the browser CONTEXT, so popups (window.open) and frames are covered too (workers: see the proxy above); service workers are
 // blocked when the context is made. Under --offline any extra page (a popup) is closed at once.
 const remoteHost = s => { try { const u = new URL(s); return /^(https?|wss?):$/.test(u.protocol) && !FONT_HOSTS.test(u.hostname) ? u.hostname : null; } catch { return null; } };
 async function guardContext(ctx) {
