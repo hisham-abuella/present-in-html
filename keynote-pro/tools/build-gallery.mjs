@@ -3,10 +3,10 @@
    section of README.md from tools/library-data.mjs. Needs Playwright like check.mjs. Usage: node tools/build-gallery.mjs [--no-thumbs] */
 import fs from 'node:fs';
 import path from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import data, {FIELDS} from './library-data.mjs';
 const WORD = n => ({26: 'twenty-six', 33: 'thirty-three'})[n] || String(n), CAP = n => WORD(n)[0].toUpperCase() + WORD(n).slice(1);
-const here = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const md = s => s.replace(/`([^`]+)`/g, '<code>$1</code>');
 

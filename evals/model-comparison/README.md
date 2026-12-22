@@ -37,7 +37,9 @@ Silicon, with tool calling, thinking and a 256k context. Claude Code drives it t
 - **No settings files** (`--setting-sources ""`): no user or project permissions, hooks or installed plugins.
 - **Only this repo's plugin** (`--plugin-dir plugins/present-in-html`), so the run tests the version in this commit.
 - **No MCP servers or claude.ai connectors** (`--strict-mcp-config`, `ENABLE_CLAUDEAI_MCP_SERVERS=false`).
-- No saved session, permissions bypassed (headless), each model's default effort.
+- No saved session, permissions bypassed (headless), each model's default effort. **Because permissions are bypassed,
+  run the harness in a container, a virtual machine or a throwaway user account, never on your main account:** a model
+  that goes wrong can run any command the account can.
 - **One run at a time**, so timings do not compete for CPU, GPU or network. The local model is loaded before its clock
   starts, so load time is not counted.
 - Each run's `init` event is saved in `transcript.jsonl`, and the report lists the plugins and MCP servers that were
@@ -89,7 +91,7 @@ Each run writes `results/<run-id>/`:
 | `index.html` | the same tables and each deck's slides side by side; links to the live decks |
 | `results.json` | every number in the report |
 | `<model>/output/deck.html` | the deck, plus anything else the model wrote |
-| `<model>/transcript.jsonl` | the full CLI event stream (tools called, tokens, cost) |
+| `<model>/transcript.jsonl` | the full CLI event stream (tools called, tokens, cost); kept on the machine that ran it, not in the repository (it holds local paths, session ids and plan usage) |
 | `<model>/check.txt`, `shots/` | checker output and outline; a screenshot of every slide |
 | `<model>/slides.md`, `stats.json` | slide text and notes as the judge saw them; counts |
 | `<model>/judge.json` | the judge's structured verdict and its cost |

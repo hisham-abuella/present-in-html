@@ -26,8 +26,10 @@ const body = parts.map(f => {
 const title = val('--title') || 'Presentation', esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 let html = fs.readFileSync(path.join(here, 'template.html'), 'utf8')
   .replace(/(<!-- SLIDES:START -->)[\s\S]*(<!-- SLIDES:END -->)/, (_, s, e) => `${s}\n${body}\n${e}`)
-  .replace('data-theme="keynote-white"', `data-theme="${val('--theme') || 'keynote-white'}"`).replace('data-fonts=""', `data-fonts="${val('--fonts') || ''}"`)
-  .replace('<title>present-in-html template</title>', `<title>${esc(title)}</title>`).replace('data-title="present-in-html template"', `data-title="${esc(title)}"`);
+  .replace('data-theme="keynote-white"', () => `data-theme="${esc(val('--theme') || 'keynote-white')}"`).replace('data-fonts=""', () => `data-fonts="${esc(val('--fonts') || '')}"`)
+  .replace('<title>present-in-html template</title>', () => `<title>${esc(title)}</title>`).replace('data-title="present-in-html template"', () => `data-title="${esc(title)}"`);
+if (val('--lang') && !/^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/.test(val('--lang'))) { console.error('--lang takes a language tag such as ar or en-GB'); process.exit(2); }
+if (val('--dir') && !/^(rtl|ltr)$/.test(val('--dir'))) { console.error('--dir takes rtl or ltr'); process.exit(2); }
 if (val('--lang')) html = html.replace('<html lang="en"', `<html lang="${val('--lang')}"${val('--dir') ? ` dir="${val('--dir')}"` : ''}`);
 const looks = val('--looks');
 try { html = addLooks(html, {themes: looks === 'all' ? 'all' : (looks || '').split(',').filter(Boolean), fonts: looks === 'all' ? 'all' : [], keep: false}); }

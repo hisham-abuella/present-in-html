@@ -24,7 +24,7 @@ echo "║   Keynote Pro: make, edit, review, publish   ║"
 echo "╚══════════════════════════════════════════════╝"
 echo -e "${NC}"
 
-if [ ! -f "$SKILLS_SRC/present-in-html/SKILL.md" ] || [ ! -f "$SKILLS_SRC/present-in-html/keynote-pro/template.html" ]; then
+if [ ! -f "$SKILLS_SRC/present-in-html/SKILL.md" ] || [ ! -f "$SKILLS_SRC/present-in-html/assets/template.html" ]; then
     echo -e "${RED}Error: plugin files not found under $SKILLS_SRC${NC}"
     exit 1
 fi
@@ -57,8 +57,15 @@ echo -e "${BLUE}Installing to:${NC} $INSTALL_DIR"
 mkdir -p "$INSTALL_DIR"
 rm -f "$INSTALL_DIR/html-presentation.md" "$INSTALL_DIR/presentation.md" 2>/dev/null || true   # files from older versions
 
-# Each skill is a folder with its SKILL.md. The engine ships inside present-in-html/keynote-pro/, and the other skills use it
-# from there, so all four are installed side by side.
+# Each skill is a folder with its SKILL.md. The engine ships inside present-in-html/ (assets/ and scripts/), and the other
+# skills use it from there, so all of them are installed side by side. Existing copies are replaced only after a yes.
+EXISTING=""
+for SRC in "$SKILLS_SRC"/*/; do NAME="$(basename "$SRC")"; [ -e "$INSTALL_DIR/$NAME" ] && EXISTING="$EXISTING $NAME"; done
+if [ -n "$EXISTING" ]; then
+    echo -e "${YELLOW}These skills are already in $INSTALL_DIR and will be replaced:${NC}$EXISTING"
+    read -p "Replace them? [y/N]: " yes
+    case "$yes" in [yY]*) ;; *) echo "Nothing changed."; exit 0 ;; esac
+fi
 for SRC in "$SKILLS_SRC"/*/; do
     NAME="$(basename "$SRC")"
     rm -rf "$INSTALL_DIR/$NAME"
@@ -78,5 +85,6 @@ echo "  /present-in-html   make a deck (or just ask for a presentation)"
 echo "  /edit-deck         fix wording and notes in the browser editor"
 echo "  /review-deck       check a deck against its audience and time slot"
 echo "  /publish-deck      put a deck on GitHub Pages"
-echo "  The checker needs Playwright once:  node $INSTALL_DIR/present-in-html/keynote-pro/check.mjs deck.html  prints the setup line if it is missing"
+echo "  /deck-workflow     plan, build, review and publish in one run"
+echo "  The checker needs Playwright once:  node $INSTALL_DIR/present-in-html/scripts/check.mjs deck.html  prints the setup line if it is missing"
 echo ""

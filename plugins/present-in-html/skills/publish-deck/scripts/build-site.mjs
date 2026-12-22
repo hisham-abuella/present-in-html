@@ -1,14 +1,18 @@
 #!/usr/bin/env node
 // Build a static site folder for GitHub Pages from one or more Keynote Pro decks. No dependencies.
-//   node build-site.mjs deck.html [more.html ...] --out site/ [--strip-notes]
+//   node build-site.mjs deck.html [more.html ...] --out site/ [--strip-notes] [--allow-data] [--allow-outside]
 // One deck becomes site/index.html; several keep their names and get an index.html that links to each.
 // Every local file a deck points to (src, href, data-bg, data-src, poster, url(), the data-narration folder) is copied
-// with the same relative path. --strip-notes removes <aside class="notes"> from the published copies (the source decks are
-// untouched).
+// with the same relative path. A linked or embedded .html page (another deck in an iframe, an appendix) goes through the
+// same steps as the deck: its own files are copied and, with --strip-notes, its notes are removed too.
+// --strip-notes removes every element whose class list contains "notes" (any tag, either quote style), outside scripts
+// and styles, BEFORE files are collected, so a file named only in a note is not published. If any notes are left in a page
+// after that, nothing is written. The source decks are untouched.
 // Everything copied ends up public, so the rules are strict: a file must sit inside the deck's folder after symlinks are
 // resolved (with --allow-outside, a file outside it is copied into _ext/ and the reference rewritten); hidden files and
-// folders are never copied; only web file types are copied (images, video, audio, fonts, styles, scripts, pages, plain data).
-// Exits 1, copying nothing, if a referenced file is missing or refused.
+// folders are never copied; only web file types are copied, and data files (.json .txt .csv .pdf) only with --allow-data.
+// Every file that will become public is printed with its size. Exits 1, writing nothing, if a referenced file is missing
+// or refused.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -17,24 +21,91 @@ const outI = args.indexOf('--out');
 const out = outI >= 0 ? path.resolve(args[outI + 1] || '') : null;
 const strip = args.includes('--strip-notes');
 const allowOutside = args.includes('--allow-outside');
+const allowData = args.includes('--allow-data');
 const decks = args.filter((a, i) => !a.startsWith('--') && i !== outI + 1);
-if (!out || !decks.length) { console.error('usage: node build-site.mjs deck.html [more.html ...] --out site/ [--strip-notes] [--allow-outside]'); process.exit(2); }
+const unknown = args.filter(a => a.startsWith('--') && !['--out', '--strip-notes', '--allow-outside', '--allow-data'].includes(a));
+if (unknown.length) { console.error(`unknown option ${unknown.join(' ')}; nothing was built`); process.exit(2); }
+if (!out || !decks.length) { console.error('usage: node build-site.mjs deck.html [more.html ...] --out site/ [--strip-notes] [--allow-data] [--allow-outside]'); process.exit(2); }
 if (fs.existsSync(out) && fs.readdirSync(out).length) { console.error(`${out} is not empty; pass a new folder`); process.exit(2); }
 
 const isLocal = u => u && !/^(?:[a-z][\w+.-]*:|\/\/|#|\/)/i.test(u) && !u.includes('${') && !u.includes('...');
 // url() only when it names a file with a known extension, so url(...) calls inside the engine's script are left alone
 const refRe = /(\s(?:src|href|data-bg|data-src|poster)=")([^"]+)(")|(url\(\s*['"]?)([\w./%-]+\.(?:png|jpe?g|gif|webp|avif|svg|mp4|webm|mp3|m4a|ogg|wav|woff2?|ttf|otf|css))(['"]?\s*\))/gi;
-const plan = [], missing = [], refused = [], pages = [];
+const missing = [], refused = [], pages = [], files = new Map();      // files: real source path -> destination
 const WEB = /\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|mov|m4v|mp3|m4a|ogg|oga|wav|vtt|woff2?|ttf|otf|css|js|mjs|json|html?|pdf|txt|csv)$/i;
+const DATA = /\.(json|pdf|txt|csv)$/i, PAGE = /\.html?$/i;
 const hidden = p => p.split(path.sep).some(seg => seg.startsWith('.') && seg !== '.' && seg !== '..');
 const within = (root, p) => p === root || p.startsWith(root + path.sep);
 const titleOf = h => (h.match(/<main\b[^>]*\sdata-title="([^"]*)"/) || h.match(/<title>([^<]*)<\/title>/) || [, ''])[1].trim();
 
+// Speaker notes. A small quote-aware tokenizer: comments, raw-text elements (script, style, textarea, title, xmp) and tags
+// are told apart in document order, so markup inside a comment, a script or an attribute value cannot hide or fake a tag.
+// An element is a note when the FIRST class attribute (character references decoded) has the token "notes"; it is removed
+// with everything up to its matching end tag. A note without an end tag is an error, not a guess. Afterwards a separate,
+// looser check (the word "notes" anywhere in a tag that has a class-like attribute, and the text of every removed note)
+// must find nothing, or nothing is written.
+const RAW = /^(script|style|textarea|title|xmp|noscript)$/, VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
+const decode = s => s.replace(/&#x([0-9a-f]+);?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);?/g, (_, d) => String.fromCodePoint(+d))
+  .replace(/&(quot|apos|lt|gt|nbsp|amp);/gi, (_, n) => ({quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', amp: '&'})[n.toLowerCase()]);
+function tokens(html) {
+  const out = [], n = html.length; let i = 0;
+  while (i < n) {
+    if (html.startsWith('<!--', i)) { const e = html.indexOf('-->', i + 4), end = e < 0 ? n : e + 3; out.push({t: 'comment', s: i, e: end}); i = end; continue; }
+    const m = /^<(\/?)([a-zA-Z][\w:-]*)/.exec(html.slice(i, i + 64));
+    if (m) {
+      let j = i + m[0].length, q = null;
+      for (; j < n; j++) { const c = html[j]; if (q) { if (c === q) q = null; } else if (c === '"' || c === "'") q = c; else if (c === '>') break; }
+      const end = Math.min(n, j + 1), tok = {t: m[1] ? 'close' : 'open', name: m[2].toLowerCase(), s: i, e: end, raw: html.slice(i, end)};
+      out.push(tok); i = end;
+      if (tok.t === 'open' && RAW.test(tok.name)) { const re = new RegExp(`</${tok.name}\\s*>`, 'ig'); re.lastIndex = i; const mm = re.exec(html), ce = mm ? mm.index : n; out.push({t: 'raw', s: i, e: ce}); i = ce; }
+      continue;
+    }
+    if (html.startsWith('<!', i) || html.startsWith('<?', i)) { const e = html.indexOf('>', i), end = e < 0 ? n : e + 1; out.push({t: 'decl', s: i, e: end}); i = end; continue; }
+    const j = html.indexOf('<', i + 1), end = j < 0 ? n : j; out.push({t: 'text', s: i, e: end}); i = end;
+  }
+  return out;
+}
+const firstClass = raw => { for (const m of raw.replace(/^<\/?[\w:-]+/, '').matchAll(/([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g))
+  if (m[1].toLowerCase() === 'class') return decode(m[2] ?? m[3] ?? m[4] ?? ''); return null; };
+const isNoteTag = t => t.t === 'open' && (firstClass(t.raw) || '').toLowerCase().split(/\s+/).includes('notes');
+function stripNotes(html, label) {
+  const tk = tokens(html), cut = [], texts = [];
+  for (let k = 0; k < tk.length; k++) {
+    if (!isNoteTag(tk[k])) continue;
+    const name = tk[k].name; let end = -1;
+    if (VOID.test(name) || /\/>$/.test(tk[k].raw) && /^(svg|path|circle|rect|g|use)$/.test(name)) end = k;
+    else for (let d = 1, x = k + 1; x < tk.length; x++) {
+      if (tk[x].name !== name) continue; d += tk[x].t === 'open' ? 1 : tk[x].t === 'close' ? -1 : 0; if (!d) { end = x; break; }
+    }
+    if (end < 0) throw new Error(`${label}: a speaker note <${name} class="notes"> has no closing </${name}>; close it, then publish again`);
+    const inner = tk.slice(k + 1, end).filter(t => t.t === 'text').map(t => decode(html.slice(t.s, t.e))).join(' ').replace(/\s+/g, ' ').trim();
+    if (inner.length >= 12) texts.push(inner.slice(0, 80));
+    cut.push([tk[k].s, tk[end].e]); k = end;
+  }
+  let out = '', at = 0; for (const [s, e] of cut) { out += html.slice(at, s).replace(/[ \t]*$/, ''); at = e; }
+  return {html: out + html.slice(at), texts};
+}
+function notesLeft(html, texts) {   // independent of the stripper's matching: looser, fails closed
+  const left = [];
+  for (const t of tokens(html)) if (t.t === 'open' && /class/i.test(t.raw) && /(?<![\w-])notes(?![\w-])/i.test(decode(t.raw))) left.push(t.raw.slice(0, 60));
+  const flat = decode(html).replace(/\s+/g, ' ');
+  for (const t of texts) if (flat.includes(t)) left.push('note text: ' + t.slice(0, 40));
+  return left;
+}
+
+const roots = [];
 for (const deck of decks) {
   if (!fs.existsSync(deck)) { missing.push(deck); continue; }
-  const abs = fs.realpathSync(deck), dir = path.dirname(abs);
-  let html = fs.readFileSync(abs, 'utf8');
-  const map = new Map();
+  const abs = fs.realpathSync(deck);
+  roots.push({abs, root: path.dirname(abs), name: decks.length === 1 ? 'index.html' : path.basename(abs)});
+}
+const queued = new Set(roots.map(r => r.abs));
+const queue = roots.map(r => ({...r, dest: r.name, label: path.basename(r.abs)}));
+while (queue.length) {
+  const pg = queue.shift(), dir = path.dirname(pg.abs), root = pg.root;
+  let html = fs.readFileSync(pg.abs, 'utf8');
+  let noteTexts = [];
+  if (strip) { try { const r = stripNotes(html, pg.label); html = r.html; noteTexts = r.texts; } catch (e) { refused.push(e.message); continue; } }   // first, so nothing named only in a note is collected
   // Decide whether a referenced file may be published, and where it lands. Returns null (and records why) if not.
   const target = (rel, label) => {
     let clean; try { clean = decodeURIComponent(rel.split(/[?#]/)[0]); } catch { refused.push(`${label}: ${rel} (bad escape)`); return null; }
@@ -42,17 +113,24 @@ for (const deck of decks) {
     if (!fs.existsSync(given)) { missing.push(`${label}: ${rel}`); return null; }
     const src = fs.realpathSync(given);                   // follow symlinks: the real file is what would be published
     if (!fs.statSync(src).isFile()) return null;          // a folder link: nothing to copy
-    const inside = within(dir, src);
-    if (hidden(inside ? path.relative(dir, src) : src)) { refused.push(`${label}: ${rel} (hidden file or folder)`); return null; }
+    const inside = within(root, src);
+    if (hidden(inside ? path.relative(root, src) : src)) { refused.push(`${label}: ${rel} (hidden file or folder)`); return null; }
     if (!WEB.test(src)) { refused.push(`${label}: ${rel} (not a web file type)`); return null; }
+    if (DATA.test(src) && !allowData) { refused.push(`${label}: ${rel} (data file: it would become public; pass --allow-data if the user agrees)`); return null; }
     if (!inside && !allowOutside) { refused.push(`${label}: ${rel} (outside the deck's folder: move it next to the deck, or pass --allow-outside)`); return null; }
-    const dest = inside ? path.relative(dir, src) : path.join('_ext', path.basename(src));
-    return {src, dest, newRef: inside ? rel : rel.replace(clean, dest.split(path.sep).join('/'))};
+    const dest = inside ? path.relative(root, src) : path.join('_ext', path.basename(src));
+    const fromPage = path.dirname(pg.dest);
+    const newRef = inside && dir === root ? rel : path.relative(fromPage, dest).split(path.sep).join('/') + (rel.match(/[?#].*$/) || [''])[0];
+    return {src, dest, newRef};
+  };
+  const take = t => {
+    if (PAGE.test(t.src)) { if (!queued.has(t.src)) { queued.add(t.src); queue.push({abs: t.src, root, dest: t.dest, label: path.relative(root, t.src)}); } }
+    else files.set(t.src, t.dest);
   };
   html = html.replace(refRe, (m, a1, u1, z1, a2, u2, z2) => {
     const u = u1 ?? u2; if (!isLocal(u)) return m;
-    const t = target(u, deck); if (!t) return m;
-    map.set(t.src, t.dest);
+    const t = target(u, pg.label); if (!t) return m;
+    take(t);
     return u1 !== undefined ? a1 + t.newRef + z1 : a2 + t.newRef + z2;
   });
   const narr = (html.match(/\sdata-narration="([^"]+)"/) || [])[1];
@@ -60,14 +138,12 @@ for (const deck of decks) {
     const folder = path.resolve(dir, narr);
     if (fs.existsSync(folder)) {
       const real = fs.realpathSync(folder);
-      if (!within(dir, real) || hidden(path.relative(dir, real))) refused.push(`${deck}: data-narration="${narr}" (must be a folder inside the deck's folder)`);
-      else for (const f of fs.readdirSync(real)) { const t = target(path.relative(dir, path.join(real, f)), `${deck} narration`); if (t) map.set(t.src, t.dest); }
+      if (!within(root, real) || hidden(path.relative(root, real))) refused.push(`${pg.label}: data-narration="${narr}" (must be a folder inside the deck's folder)`);
+      else for (const f of fs.readdirSync(real)) { const t = target(path.relative(dir, path.join(real, f)), `${pg.label} narration`); if (t) take(t); }
     }
   }
-  if (strip) html = html.replace(/\s*<aside\b[^>]*class="[^"]*\bnotes\b[^"]*"[^>]*>[\s\S]*?<\/aside>/gi, '');
-  const name = decks.length === 1 ? 'index.html' : path.basename(abs);
-  pages.push({name, title: titleOf(html) || path.basename(abs, '.html'), html});
-  for (const [s, d] of map) plan.push([s, d]);
+  if (strip) { const left = notesLeft(html, noteTexts); if (left.length) refused.push(`${pg.label}: speaker notes may still be present after stripping (${left.slice(0, 3).join(' | ')}); fix the deck by hand`); }
+  pages.push({src: pg.abs, dest: pg.dest, title: titleOf(html) || path.basename(pg.abs, path.extname(pg.abs)), html, top: roots.some(r => r.abs === pg.abs)});
 }
 
 if (missing.length || refused.length) {
@@ -76,14 +152,22 @@ if (missing.length || refused.length) {
   process.exit(1);
 }
 const into = d => { const p = path.resolve(out, d); if (!within(out, p)) throw new Error(`refusing to write outside ${out}: ${d}`); return p; };
+const seen = new Map(), clash = [];
+for (const [src, d] of [...pages.map(p => [p.src, p.dest]), ...(pages.filter(p => p.top).length > 1 ? [['(list of decks)', 'index.html']] : []), ...files]) {
+  const k = path.normalize(d).toLowerCase(); if (seen.has(k) && seen.get(k) !== src) clash.push(`${d}: ${seen.get(k)} and ${src}`); seen.set(k, src); }
+if (clash.length) { console.error('two files would be published at the same path (nothing was written):\n  ' + clash.join('\n  ')); process.exit(1); }
 fs.mkdirSync(out, {recursive: true});
-for (const p of pages) fs.writeFileSync(into(p.name), p.html);
-for (const [s, d] of plan) { const to = into(d); fs.mkdirSync(path.dirname(to), {recursive: true}); fs.copyFileSync(s, to); }
-if (pages.length > 1) {
+for (const p of pages) { const to = into(p.dest); fs.mkdirSync(path.dirname(to), {recursive: true}); fs.writeFileSync(to, p.html); }
+for (const [s, d] of files) { const to = into(d); fs.mkdirSync(path.dirname(to), {recursive: true}); fs.copyFileSync(s, to); }
+const tops = pages.filter(p => p.top);
+if (tops.length > 1) {
   const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
   fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slides</title>
 <style>body{font:18px/1.5 system-ui,sans-serif;max-width:720px;margin:48px auto;padding:0 16px;color:#16171a;background:#fff}a{color:#0a63c9}li{margin:8px 0}@media(prefers-color-scheme:dark){body{background:#141517;color:#eceef1}a{color:#5aa4ff}}</style></head>
-<body><h1>Slides</h1><ul>${pages.map(p => `<li><a href="${esc(p.name)}">${esc(p.title)}</a></li>`).join('')}</ul></body></html>\n`);
+<body><h1>Slides</h1><ul>${tops.map(p => `<li><a href="${esc(p.dest)}">${esc(p.title)}</a></li>`).join('')}</ul></body></html>\n`);
 }
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
-console.log(`site: ${out}\n  ${pages.map(p => `${p.name}  (${p.title})`).join('\n  ')}${pages.length > 1 ? '\n  index.html  (list of decks)' : ''}\n  ${new Set(plan.map(p => p[1])).size} asset file(s)${strip ? ', speaker notes removed' : ''}`);
+// Every file that becomes public, with its size: show this list to the user before publishing.
+const kb = f => (fs.statSync(into(f)).size / 1024).toFixed(0).padStart(7) + ' KB  ';
+const all = [...pages.map(p => p.dest), ...(tops.length > 1 ? ['index.html'] : []), ...new Set(files.values())].map(d => d.split(path.sep).join('/'));
+console.log(`site: ${out}${strip ? ' (speaker notes removed from every page)' : ' (speaker notes INCLUDED)'}\n${all.length} file(s) will be public:\n` + all.map(d => kb(d) + d).join('\n'));

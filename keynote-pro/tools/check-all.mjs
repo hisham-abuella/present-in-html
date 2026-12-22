@@ -4,7 +4,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
-const here = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+import {fileURLToPath} from 'node:url';
+const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const extra = process.argv.slice(2);
 const decks = fs.readdirSync(path.join(here, 'library')).filter(f => f.endsWith('.html') && f !== 'index.html').map(f => 'library/' + f);
 const run = (cmd, args) => spawnSync('node', [cmd, ...args], {cwd: here, stdio: 'inherit'}).status;

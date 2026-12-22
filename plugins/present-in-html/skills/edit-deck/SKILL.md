@@ -28,12 +28,17 @@ there are several and nothing points to one.
 
 ## 2. Open it
 
+The deck's own scripts run inside the editor page. Open the user's own decks directly; for a deck that came from someone
+else (a download, an email attachment), read its `<script>` blocks first and tell the user if anything loads remote code,
+sends data out or does more than the engine does, before opening it.
+
 ```bash
 bash <skill base dir>/scripts/open-editor.sh path/to/deck.html
 ```
 
 The script copies the editor next to the deck as `kp-editor.html` (the editor only loads decks from its own folder, which keeps
-a link from pointing it at someone else's file), serves that folder on `127.0.0.1` so the deck's images and fonts show, opens
+a link from pointing it at someone else's file), serves only the editor, that deck and its media, font and CSS files on `127.0.0.1` (no folder listing, no dotfiles, no other
+documents; it stops by itself after 4 idle hours) so the deck's images and fonts show, opens
 the browser and prints the URL and the stop command. Run it in the background or let it return; the server keeps running.
 If the deck's name has spaces or unusual characters, the script opens the editor without the deck and the user picks the
 file with **Open deck**.

@@ -3,7 +3,8 @@
    library/fonts/*.css, writes library/looks.json, keeps the template's LIBRARY blocks empty and splices tools/layouts.css. Safe to re-run. Usage: node tools/build-library.mjs */
 import fs from 'node:fs';
 import path from 'node:path';
-const here = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+import {fileURLToPath} from 'node:url';
+const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const G = 'https://fonts.googleapis.com/css2?family=';
 const uri = svg => `url("data:image/svg+xml,${svg.replace(/#/g, '%23').replace(/"/g, "'").replace(/\s+/g, ' ')}")`;
 const svg = (w, h, body) => `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${body}</svg>`;

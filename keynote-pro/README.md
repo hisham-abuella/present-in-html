@@ -279,7 +279,7 @@ and `messiri`; each sets `--f-ar-d`/`--f-ar-b` too. `node tools/add-look.mjs dec
 ## 10. Checker
 
 ```
-node check.mjs deck.html [more.html] [--themes] [--shots out/] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx]
+node check.mjs deck.html [more.html] [--themes] [--shots out/] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx] [--offline]
 ```
 
 Opens each deck at 1920x1080, shows every slide with all builds revealed and prints a short list: `slide n: element, what is wrong, fix:`. It reports
@@ -296,7 +296,7 @@ screen, a slide that does not fit, toolbar buttons off screen or under 24 px, `p
 24 px when sideways, and console errors; it prints how large 28 px text reads on each phone. On phones the deck plays sideways (the toolbar moves into
 the side letterbox on wide phones); upright, a hint under the slide says to turn the phone.
 
-Needs Playwright: `npm i playwright@1.64.1 && npx playwright install chromium`. Or set `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs` and
+Needs Playwright (ask before installing it on someone else's machine; it downloads a browser): `npm i playwright@1.64.1 && npx playwright install chromium`. The checker prints the Playwright version and path it uses. `--offline` blocks remote HTTP and WebSocket requests except the font hosts (not WebRTC); without it, every remote host the deck contacts is listed as a warning, and remote scripts, iframes, forms, imports and fetches in the slides are warned about. Or set `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs` and
 `CHROME_PATH=/path/to/chrome`.
 
 ## 11. Making a theme

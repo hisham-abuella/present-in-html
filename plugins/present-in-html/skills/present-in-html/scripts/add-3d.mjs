@@ -6,7 +6,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-const here = path.dirname(new URL(import.meta.url).pathname);
+import {fileURLToPath} from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url));
 const PIN = {'three.core.js': 'd1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7', 'three.module.js': '39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d'};
 const vendor = [path.join(here, '../vendor/three'), path.join(here, '../assets/vendor/three')].find(d => fs.existsSync(path.join(d, 'three.core.js')));
 const file = process.argv[2]; if (!file || !file.endsWith('.html')) { console.error('usage: node add-3d.mjs deck.html [--remove]'); process.exit(2); }

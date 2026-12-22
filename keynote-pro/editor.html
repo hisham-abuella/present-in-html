@@ -230,7 +230,7 @@ function patch() { // returns the new file text; updates `orig` and the parsed c
   const t = $('#title').value.trim(), deck = src.querySelector('.deck');
   if (t && deck && deck.dataset.title !== t) { const r = range(deck), open = orig.slice(r.start, r.inStart);
     const tr = (by.title || [])[0], old = deck.dataset.title; if (tr && orig.slice(tr.inStart, tr.inEnd).trim() === esc(old || '')) cuts.push({inStart: tr.inStart, inEnd: tr.inEnd, html: esc(t)}); // the tab title follows when it was the same
-    if (/data-title="/.test(open)) cuts.push({inStart: r.start, inEnd: r.inStart, html: open.replace(/data-title="[^"]*"/, `data-title="${esc(t).replace(/"/g, '&quot;')}"`)}); deck.dataset.title = t; }
+    if (/data-title="/.test(open)) cuts.push({inStart: r.start, inEnd: r.inStart, html: open.replace(/data-title="[^"]*"/, () => `data-title="${esc(t).replace(/"/g, '&quot;')}"`)}); deck.dataset.title = t; }
   cuts.sort((a, b) => b.inStart - a.inStart);
   for (let i = 1; i < cuts.length; i++) if (cuts[i].inEnd > cuts[i - 1].inStart) throw new Error('overlapping edits');
   let out = orig; cuts.forEach(c => out = out.slice(0, c.inStart) + c.html + out.slice(c.inEnd));

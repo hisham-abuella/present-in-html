@@ -1178,7 +1178,7 @@ Follow these steps in order. Every command is for zsh on this Mac and uses full 
 1. **Set the two folders** (run once in each new terminal):
 
 ```bash
-S="/Users/hishamabuella/Work/Presentation_Claude_SKILL/keynote_html_claude_skill/plugins/present-in-html/skills/present-in-html"
+S="<repo>/plugins/present-in-html/skills/present-in-html"
 D="$PWD"   # the folder you were started in (it holds PLAN.md)
 mkdir -p "$D/parts" "$D/images"
 ```

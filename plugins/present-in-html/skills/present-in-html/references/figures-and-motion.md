@@ -90,15 +90,10 @@ To walk through the layers, repeat the slide and move `hi` to the next slab; the
 Do not put `data-build="draw"` on a group with dashed guides: the engine gives every shape in it `pathLength="1"` and
 its own dash (`.kd`), which breaks the guides' dashes. `data-build="fade"` on a `<g>` is fine.
 
-**The real package.** `@lucasmarkes/hairline` (v0.5.x, MIT, "Copyright (c) 2026 Lucas Marques") has 33 interactive
-figures. Use it only when the deck will be shown online: it loads as an ES module from npm or a CDN (`esm.sh`), so an
-offline deck shows nothing. Each figure is a named function (`import {terrain} from '@lucasmarkes/hairline'`);
-`terrain(el, {label, intensity, theme})` mounts it and returns `{update, destroy}`. Leave `play` off (its default):
-it animates on its own until the pointer arrives. Set its tokens
-from the theme on the container (`--hairline-plate:var(--bg); --hairline-hi:var(--hot); --hairline-edge:...;
---hairline-stroke:2`). Its figures answer the pointer, so wrap the stage in `.bx-ui` and stop `click` there, as
-`engine.md` says for live demos. For an offline deck, draw the figure inline as above. If you copy a figure's SVG
-or code from the package, keep the MIT notice in an HTML comment next to it.
+**The Hairline package itself.** `@lucasmarkes/hairline` (MIT, "Copyright (c) 2026 Lucas Marques") is the source of
+this figure style. Do not load it into a deck from npm or a CDN (`esm.sh`, `unpkg`, `jsdelivr`): unpinned code from a
+third-party host would run in every viewer's browser, and an offline deck would show nothing. Draw the figure inline as
+above. If you copy a figure's SVG or code from the package, keep the MIT notice in an HTML comment next to it.
 
 ## 3. The effect contract (every animated effect below uses it)
 
@@ -318,8 +313,8 @@ document.querySelectorAll('.fx-cmp').forEach(f => { const r = f.querySelector('i
 
 ## 6. Sources
 
-- Hairline by Lucas Marques: https://hairline.lucasmarkes.com (docs, `/llms.txt`, `/skills`),
-  https://github.com/lucasmarkes/hairline (MIT; the ten rules are in `skills/hairline-create/rules.md`),
+- Hairline by Lucas Marques (credit; the figure style above is drawn after it): https://hairline.lucasmarkes.com,
+  https://github.com/lucasmarkes/hairline (MIT),
   essay: https://lucasmarkes.com/lab/hairline
 - Aceternity UI components (React, Tailwind, Motion), used for ideas only; all code here is our own:
   https://ui.aceternity.com/components (spotlight, aurora-background, lamp-effect, text-generate-effect, flip-words,

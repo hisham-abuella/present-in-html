@@ -32,23 +32,28 @@ Run the check again after they fix it.
 
 ## 1. Say what becomes public, and get a yes
 
-Publishing is hard to undo (pages get cached and indexed), so before creating a repo or pushing tell the user:
+Publishing is hard to undo: pages may be cached or indexed within minutes, and the repository keeps every version in
+its history. So before creating a repo or pushing, build the site folder (step 2) and tell the user:
 - On a free GitHub plan, Pages needs a **public** repository: anyone can read the deck's source.
 - **Speaker notes are inside the HTML**, readable with View Source. If they hold anything private, publish with
   `--strip-notes` (only the published copy loses them; the user's deck is untouched).
-- Every image, video and audio file the deck uses is published too.
+- **The exact files that become public**: build-site.mjs prints every one with its size; show that list. Data files
+  (`.json`, `.txt`, `.csv`, `.pdf`) are refused unless the user agrees and you pass `--allow-data`.
+- The commit is made with their GitHub no-reply address, so their email does not appear in the public history.
 
 Confirm the repository name too (default: the deck's name, lowercase with hyphens, e.g. `q3-board-review`).
 
 ## 2. Build the site folder
 
 ```bash
-node <skill base dir>/scripts/build-site.mjs deck.html --out <scratch>/site [--strip-notes]
+node <skill base dir>/scripts/build-site.mjs deck.html --out <scratch>/site [--strip-notes] [--allow-data]
 node <skill base dir>/scripts/build-site.mjs a.html b.html --out <scratch>/site     # several decks + an index page
 ```
 
 The script copies the deck (as `index.html` when there is one), every local file it references, the narration folder, and
-adds `.nojekyll`. Because everything copied becomes public, it only takes web file types from inside the deck's folder, never
+adds `.nojekyll`. A linked or embedded page (another deck in an iframe) is treated like the deck: its files are copied and
+`--strip-notes` strips it too. With `--strip-notes` it removes every element whose class is `notes` before collecting files,
+and refuses to write anything if notes remain. Because everything copied becomes public, it only takes web file types from inside the deck's folder, never
 hidden files, and follows symlinks to check where they really point. It stops and lists anything missing or refused instead
 of publishing. For a file outside the deck's folder (an image in `../assets/`), the better fix is to copy it next to the deck;
 pass `--allow-outside` only after checking with the user that every listed file is meant to be public (it is copied into
@@ -59,11 +64,15 @@ leave working files (`parts/`, `shots/`, `kp-editor.html`) out.
 
 New repository (the default; it keeps the deck separate from the user's code):
 
+Text from the deck (its title) never goes into a command inside double quotes: a title can hold `$(...)` or backticks.
+The commit message is fixed; the description is the title reduced to letters, digits, spaces and `.,-`, in single quotes.
+
 ```bash
 cd <scratch>/site
-git init -q -b main && git add -A && git commit -qm "Publish <deck title>"
-gh repo create <repo> --public --source . --push --description "<deck title> (slides)"
-OWNER=$(gh api user --jq .login)
+OWNER=$(gh api user --jq .login); ID=$(gh api user --jq .id)
+git init -q -b main && git add -A
+git -c user.name="$OWNER" -c user.email="$ID+$OWNER@users.noreply.github.com" commit -qm 'Publish slides'
+gh repo create <repo> --public --source . --push --description '<title, letters digits spaces .,- only> (slides)'
 gh api -X POST "repos/$OWNER/<repo>/pages" -f 'source[branch]=main' -f 'source[path]=/' \
   || gh api -X PUT "repos/$OWNER/<repo>/pages" -f 'source[branch]=main' -f 'source[path]=/'
 ```
@@ -86,6 +95,15 @@ Expect `built` and `200` (a new site can take another minute to answer). On `err
 The URL; a direct link to one or two key slides (`$URL#<data-id>`); that **P** presenter view and the other keys work online;
 that the source is public, and whether notes were stripped.
 
-**Update later**: rebuild the site folder from the current deck, copy it over a clone of the repo, commit and push; Pages
-rebuilds by itself (repeat step 4). **Take it down**: `gh api -X DELETE repos/$OWNER/<repo>/pages` turns Pages off and keeps the
-repo; delete the repo only if the user asks.
+**Update later**: rebuild the site folder from the current deck (show the file list again), clone the repo, replace its
+whole tree with the new folder (`git rm -r -q .` in the clone, then copy the site folder in, so files removed from the deck
+leave the site too), commit with the no-reply identity as in step 3, and push; Pages rebuilds by itself (repeat step 4).
+If the update is to remove something private (notes, a name, a file), tell the user that the earlier version is still in
+the repository's public history; the ways out are making the repository private or deleting it and publishing again, and
+either is their decision.
+
+**Take it down**: `gh api -X DELETE repos/$OWNER/<repo>/pages` turns Pages off, but **the repository is still public**, with
+the deck's source and history. Say so, and offer the two real options: make it private
+(`gh repo edit $OWNER/<repo> --visibility private --accept-visibility-change-consequences`) or delete it
+(`gh repo delete $OWNER/<repo>`, which needs the `delete_repo` scope). Do either only when the user chooses it. Copies
+already cached or indexed elsewhere are outside your reach; say that too.

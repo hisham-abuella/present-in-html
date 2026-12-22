@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* Token-level contrast audit for every THEME block in template.html and library/themes (or one file you pass). Prints failures; exit 1 if any. */
 import fs from 'node:fs';
-const file = process.argv[2] || new URL('../template.html', import.meta.url).pathname;
-const css = process.argv[2] ? fs.readFileSync(file, 'utf8') : [file, ...fs.readdirSync(new URL('../library/themes', import.meta.url).pathname).filter(f => f.endsWith('.css')).map(f => new URL('../library/themes/' + f, import.meta.url).pathname)].map(f => fs.readFileSync(f, 'utf8')).join('\n');
+import {fileURLToPath} from 'node:url';
+const file = process.argv[2] || fileURLToPath(new URL('../template.html', import.meta.url));
+const css = process.argv[2] ? fs.readFileSync(file, 'utf8') : [file, ...fs.readdirSync(fileURLToPath(new URL('../library/themes', import.meta.url))).filter(f => f.endsWith('.css')).map(f => new URL('../library/themes/' + f, import.meta.url).pathname)].map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const hex = h => { h = h.trim().replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
 const L = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
 const cr = (a, b) => { const x = L(hex(a)), y = L(hex(b)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };

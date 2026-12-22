@@ -276,7 +276,7 @@ Slides are HTML `<div>` elements with class `s` plus a color variant. Each slide
 
 ## FORMAT 3: COURSE (Coursera-Style LMS)
 
-**Reference implementation:** `/Users/hishamabuella/Work/Wireless_101/courses/genai101/lessons/m1-l1-slides.html`
+**Reference implementation:** `courses/genai101/lessons/m1-l1-slides.html` in the Wireless 101 course repository
 **Best for:** Online courses, training modules, workshops, educational content with interactivity
 
 ### Architecture

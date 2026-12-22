@@ -13,10 +13,14 @@
    --phone also opens the deck on phones (390x844 upright, 844x390 and 667x375 sideways; touch, DPR 3) and reports a page wider
    or taller than the screen, a slide that does not fit, toolbar buttons off screen or under 24px, position:fixed or oversized
    media inside slides, demo controls too small to tap, and console errors; it prints how big 28px text reads on each phone.
-   Needs Playwright; it is searched for automatically (see findPlaywright).  If it fails the error prints the env-var line to use. */
+   Network: every remote host a deck contacts (HTTP and WebSocket) is listed as a warning, and remote scripts, iframes,
+   forms, imports and fetches written anywhere in the file (outside the engine and the pinned three.js block) are warned
+   about, as is an engine that differs from the template; --offline blocks remote HTTP and WebSocket requests except the
+   font hosts (remote images are then not reported as missing). WebRTC is not blocked. Chromium runs with its sandbox on where the platform allows it.
+   Needs Playwright; it is searched for automatically (see findPlaywright); the one used is printed with its version.  If it fails the error prints the env-var line to use. */
 import path from 'node:path';
 import fs from 'node:fs';
-import {pathToFileURL} from 'node:url';
+import {pathToFileURL, fileURLToPath} from 'node:url';
 
 const args = process.argv.slice(2);
 const flag = n => args.includes(n);
@@ -25,7 +29,8 @@ const shotsDir = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : 
 const planArg = args.includes('--plan') ? args[args.indexOf('--plan') + 1] : null;
 const pdfOut = args.includes('--pdf') ? args[args.indexOf('--pdf') + 1] : null, pptxOut = args.includes('--pptx') ? args[args.indexOf('--pptx') + 1] : null;
 const files = args.filter((a, i) => !a.startsWith('--') && !['--shots', '--plan', '--pdf', '--pptx'].includes(args[i - 1]));
-if (!files.length) { console.error('usage: node check.mjs deck.html [...] [--themes] [--shots dir] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx]'); process.exit(2); }
+const offline = args.includes('--offline');
+if (!files.length) { console.error('usage: node check.mjs deck.html [...] [--themes] [--shots dir] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx] [--offline]'); process.exit(2); }
 
 /* --outline (or --plan file) compares the deck with its outline: PLAN.md next to the deck unless --plan names one */
 const planFor = abs => { if (planArg) return path.resolve(planArg); if (!wantOutline) return null; const p = path.join(path.dirname(abs), 'PLAN.md'); return fs.existsSync(p) ? p : null; };
@@ -54,7 +59,7 @@ async function comparePlan(page, file) {
   return {out, warn};
 }
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HOME = process.env.HOME || '';
 const tryDirs = d => { try { return fs.readdirSync(d).map(n => path.join(d, n)); } catch { return []; } };
 async function findPlaywright() {
@@ -83,12 +88,19 @@ function findChrome() {
 const pwFound = await findPlaywright();
 const hint = (modPath, chrome) => `  set once:  export PLAYWRIGHT_MODULE=${modPath || '/path/to/node_modules/playwright/index.mjs'} CHROME_PATH=${chrome || '"/path/to/chrome"'}\n  or run:    PLAYWRIGHT_MODULE=${modPath || '/path/to/node_modules/playwright/index.mjs'} CHROME_PATH=${chrome || '"/path/to/chrome"'} node check.mjs ${files.join(' ')}`;
 if (!pwFound) { console.error('check.mjs: Playwright not found (tried env PLAYWRIGHT_MODULE, ./node_modules, global npm root, the npx cache).\n  install outside the skill folder:  mkdir -p ~/.kp-tools && cd ~/.kp-tools && npm i playwright@1.64.1 && npx playwright install chromium\n' + hint(HOME + '/.kp-tools/node_modules/playwright/index.mjs', null)); process.exit(2); }
+const PW_PIN = '1.64.1';
+{ let v = '?', dir = pwFound.from === 'import' ? null : path.dirname(pwFound.from);
+  for (let k = 0; dir && k < 3; k++, dir = path.dirname(dir)) { try { const j = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')); if (/^playwright(-core)?$/.test(j.name)) { v = j.version; break; } } catch {} }
+  console.error(`check.mjs: playwright ${v} from ${pwFound.from === 'import' ? 'the normal module path' : pwFound.from}${v !== PW_PIN ? ` (the tested version is ${PW_PIN})` : ''}`); }
 const pw = pwFound.mod, chromium = pw.chromium || pw.default.chromium;
 let browser;
-try { browser = await chromium.launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {}); }
+// The deck's scripts run in this browser: keep Chromium's sandbox on; fall back (with a note) only where it cannot start.
+const launch = async opt => { try { return await chromium.launch({...opt, chromiumSandbox: true}); } catch (e) {
+  const b = await chromium.launch(opt); console.error('check.mjs: the browser sandbox is not available here; running without it'); return b; } };
+try { browser = await launch(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {}); }
 catch (e) {
   const chrome = findChrome();
-  try { if (!chrome) throw e; browser = await chromium.launch({executablePath: chrome}); }
+  try { if (!chrome) throw e; browser = await launch({executablePath: chrome}); }
   catch (e2) { console.error('check.mjs: Playwright found but no browser could start (' + String(e2.message).split('\n')[0] + ').\n  install one:  npx playwright install chromium\n' + hint(pwFound.from === 'import' ? null : pwFound.from, chrome)); process.exit(2); }
 }
 
@@ -96,6 +108,38 @@ catch (e) {
 let LAYOUTS = null;
 const TEMPLATE = [path.join(HERE, 'template.html'), path.join(HERE, '..', 'assets', 'template.html')].find(f => fs.existsSync(f)) || '';
 try { LAYOUTS = [...new Set([...fs.readFileSync(TEMPLATE, 'utf8').matchAll(/data-layout="([a-z0-9-]+)"/g)].map(m => m[1]))]; } catch {}
+/* network: note every remote host a deck contacts; with --offline block them (font hosts stay allowed) */
+const FONT_HOSTS = /^(fonts\.googleapis\.com|fonts\.gstatic\.com)$/, REMOTE = new Set();
+async function guard(page) {
+  const remote = s => { try { const u = new URL(s); return /^(https?|wss?):$/.test(u.protocol) && !FONT_HOSTS.test(u.hostname) ? u.hostname : null; } catch { return null; } };
+  page.on('request', r => { const h = remote(r.url()); if (h) REMOTE.add(h); });
+  page.on('websocket', ws => { const h = remote(ws.url()); if (h) REMOTE.add(h); });   // WebSockets fire no 'request' event
+  if (offline) { await page.addInitScript(() => { window.__kpOffline = true; });
+    await page.route('**/*', r => remote(r.request().url()) ? r.abort() : r.continue());
+    if (page.routeWebSocket) await page.routeWebSocket(/.*/, ws => { if (remote(ws.url())) ws.close(); else ws.connectToServer(); }); }
+  return page;
+}
+const newPage = async o => guard(await browser.newPage(o));
+/* remote code or data written into the slides: warn so the reviewer and the user see every one */
+function remoteScan(abs) {   // the whole file, minus the engine and the pinned three.js block (checked by hash instead)
+  let h = fs.readFileSync(abs, 'utf8'); const out = [];
+  const eng = (h.match(/<script id="kp-engine-js">([\s\S]*?)<\/script>/) || [])[1];
+  if (eng && TEMPLATE) { const te = (fs.readFileSync(TEMPLATE, 'utf8').match(/<script id="kp-engine-js">([\s\S]*?)<\/script>/) || [])[1];
+    if (te && eng !== te) out.push({slide: '-', m: 'the engine script differs from this skill\'s template (edited, or an older version)', fix: 'node scripts/upgrade.mjs deck.html, then check again'}); }
+  h = h.replace(/<script id="kp-engine-js">[\s\S]*?<\/script>/, '').replace(/<!-- KP3D:START[\s\S]*?KP3D:END -->/, '');
+  const host = '(?:https?:|wss?:)?\\/\\/([^\\/"\'`\\s>]+)';
+  const pats = [[`<script\\b[^>]*\\bsrc\\s*=\\s*["']?${host}`, 'loads a remote script from'],
+    [`<iframe\\b[^>]*\\b(?:data-)?src\\s*=\\s*["']?${host}`, 'embeds a remote page from'],
+    [`<(?:object|embed)\\b[^>]*\\b(?:data|src)\\s*=\\s*["']?${host}`, 'embeds remote content from'],
+    [`<form\\b[^>]*\\baction\\s*=\\s*["']?${host}`, 'has a form that sends to'],
+    [`<(?:button|input)\\b[^>]*\\bformaction\\s*=\\s*["']?${host}`, 'has a form button that sends to'],
+    [`\\bimport\\s*(?:\\(\\s*|[\\w{}*,\\s]+\\bfrom\\s*)["'\`]${host}`, 'imports code from'],
+    [`\\b(?:fetch|EventSource|WebSocket|sendBeacon|open|importScripts|Worker)\\s*\\(\\s*(?:["'\`][A-Z]+["'\`]\\s*,\\s*)?["'\`]${host}`, 'sends or fetches data to'],
+    [`<link\\b[^>]*\\brel\\s*=\\s*["']?(?:stylesheet|preload|modulepreload|prefetch)[^>]*\\bhref\\s*=\\s*["']?${host}`, 'loads a remote file from']];
+  for (const [src, what] of pats) for (const m of h.matchAll(new RegExp(src, 'gi'))) if (!FONT_HOSTS.test(m[1])) out.push({slide: '-', m: `the deck ${what} ${m[1]}`, fix: 'keep it only if the user asked for it; list it when you deliver'});
+  if (/\bnew\s+(?:WebSocket|EventSource|Worker)\s*\(|\bXMLHttpRequest\b|\bfetch\s*\(\s*[^"'`\s)]/.test(h)) out.push({slide: '-', m: 'a deck script opens a connection to an address built at run time; the host cannot be read from the file', fix: 'read the script and confirm where it connects'});
+  return out;
+}
 const MIN_PX = 28, MIN_SMALL = 20;   /* audience text 28px; kickers, sources, captions, chart and diagram labels 20px */
 
 /* ---- static authoring checks, run once per deck in the page ---- */
@@ -122,7 +166,7 @@ async function authoring(layouts) {
       const shown = im.getAttribute('src') || '';
       if (!im.hasAttribute('alt')) add(`img "${shown.slice(-30)}"`, 'has no alt attribute', 'add alt="what it shows" (alt="" if purely decorative)');
       if (!im.complete || !im.naturalWidth) { await new Promise(r => setTimeout(r, 150)); }
-      if (!(im.complete && im.naturalWidth > 0)) add(`img "${shown.slice(-30)}"`, 'file did not load', 'check the path (relative to the deck) or remove the image');
+      if (!(im.complete && im.naturalWidth > 0) && !(window.__kpOffline && /^(https?:)?\/\//.test(shown))) add(`img "${shown.slice(-30)}"`, 'file did not load', 'check the path (relative to the deck) or remove the image');
     }
     if (s.dataset.bg && !(await imgLoaded(s.dataset.bg))) add(`data-bg="${s.dataset.bg.slice(-30)}"`, 'file did not load', 'check the path (relative to the deck)');
     for (const f of s.querySelectorAll('figure.chart, [data-chart]')) {
@@ -287,7 +331,7 @@ async function phoneRun(abs) {
   let bad = 0;
   for (const [label, W, H] of PHONES) {
     const ctx = await browser.newContext({viewport: {width: W, height: H}, deviceScaleFactor: 3, isMobile: true, hasTouch: true});
-    const page = await ctx.newPage(), errs = [];
+    const page = await guard(await ctx.newPage()), errs = [];
     page.on('pageerror', e => errs.push(String(e)));
     await page.goto(pathToFileURL(abs).href); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000}); await page.waitForTimeout(150);
     const n = await page.evaluate(() => window.kp.count), issues = [], warns = []; let k = 1;
@@ -322,7 +366,7 @@ async function wait3d(page) { // 3D decks: wait for the still pictures (they are
 
 async function exportRun(abs) {
   const out = (o, ext) => files.length > 1 ? path.join(o.endsWith(ext) ? path.dirname(o) : o, path.basename(abs, '.html') + ext) : o;
-  const page = await browser.newPage({viewport: {width: 1920, height: 1080}});
+  const page = await newPage({viewport: {width: 1920, height: 1080}});
   await page.goto(pathToFileURL(abs).href); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000});
   await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300); await wait3d(page);
   if (pdfOut) {
@@ -350,17 +394,17 @@ async function exportRun(abs) {
 function dedupe(list) { const seen = new Map(); for (const x of list.sort((a, b) => a.slide - b.slide)) { const k = x.slide + '|' + x.m.replace(/"[^"]*"/, ''); if (seen.has(k)) seen.get(k).n++; else seen.set(k, {...x, n: 1}); } return [...seen.values()].map(x => x.n > 1 ? {...x, m: x.m + ` (x${x.n})`} : x); }
 let failed = 0, total = 0;
 for (const file of files) {
-  const abs = path.resolve(file);
-  const themeList = flag('--themes') ? await (async () => { const pg = await browser.newPage(); await pg.goto(pathToFileURL(abs).href); await pg.waitForFunction(() => window.kp && window.kp.ready); const l = await pg.evaluate(() => window.kp.themes); await pg.close(); return l; })() : [null];
+  const abs = path.resolve(file); REMOTE.clear();
+  const themeList = flag('--themes') ? await (async () => { const pg = await newPage(); await pg.goto(pathToFileURL(abs).href); await pg.waitForFunction(() => window.kp && window.kp.ready); const l = await pg.evaluate(() => window.kp.themes); await pg.close(); return l; })() : [null];
   let firstRun = true;
   for (const theme of themeList) {
-    const t0 = Date.now(), page = await browser.newPage({viewport: {width: 1920, height: 1080}});
+    const t0 = Date.now(), page = await newPage({viewport: {width: 1920, height: 1080}});
     const errs = []; page.on('pageerror', e => errs.push(String(e))); page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_INTERNET|ERR_NAME|Failed to load resource/.test(m.text() + (m.location()?.url || ''))) errs.push(m.text()); });
     await page.goto(pathToFileURL(abs).href); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000});
     if (theme) { await page.evaluate(t => window.kp.applyLook(t, document.documentElement.getAttribute('data-fonts'), false), theme); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { document.querySelectorAll('.chart').length; window.kp.refit(); }); }
     await page.evaluate(() => document.documentElement.classList.add('kp-idle')); const n = await page.evaluate(() => window.kp.count); const issues = [], warns = [];
     issues.push(...await wait3d(page));
-    if (firstRun) { firstRun = false; const a = await page.evaluate(authoring, LAYOUTS); issues.push(...a.out); warns.push(...a.warn); if (!LAYOUTS) warns.push({slide: '-', m: 'template.html not found next to check.mjs, layout names not verified', fix: 'keep check.mjs beside template.html'}); }
+    if (firstRun) { firstRun = false; const a = await page.evaluate(authoring, LAYOUTS); issues.push(...a.out); warns.push(...a.warn, ...remoteScan(abs)); if (!LAYOUTS) warns.push({slide: '-', m: 'template.html not found next to check.mjs, layout names not verified', fix: 'keep check.mjs beside template.html'}); }
     if (shotsDir) await page.addStyleTag({content: '.kp-ui,.kp-pen,.kp-set,.kp-toast,.kp-hint{display:none!important}'});
     if (wantOutline) { console.log(`outline of ${path.basename(file)}:`); (await page.evaluate(() => window.kp.outline())).forEach(r => console.log(`  ${r.level ? '   ' : ''}${String(r.n).padStart(2)}. ${r.title}  [${r.layout}${r.builds ? ', ' + r.builds + ' builds' : ''}${r.magic ? ', magic' : ''}${r.notes ? '' : ', NO NOTES'}]`)); }
     if (planFor(abs) && theme === themeList[0]) { const p = await comparePlan(page, planFor(abs)); issues.push(...p.out); warns.push(...p.warn); }
@@ -370,6 +414,7 @@ for (const file of files) {
       if (shotsDir) { fs.mkdirSync(shotsDir, {recursive: true}); await page.screenshot({path: path.join(shotsDir, `${path.basename(file, '.html')}${theme ? '-' + theme : ''}-${String(i + 1).padStart(2, '0')}.png`)}); }
     }
     errs.forEach(e => issues.push({slide: 0, m: 'console error: ' + e.slice(0, 160), fix: 'fix the script error'}));
+    if (theme === themeList[0] && REMOTE.size) warns.push({slide: '-', m: `${offline ? 'blocked requests' : 'the deck contacted'} ${[...REMOTE].join(', ')}`, fix: 'remote content loads only online; check each host is expected'});
     total += n; failed += issues.length;
     console.log(`${issues.length ? 'FAIL' : 'ok  '} ${path.basename(file)}${theme ? ' [' + theme + ']' : ''}: ${n} slides, ${issues.length} issue${issues.length === 1 ? '' : 's'} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
     warns.forEach(w => console.log(`  warn  slide ${w.slide}: ${w.m}\n           fix: ${w.fix}`));

@@ -7,8 +7,9 @@
    and records the faces in library/fonts/embed.json. Run it at build time only; decks and the skill never fetch fonts. */
 import fs from 'node:fs';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 
-const L = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'library', 'fonts');
+const L = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'library', 'fonts');
 const EMBED = path.join(L, 'embed.json'), FILES = path.join(L, 'files');
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const SUBSETS = ['arabic', 'latin'];

@@ -249,7 +249,9 @@ npm i playwright@1.64.1 && npx playwright install chromium</pre></div>
 })();
 </script>
 <script data-goatcounter="https://hishamabuella.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+        async src="https://gc.zgo.at/count.v5.js"
+        crossorigin="anonymous"
+        integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 </body>
 </html>
 `;

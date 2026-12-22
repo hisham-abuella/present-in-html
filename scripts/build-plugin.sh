@@ -32,17 +32,29 @@ sed 's#\.\./assets/#../images/#g' examples/beyond-slides.html > "$P/assets/examp
 cp -p editor.html "$E/assets/"
 node "$ROOT/scripts/build-skill-refs.mjs" "$P/references"     # manual.md and looks.md
 
-# MIT requires the notice in every copy: the plugin root and each skill folder (manual installs copy single skills)
-cp "$ROOT/LICENSE" "$ROOT/plugins/present-in-html/LICENSE"
-for d in "$SKILLS"/*/; do cp "$ROOT/LICENSE" "$d/LICENSE"; done
+
+# The no-scripts download link: pinned to this plugin version's tag, with the template's SHA-256 (references/no-scripts.md)
+VER=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ROOT/plugins/present-in-html/.claude-plugin/plugin.json" | head -1)
+SUM=$(shasum -a 256 "$P/assets/template.html" | cut -d' ' -f1)
+NS="$SKILLS/present-in-html/references/no-scripts.md"
+pinned() { VER="$VER" SUM="$SUM" node -e '
+const fs = require("fs"), t = fs.readFileSync(process.argv[1], "utf8");
+const pin = "   `https://raw.githubusercontent.com/hisham-abuella/present-in-html/v" + process.env.VER + "/plugins/present-in-html/skills/present-in-html/assets/template.html`\n   SHA-256 `" + process.env.SUM + "`\n";
+process.stdout.write(t.replace(/(TEMPLATE-PIN:START[^\n]*\n)[\s\S]*?(   <!-- TEMPLATE-PIN:END)/, (_, a, b) => a + pin + b));' "$NS"; }
 
 # Generated parts only; SKILL.md, LICENSE, references/engine.md and each skill's own scripts/ are edited in place.
 GEN=(present-in-html/scripts present-in-html/assets present-in-html/references/manual.md present-in-html/references/looks.md present-in-html/references/layouts edit-deck/assets)
 if [ "${1:-}" = "--check" ]; then
     bad=0; for g in "${GEN[@]}"; do diff -rq "$STAGE/$g" "$SKILLS/$g" >/dev/null 2>&1 || { echo "out of date: $g"; bad=1; }; done
+    pinned | cmp -s - "$NS" || { echo "out of date: references/no-scripts.md template pin"; bad=1; }
+    for d in "$ROOT/plugins/present-in-html" "$SKILLS"/*; do cmp -s "$ROOT/LICENSE" "$d/LICENSE" || { echo "out of date: ${d#$ROOT/}/LICENSE"; bad=1; }; done
     [ -e "$SKILLS/present-in-html/keynote-pro" ] && { echo "stale: present-in-html/keynote-pro (old layout)"; bad=1; }
     [ $bad = 0 ] && echo "plugin is up to date" || echo "run scripts/build-plugin.sh"; exit $bad
 fi
+# MIT requires the notice in every copy: the plugin root and each skill folder (manual installs copy single skills)
+cp "$ROOT/LICENSE" "$ROOT/plugins/present-in-html/LICENSE"
+for d in "$SKILLS"/*/; do cp "$ROOT/LICENSE" "$d/LICENSE"; done
 rm -rf "$SKILLS/present-in-html/keynote-pro"                   # the old layout, before the standard one
 for g in "${GEN[@]}"; do rm -rf "$SKILLS/$g"; mkdir -p "$(dirname "$SKILLS/$g")"; cp -R "$STAGE/$g" "$SKILLS/$g"; done
+pinned > "$STAGE/ns.md" && cat "$STAGE/ns.md" > "$NS"
 echo "built: present-in-html $(du -sh "$SKILLS/present-in-html" | cut -f1), edit-deck $(du -sh "$SKILLS/edit-deck" | cut -f1)"

@@ -17,3 +17,9 @@ node_modules/
 
 # skill-creator eval runs
 *-workspace/
+
+# raw agent transcripts and logs from eval runs stay local (home paths, session ids, plan usage)
+evals/**/transcript.jsonl
+evals/**/*.jsonl
+evals/**/stderr.log
+evals/**/judge.stderr.log
