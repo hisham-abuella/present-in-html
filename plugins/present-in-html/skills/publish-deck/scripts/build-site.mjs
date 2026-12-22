@@ -86,6 +86,7 @@ const firstClass = raw => { for (const m of raw.replace(/^<\/?[\w:-]+/, '').matc
 const isNoteTag = t => t.t === 'open' && (firstClass(t.raw) || '').toLowerCase().split(/\s+/).includes('notes');
 const SVG_EL = /^(g|path|rect|circle|ellipse|line|polyline|polygon|use|text|tspan|image|stop|lineargradient|radialgradient|pattern|mask|clippath|symbol|defs|marker|filter|fe\w+|mi|mo|mn|ms|mtext|mspace|mrow|mfrac|msqrt|mroot|mstyle|merror|mpadded|mphantom|mfenced|menclose|msub|msup|msubsup|munder|mover|munderover|mtable|mtr|mtd|maligngroup|malignmark)$/;
 const OPTIONAL_END = /^(p|li|dt|dd|option|optgroup|tr|td|th|thead|tbody|tfoot|caption|colgroup|rb|rt|rp|rtc)$/;
+const CONTAINER = /^(aside|div|section|article|header|footer|main|nav|blockquote|figure|figcaption|details|ul|ol|dl|menu|table|thead|tbody|tfoot|tr|select|datalist|optgroup|ruby|body|html)$/;
 const KEEP_COMMENT = /^<!--\s*(SLIDES:(START|END)|KP3D:(START|END))\b/;
 // Removes every note, and (because a commented-out note is still public in the page source) every HTML comment except the
 // engine's own markers. A note with no end tag, or holding a raw-text element (script, iframe, textarea ...), is an error.
@@ -108,9 +109,11 @@ function stripNotes(html, label) {
       if (u.t === 'raw') no(`contains <${u.name}>`);
       if (u.t === 'comment' || u.t === 'decl') no('contains an HTML comment or <!...>');
       if (u.t === 'open' && /^(svg|math)$/.test(u.name)) no(`contains <${u.name}>`);
-      if (u.t === 'open' && !VOID.test(u.name) && !/\/\s*>$/.test(u.raw)) { open.push(u.name); continue; }
+      if (u.t === 'open' && !VOID.test(u.name) && /\/\s*>$/.test(u.raw)) no(`contains <${u.name} .../>; browsers ignore that slash, so write the end tag`);
+      if (u.t === 'open' && !VOID.test(u.name)) { open.push(u.name); continue; }
       if (u.t !== 'close') continue;
-      while (open.length && open[open.length - 1] !== u.name && OPTIONAL_END.test(open[open.length - 1])) open.pop();
+      // an optional end tag (p, li ...) is implied only by the end of a container, as browsers do; never by </span> and the like
+      if (CONTAINER.test(u.name)) while (open.length && open[open.length - 1] !== u.name && OPTIONAL_END.test(open[open.length - 1])) open.pop();
       if (open.length && open[open.length - 1] === u.name) { open.pop(); continue; }
       if (u.name === name && !open.length) { end = x; break; }
       no(`has a </${u.name}> that does not match its open tags; fix the nesting inside the note`);
@@ -128,7 +131,7 @@ function stripNotes(html, label) {
 function notesLeft(html, texts) {
   const raw0 = html.replace(/<script id="kp-engine-js">[\s\S]*?<\/script>/, '').replace(/<!-- KP3D:START[\s\S]*?KP3D:END -->/, '');
   // a second copy with JS/JSON escapes undone (\u0022, \x3c, \", \/), so markup written inside a script string is seen too
-  const unesc = raw0.replace(/\\u\{?([0-9a-f]{2,6})\}?|\\x([0-9a-f]{2})/gi, (_, u, x) => String.fromCodePoint(parseInt(u || x, 16))).replace(/\\+(["'\/<>])/g, '$1');
+  const unesc = raw0.replace(/\\u\{([0-9a-f]{1,6})\}|\\u([0-9a-f]{4})|\\x([0-9a-f]{2})/gi, (_, b, u, x) => { const c = parseInt(b || u || x, 16); return c > 0x10ffff ? '<bad-escape class=notes>' : String.fromCodePoint(c); }).replace(/\\+(["'\/<>])/g, '$1');
   const left = [], plain = raw0 + '\n' + unesc;
   for (const m of plain.matchAll(/<[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>/g)) for (const c of m[0].matchAll(/(?<![\w-])class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi))
     if (/(?<![\w-])notes(?![\w-])/i.test(decode(c[1] ?? c[2] ?? c[3]))) { left.push(m[0].slice(0, 60)); break; }
