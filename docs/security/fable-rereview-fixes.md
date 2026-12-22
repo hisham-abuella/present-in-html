@@ -20,7 +20,7 @@ first, because the script still prints "speaker notes removed from every page" i
   `build-home.mjs`, `legacy/*`, the evals README.
 - Ran (all passed): `node scripts/check-security.mjs` (ok, 571 text files), `--self-test` (11 probes caught, no false
   alarm), `--history` (ok, 0.9 s, about 90 MB of log), `bash scripts/build-plugin.sh --check` ("plugin is up to date").
-- Ran on fixtures under `/private/tmp/claude-501/s/677876820588/scratchpad/rereview/`: `build-site.mjs` (28 strip-notes
+- Ran on fixtures under `<scratch>/rereview/`: `build-site.mjs` (28 strip-notes
   cases, linked pages, loops, nested pages, data files, hidden files, outside files, symlinks, `--allow-outside`) and
   `serve-editor.py` under both local Pythons (Homebrew 3.15.3 and Apple `/usr/bin/python3` 3.9.6), 63 raw requests each.
 - Mechanical: SHA-256 of both template copies equals the pin in `no-scripts.md`; engine block hash of every tracked HTML

@@ -54,7 +54,8 @@ Show the outline table from `PLAN.md` if the user has not seen it. Offer edit-de
 ask whether to remove the speaker notes (they are readable in the page source). Build the site folder first
 (`build-site.mjs`, publish-deck step 2, in a scratch folder) and put the list of files it prints in the same question, so
 the yes covers every file that becomes public. Then run `publish-deck`
-(`/present-in-html:publish-deck`) with `{ deck, repo, public: true, stripNotes, approved: true }`. A workflow cannot stop to
+(`/present-in-html:publish-deck`) with `{ deck, repo, public: true, stripNotes, approved: true, files }`, where
+`files` is the list the user saw. A workflow cannot stop to
 ask, which is why publishing is its own run and refuses to start without these.
 
 ## Without workflows

@@ -20,6 +20,7 @@
    Needs Playwright; it is searched for automatically (see findPlaywright); the one used is printed with its version.  If it fails the error prints the env-var line to use. */
 import path from 'node:path';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import {pathToFileURL, fileURLToPath} from 'node:url';
 
 const args = process.argv.slice(2);
@@ -110,23 +111,35 @@ const TEMPLATE = [path.join(HERE, 'template.html'), path.join(HERE, '..', 'asset
 try { LAYOUTS = [...new Set([...fs.readFileSync(TEMPLATE, 'utf8').matchAll(/data-layout="([a-z0-9-]+)"/g)].map(m => m[1]))]; } catch {}
 /* network: note every remote host a deck contacts; with --offline block them (font hosts stay allowed) */
 const FONT_HOSTS = /^(fonts\.googleapis\.com|fonts\.gstatic\.com)$/, REMOTE = new Set();
-async function guard(page) {
-  const remote = s => { try { const u = new URL(s); return /^(https?|wss?):$/.test(u.protocol) && !FONT_HOSTS.test(u.hostname) ? u.hostname : null; } catch { return null; } };
-  page.on('request', r => { const h = remote(r.url()); if (h) REMOTE.add(h); });
-  page.on('websocket', ws => { const h = remote(ws.url()); if (h) REMOTE.add(h); });   // WebSockets fire no 'request' event
-  if (offline) { await page.addInitScript(() => { window.__kpOffline = true; });
-    await page.route('**/*', r => remote(r.request().url()) ? r.abort() : r.continue());
-    if (page.routeWebSocket) await page.routeWebSocket(/.*/, ws => { if (remote(ws.url())) ws.close(); else ws.connectToServer(); }); }
-  return page;
+// The guard sits on the browser CONTEXT, so popups (window.open), frames and workers are covered too; service workers are
+// blocked when the context is made. Under --offline any extra page (a popup) is closed at once.
+const remoteHost = s => { try { const u = new URL(s); return /^(https?|wss?):$/.test(u.protocol) && !FONT_HOSTS.test(u.hostname) ? u.hostname : null; } catch { return null; } };
+async function guardContext(ctx) {
+  let pages = 0;
+  const watch = p => { p.on('websocket', ws => { const h = remoteHost(ws.url()); if (h) REMOTE.add(h); }); if (offline && ++pages > 1) p.close().catch(() => {}); };
+  ctx.on('page', watch); ctx.pages().forEach(watch);
+  ctx.on('request', r => { const h = remoteHost(r.url()); if (h) REMOTE.add(h); });
+  if (offline) { await ctx.addInitScript(() => { window.__kpOffline = true; });
+    await ctx.route('**/*', r => remoteHost(r.request().url()) ? r.abort() : r.continue());
+    if (ctx.routeWebSocket) await ctx.routeWebSocket(/.*/, ws => { const h = remoteHost(ws.url()); if (h) { REMOTE.add(h); ws.close(); } else ws.connectToServer(); }); }
+  return ctx;
 }
-const newPage = async o => guard(await browser.newPage(o));
+const newContext = async o => guardContext(await browser.newContext({serviceWorkers: 'block', ...o}));
+const newPage = async o => { const ctx = await newContext(o || {}), page = await ctx.newPage(); page.once('close', () => ctx.close().catch(() => {})); return page; };
 /* remote code or data written into the slides: warn so the reviewer and the user see every one */
 function remoteScan(abs) {   // the whole file, minus the engine and the pinned three.js block (checked by hash instead)
   let h = fs.readFileSync(abs, 'utf8'); const out = [];
   const eng = (h.match(/<script id="kp-engine-js">([\s\S]*?)<\/script>/) || [])[1];
   if (eng && TEMPLATE) { const te = (fs.readFileSync(TEMPLATE, 'utf8').match(/<script id="kp-engine-js">([\s\S]*?)<\/script>/) || [])[1];
     if (te && eng !== te) out.push({slide: '-', m: 'the engine script differs from this skill\'s template (edited, or an older version)', fix: 'node scripts/upgrade.mjs deck.html, then check again'}); }
-  h = h.replace(/<script id="kp-engine-js">[\s\S]*?<\/script>/, '').replace(/<!-- KP3D:START[\s\S]*?KP3D:END -->/, '');
+  h = h.replace(/<script id="kp-engine-js">[\s\S]*?<\/script>/, '');
+  // three.js is skipped only when its text matches the reviewed pins in add-3d.mjs; the 3D runtime and anything else in the
+  // KP3D block is scanned like the rest of the file
+  const addPath = [path.join(HERE, 'tools', 'add-3d.mjs'), path.join(HERE, 'add-3d.mjs')].find(f => fs.existsSync(f));
+  const pins = addPath ? Object.fromEntries([...fs.readFileSync(addPath, 'utf8').matchAll(/'three\.(core|module)\.js':\s*'([0-9a-f]{64})'/g)].map(m => [m[1], m[2]])) : {};
+  h = h.replace(/(<script type="text\/plain" id="kp-three-(core|module)">\n)([\s\S]*?)(\n<\/script>)/g, (all, a, which, body, z) => {
+    if (pins[which] && crypto.createHash('sha256').update(body).digest('hex') === pins[which]) return a + z;
+    out.push({slide: '-', m: `the inlined three.js (${which}) does not match the reviewed version`, fix: 'node scripts/add-3d.mjs deck.html (it re-inlines the pinned files)'}); return all; });
   const host = '(?:https?:|wss?:)?\\/\\/([^\\/"\'`\\s>]+)';
   const pats = [[`<script\\b[^>]*\\bsrc\\s*=\\s*["']?${host}`, 'loads a remote script from'],
     [`<iframe\\b[^>]*\\b(?:data-)?src\\s*=\\s*["']?${host}`, 'embeds a remote page from'],
@@ -135,6 +148,8 @@ function remoteScan(abs) {   // the whole file, minus the engine and the pinned 
     [`<(?:button|input)\\b[^>]*\\bformaction\\s*=\\s*["']?${host}`, 'has a form button that sends to'],
     [`\\bimport\\s*(?:\\(\\s*|[\\w{}*,\\s]+\\bfrom\\s*)["'\`]${host}`, 'imports code from'],
     [`\\b(?:fetch|EventSource|WebSocket|sendBeacon|open|importScripts|Worker)\\s*\\(\\s*(?:["'\`][A-Z]+["'\`]\\s*,\\s*)?["'\`]${host}`, 'sends or fetches data to'],
+    [`@import\\s+(?:url\\(\\s*)?["']?${host}`, 'imports a style sheet from'],
+    [`<meta\\b[^>]*http-equiv\\s*=\\s*["']?refresh[^>]*url\\s*=\\s*${host}`, 'redirects to'],
     [`<link\\b[^>]*\\brel\\s*=\\s*["']?(?:stylesheet|preload|modulepreload|prefetch)[^>]*\\bhref\\s*=\\s*["']?${host}`, 'loads a remote file from']];
   for (const [src, what] of pats) for (const m of h.matchAll(new RegExp(src, 'gi'))) if (!FONT_HOSTS.test(m[1])) out.push({slide: '-', m: `the deck ${what} ${m[1]}`, fix: 'keep it only if the user asked for it; list it when you deliver'});
   if (/\bnew\s+(?:WebSocket|EventSource|Worker)\s*\(|\bXMLHttpRequest\b|\bfetch\s*\(\s*[^"'`\s)]/.test(h)) out.push({slide: '-', m: 'a deck script opens a connection to an address built at run time; the host cannot be read from the file', fix: 'read the script and confirm where it connects'});
@@ -330,8 +345,8 @@ function phonePage([i, W, H]) {
 async function phoneRun(abs) {
   let bad = 0;
   for (const [label, W, H] of PHONES) {
-    const ctx = await browser.newContext({viewport: {width: W, height: H}, deviceScaleFactor: 3, isMobile: true, hasTouch: true});
-    const page = await guard(await ctx.newPage()), errs = [];
+    const ctx = await newContext({viewport: {width: W, height: H}, deviceScaleFactor: 3, isMobile: true, hasTouch: true});
+    const page = await ctx.newPage(), errs = [];
     page.on('pageerror', e => errs.push(String(e)));
     await page.goto(pathToFileURL(abs).href); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000}); await page.waitForTimeout(150);
     const n = await page.evaluate(() => window.kp.count), issues = [], warns = []; let k = 1;

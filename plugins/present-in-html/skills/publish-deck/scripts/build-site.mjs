@@ -18,6 +18,7 @@ import path from 'node:path';
 
 const args = process.argv.slice(2);
 const outI = args.indexOf('--out');
+if (outI >= 0 && (!args[outI + 1] || args[outI + 1].startsWith('--'))) { console.error('--out needs a folder name'); process.exit(2); }
 const out = outI >= 0 ? path.resolve(args[outI + 1] || '') : null;
 const strip = args.includes('--strip-notes');
 const allowOutside = args.includes('--allow-outside');
@@ -44,20 +45,31 @@ const titleOf = h => (h.match(/<main\b[^>]*\sdata-title="([^"]*)"/) || h.match(/
 // with everything up to its matching end tag. A note without an end tag is an error, not a guess. Afterwards a separate,
 // looser check (the word "notes" anywhere in a tag that has a class-like attribute, and the text of every removed note)
 // must find nothing, or nothing is written.
-const RAW = /^(script|style|textarea|title|xmp|noscript)$/, VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
-const decode = s => s.replace(/&#x([0-9a-f]+);?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);?/g, (_, d) => String.fromCodePoint(+d))
+const RAW = /^(script|style|textarea|title|xmp|iframe|noembed|noframes|plaintext)$/, VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
+const decode = s => s.replace(/&#x([0-9a-f]+);?/gi, (_, h) => String.fromCodePoint(parseInt(h, 16) || 32)).replace(/&#(\d+);?/g, (_, d) => String.fromCodePoint(+d || 32))
   .replace(/&(quot|apos|lt|gt|nbsp|amp);/gi, (_, n) => ({quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', amp: '&'})[n.toLowerCase()]);
+// comment endings as browsers read them: "<!-->" and "<!--->" end at once; otherwise the first "-->" or "--!>"
+function commentEnd(html, i) {
+  if (html.startsWith('<!-->', i)) return i + 5; if (html.startsWith('<!--->', i)) return i + 6;
+  const a = html.indexOf('-->', i + 4), b = html.indexOf('--!>', i + 4);
+  if (a < 0 && b < 0) return html.length; if (b < 0 || (a >= 0 && a < b)) return a + 3; return b + 4;
+}
 function tokens(html) {
-  const out = [], n = html.length; let i = 0;
+  const out = [], n = html.length; let i = 0, foreign = 0;     // inside <svg>/<math> no element is raw text
   while (i < n) {
-    if (html.startsWith('<!--', i)) { const e = html.indexOf('-->', i + 4), end = e < 0 ? n : e + 3; out.push({t: 'comment', s: i, e: end}); i = end; continue; }
+    if (html.startsWith('<!--', i)) { const end = commentEnd(html, i); out.push({t: 'comment', s: i, e: end}); i = end; continue; }
     const m = /^<(\/?)([a-zA-Z][\w:-]*)/.exec(html.slice(i, i + 64));
     if (m) {
       let j = i + m[0].length, q = null;
       for (; j < n; j++) { const c = html[j]; if (q) { if (c === q) q = null; } else if (c === '"' || c === "'") q = c; else if (c === '>') break; }
       const end = Math.min(n, j + 1), tok = {t: m[1] ? 'close' : 'open', name: m[2].toLowerCase(), s: i, e: end, raw: html.slice(i, end)};
       out.push(tok); i = end;
-      if (tok.t === 'open' && RAW.test(tok.name)) { const re = new RegExp(`</${tok.name}\\s*>`, 'ig'); re.lastIndex = i; const mm = re.exec(html), ce = mm ? mm.index : n; out.push({t: 'raw', s: i, e: ce}); i = ce; }
+      if (/^(svg|math)$/.test(tok.name) && !/\/>$/.test(tok.raw)) foreign += tok.t === 'open' ? 1 : -1;
+      if (tok.t === 'open' && !foreign && RAW.test(tok.name)) {
+        if (tok.name === 'plaintext') { out.push({t: 'raw', s: i, e: n, name: tok.name}); i = n; continue; }
+        const re = new RegExp(`</${tok.name}(?=[\\s/>])[^>]*>`, 'ig'); re.lastIndex = i; const mm = re.exec(html), ce = mm ? mm.index : n;
+        out.push({t: 'raw', s: i, e: ce, name: tok.name}); i = ce;
+      }
       continue;
     }
     if (html.startsWith('<!', i) || html.startsWith('<?', i)) { const e = html.indexOf('>', i), end = e < 0 ? n : e + 1; out.push({t: 'decl', s: i, e: end}); i = end; continue; }
@@ -68,26 +80,33 @@ function tokens(html) {
 const firstClass = raw => { for (const m of raw.replace(/^<\/?[\w:-]+/, '').matchAll(/([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g))
   if (m[1].toLowerCase() === 'class') return decode(m[2] ?? m[3] ?? m[4] ?? ''); return null; };
 const isNoteTag = t => t.t === 'open' && (firstClass(t.raw) || '').toLowerCase().split(/\s+/).includes('notes');
+const KEEP_COMMENT = /^<!--\s*(SLIDES:(START|END)|KP3D:(START|END))\b/;
+// Removes every note, and (because a commented-out note is still public in the page source) every HTML comment except the
+// engine's own markers. A note with no end tag, or holding a raw-text element (script, iframe, textarea ...), is an error.
 function stripNotes(html, label) {
   const tk = tokens(html), cut = [], texts = [];
   for (let k = 0; k < tk.length; k++) {
+    if (tk[k].t === 'comment') { if (!KEEP_COMMENT.test(html.slice(tk[k].s, tk[k].e))) cut.push([tk[k].s, tk[k].e]); continue; }
     if (!isNoteTag(tk[k])) continue;
     const name = tk[k].name; let end = -1;
-    if (VOID.test(name) || /\/>$/.test(tk[k].raw) && /^(svg|path|circle|rect|g|use)$/.test(name)) end = k;
+    if (VOID.test(name) || /\/>$/.test(tk[k].raw)) end = k;
     else for (let d = 1, x = k + 1; x < tk.length; x++) {
+      if (tk[x].t === 'raw') throw new Error(`${label}: a speaker note contains <${tk[x].name}>; take it out of the note, then publish again`);
       if (tk[x].name !== name) continue; d += tk[x].t === 'open' ? 1 : tk[x].t === 'close' ? -1 : 0; if (!d) { end = x; break; }
     }
     if (end < 0) throw new Error(`${label}: a speaker note <${name} class="notes"> has no closing </${name}>; close it, then publish again`);
     const inner = tk.slice(k + 1, end).filter(t => t.t === 'text').map(t => decode(html.slice(t.s, t.e))).join(' ').replace(/\s+/g, ' ').trim();
-    if (inner.length >= 12) texts.push(inner.slice(0, 80));
+    if (inner.length >= 24) texts.push(inner.slice(0, 80));
     cut.push([tk[k].s, tk[end].e]); k = end;
   }
   let out = '', at = 0; for (const [s, e] of cut) { out += html.slice(at, s).replace(/[ \t]*$/, ''); at = e; }
   return {html: out + html.slice(at), texts};
 }
-function notesLeft(html, texts) {   // independent of the stripper's matching: looser, fails closed
-  const left = [];
-  for (const t of tokens(html)) if (t.t === 'open' && /class/i.test(t.raw) && /(?<![\w-])notes(?![\w-])/i.test(decode(t.raw))) left.push(t.raw.slice(0, 60));
+// The final check does not use the tokenizer: raw text, only script and style bodies set aside, and it fails closed.
+function notesLeft(html, texts) {
+  const left = [], plain = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi, '');
+  for (const m of plain.matchAll(/<[a-zA-Z][^>]*?\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) if (/(?<![\w-])notes(?![\w-])/i.test(decode(m[1] ?? m[2] ?? m[3]))) left.push(m[0].slice(0, 60));
+  if (/<!--(?!\s*(SLIDES:|KP3D:))/.test(plain)) left.push('an HTML comment');
   const flat = decode(html).replace(/\s+/g, ' ');
   for (const t of texts) if (flat.includes(t)) left.push('note text: ' + t.slice(0, 40));
   return left;
@@ -139,7 +158,8 @@ while (queue.length) {
     if (fs.existsSync(folder)) {
       const real = fs.realpathSync(folder);
       if (!within(root, real) || hidden(path.relative(root, real))) refused.push(`${pg.label}: data-narration="${narr}" (must be a folder inside the deck's folder)`);
-      else for (const f of fs.readdirSync(real)) { const t = target(path.relative(dir, path.join(real, f)), `${pg.label} narration`); if (t) take(t); }
+      else { if (strip) console.error(`note: the narration clips in ${narr}/ are published too; if they speak private notes, leave data-narration out`); }
+      if (within(root, real) && !hidden(path.relative(root, real))) for (const f of fs.readdirSync(real)) { const t = target(path.relative(dir, path.join(real, f)), `${pg.label} narration`); if (t) take(t); }
     }
   }
   if (strip) { const left = notesLeft(html, noteTexts); if (left.length) refused.push(`${pg.label}: speaker notes may still be present after stripping (${left.slice(0, 3).join(' | ')}); fix the deck by hand`); }

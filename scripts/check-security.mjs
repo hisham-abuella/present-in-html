@@ -3,6 +3,8 @@
      node scripts/check-security.mjs              run every rule on the tracked files
      node scripts/check-security.mjs --history    also scan the whole git history for secrets (slower)
      node scripts/check-security.mjs --self-test  feed each text rule a planted defect and require that it is caught
+     node scripts/check-security.mjs --range A..B  scan every commit in a git range (each diff, not only the last state)
+                                                  for secrets and secret file names; the pre-push hook uses it
    Runs from the git pre-push hook (scripts/install-hooks.sh) and from .github/workflows/security.yml. Exit 1 on any failure. */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -62,7 +64,7 @@ function engineEsc(f, t) {
 
 if (process.argv.includes('--self-test')) {
   const probes = [
-    ['secrets', secrets, 'x.md', 'token ghp_' + 'a'.repeat(36)], ['secrets', secrets, 'x.md', '-----BEGIN RSA PRIVATE KEY-----'],
+    ['secrets', secrets, 'x.md', 'token ghp_' + 'a'.repeat(36)], ['secrets', secrets, 'x.md', '-----BEGIN RSA ' + 'PRIVATE KEY-----'],
     ['home paths', homePaths, 'x.md', 'see /Users/someone/Work/x'], ['home paths', homePaths, 'x.md', 'see /Users/Someone/x'], ['cdn', cdnInPlugin, 'x.md', "import x from 'https://esm.sh/pkg'"], ['cdn', cdnInPlugin, 'x.md', "import x from '//unpkg.com/pkg'"],
     ['raw pin', (f, t) => rawPins(f, t, '3.1.0', 'abc'), 'x.md', 'https://raw.githubusercontent.com/o/r/main/t.html'],
     ['material', materialRule, 'agent.md', 'You build decks.'],
@@ -80,10 +82,22 @@ if (process.argv.includes('--self-test')) {
   console.log(missed ? `self-test FAILED (${missed})` : 'self-test ok'); process.exit(missed ? 1 : 0);
 }
 
+const SECRET_FILE = /(^|\/)(\.env(\..*)?|[^/]*\.pem|[^/]*\.key|[^/]*\.p12|id_(rsa|ed25519|ecdsa)|\.npmrc|\.netrc|credentials\.json)$/i;
+const rI = process.argv.indexOf('--range');
+if (rI >= 0) {   // e.g. --range origin/main..HEAD, or --range <sha> --not --remotes (all of it passed to git log)
+  const spec = process.argv.slice(rI + 1); if (!spec.length || spec.some(a => !/^[\w./~^@{}-]+$/.test(a) && a !== '--not' && a !== '--remotes')) { console.error('check-security: --range takes git revisions'); process.exit(2); }
+  const log = git('log', '-p', '--no-color', '--no-ext-diff', ...spec, '--', '.', ':!*.jpg', ':!*.png', ':!*.mp3', ':!*.mp4', ':!*.woff2', ':!*vendor/three/*', ':!scripts/check-security.mjs');
+  for (const m of secrets('pushed commits', log)) fail('secrets', m);
+  for (const f of git('log', '--no-color', '--diff-filter=A', '--name-only', '--format=', ...spec).split('\n').filter(Boolean)) if (SECRET_FILE.test(f)) fail('secret files', `${f} is added in the pushed commits`);
+  if (fails.length) { console.error(`check-security: ${fails.length} problem(s) in the pushed commits\n  ` + fails.join('\n  ')); process.exit(1); }
+  console.log('check-security: pushed commits ok (every diff scanned)'); process.exit(0);
+}
+
 /* ---------- run on the repository ---------- */
 const tracked = git('ls-files', '-z').split('\0').filter(f => f && fs.existsSync(path.join(ROOT, f)));
 const SELF = 'scripts/check-security.mjs';   // holds the planted probes for --self-test
-const texts = tracked.filter(f => TEXT.test(f) && f !== SELF && !f.startsWith('keynote-pro/vendor/') && !f.includes('/assets/vendor/'));
+const isText = f => TEXT.test(f) || (!/\.[\w]+$/.test(path.basename(f)) && (() => { const b = fs.readFileSync(path.join(ROOT, f)); return b.length < 4 << 20 && !b.includes(0); })());
+const texts = tracked.filter(f => isText(f) && f !== SELF && !f.startsWith('keynote-pro/vendor/') && !f.includes('/assets/vendor/'));
 const ver = JSON.parse(read(`${P}/.claude-plugin/plugin.json`)).version;
 const tplSum = sha(fs.readFileSync(path.join(ROOT, `${SK}/present-in-html/assets/template.html`)));
 for (const f of texts) {
@@ -97,7 +111,7 @@ for (const f of texts) {
 // transcripts and logs stay local
 for (const f of tracked) {
   if (/\.jsonl$/i.test(f) && fs.statSync(path.join(ROOT, f)).size > 1 << 20) fail('transcripts', `${f}: agent transcript over 1 MB is tracked`);
-  if (/(^|\/)(\.env(\..*)?|[^/]*\.pem|[^/]*\.key|id_rsa|\.npmrc)$/i.test(f)) fail('secret files', `${f} is tracked`);
+  if (SECRET_FILE.test(f)) fail('secret files', `${f} is tracked`);
 }
 if (!/evals\/\*\*\/\*\.jsonl/.test(read('.gitignore'))) fail('transcripts', '.gitignore does not exclude eval transcripts');
 // three.js: pins in add-3d.mjs = vendored files = plugin copy
@@ -135,7 +149,10 @@ try {
 <section><aside class="notes"><p>PLANTED2 <img src="img/noteonly.png"></p></aside><iframe data-src="appendix.html#2"></iframe></section>
 <section><span class="x notes">PLANTED4</span></section>
 <!-- <script --><aside data-x="a>b" class="&#110;otes">PLANTED5<!-- </aside> --> more</aside>
-<aside title="class=x" class=notes>PLANTED6</aside></body></html>`);
+<aside title="class=x" class=notes>PLANTED6</aside>
+<!--><aside class="notes">PLANTED8</aside><script>x</script x><aside class="notes">PLANTED9</aside>
+<svg><title><aside class="notes">PLANTED10</aside></title></svg><noscript><aside class="notes">PLANTED11</aside></noscript>
+<!-- <aside class="notes">PLANTED12</aside> --></body></html>`);
   fs.writeFileSync(path.join(d, 'appendix.html'), '<!doctype html><html><body><img src="img/app.png" alt=""><aside class="notes">PLANTED3</aside></body></html>');
   const bs = path.join(ROOT, `${SK}/publish-deck/scripts/build-site.mjs`), o = path.join(tmp, 'site');
   execFileSync('node', [bs, path.join(d, 'deck.html'), '--out', o, '--strip-notes'], {stdio: 'pipe'});
@@ -170,7 +187,7 @@ finally { fs.rmSync(tmp, {recursive: true, force: true}); }
 
 /* ---------- history ---------- */
 if (process.argv.includes('--history')) {
-  const log = git('log', '-p', '--all', '--no-color', '--', '.', ':!*.jpg', ':!*.png', ':!*.mp3', ':!*.mp4', ':!*.woff2', ':!*vendor/three/*');
+  const log = git('log', '-p', '--all', '--no-color', '--no-ext-diff', '--', '.', ':!*.jpg', ':!*.png', ':!*.mp3', ':!*.mp4', ':!*.woff2', ':!*vendor/three/*', ':!scripts/check-security.mjs');
   for (const m of secrets('git history', log)) fail('secrets', m);
 }
 
