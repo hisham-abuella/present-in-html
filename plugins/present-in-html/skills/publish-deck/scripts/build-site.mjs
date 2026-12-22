@@ -75,7 +75,8 @@ function tokens(html) {
       }
       continue;
     }
-    if (html.startsWith('<!', i) || html.startsWith('<?', i)) { const e = html.indexOf('>', i), end = e < 0 ? n : e + 1; out.push({t: 'decl', s: i, e: end}); i = end; continue; }
+    // "</" not followed by a letter is a bogus comment to the next ">" in browsers: a decl token, so a note holding one is refused
+    if (html.startsWith('<!', i) || html.startsWith('<?', i) || (html.startsWith('</', i) && !/[a-zA-Z]/.test(html[i + 2] || ''))) { const e = html.indexOf('>', i), end = e < 0 ? n : e + 1; out.push({t: 'decl', s: i, e: end}); i = end; continue; }
     const j = html.indexOf('<', i + 1), end = j < 0 ? n : j; out.push({t: 'text', s: i, e: end}); i = end;
   }
   return out;
@@ -84,6 +85,7 @@ const firstClass = raw => { for (const m of raw.replace(/^<\/?[\w:-]+/, '').matc
   if (m[1].toLowerCase() === 'class') return decode(m[2] ?? m[3] ?? m[4] ?? ''); return null; };
 const isNoteTag = t => t.t === 'open' && (firstClass(t.raw) || '').toLowerCase().split(/\s+/).includes('notes');
 const SVG_EL = /^(g|path|rect|circle|ellipse|line|polyline|polygon|use|text|tspan|image|stop|lineargradient|radialgradient|pattern|mask|clippath|symbol|defs|marker|filter|fe\w+|mi|mo|mn|ms|mtext|mspace|mrow|mfrac|msqrt|mroot|mstyle|merror|mpadded|mphantom|mfenced|menclose|msub|msup|msubsup|munder|mover|munderover|mtable|mtr|mtd|maligngroup|malignmark)$/;
+const OPTIONAL_END = /^(p|li|dt|dd|option|optgroup|tr|td|th|thead|tbody|tfoot|caption|colgroup|rb|rt|rp|rtc)$/;
 const KEEP_COMMENT = /^<!--\s*(SLIDES:(START|END)|KP3D:(START|END))\b/;
 // Removes every note, and (because a commented-out note is still public in the page source) every HTML comment except the
 // engine's own markers. A note with no end tag, or holding a raw-text element (script, iframe, textarea ...), is an error.
@@ -101,12 +103,17 @@ function stripNotes(html, label) {
     if (inSvg) no(`is inside <svg> or <math>`);
     if (VOID.test(name)) end = k;
     else if (/\/\s*>$/.test(t.raw)) no(`<${name} class="notes"/> is written as self-closing; write <${name} class="notes">...</${name}>`);
-    else for (let d = 1, x = k + 1; x < tk.length; x++) {
+    else for (let x = k + 1, open = []; x < tk.length; x++) {   // every element inside a note must nest properly
       const u = tk[x];
       if (u.t === 'raw') no(`contains <${u.name}>`);
       if (u.t === 'comment' || u.t === 'decl') no('contains an HTML comment or <!...>');
       if (u.t === 'open' && /^(svg|math)$/.test(u.name)) no(`contains <${u.name}>`);
-      if (u.name !== name) continue; d += u.t === 'open' ? 1 : u.t === 'close' ? -1 : 0; if (!d) { end = x; break; }
+      if (u.t === 'open' && !VOID.test(u.name) && !/\/\s*>$/.test(u.raw)) { open.push(u.name); continue; }
+      if (u.t !== 'close') continue;
+      while (open.length && open[open.length - 1] !== u.name && OPTIONAL_END.test(open[open.length - 1])) open.pop();
+      if (open.length && open[open.length - 1] === u.name) { open.pop(); continue; }
+      if (u.name === name && !open.length) { end = x; break; }
+      no(`has a </${u.name}> that does not match its open tags; fix the nesting inside the note`);
     }
     if (end < 0) no(`<${name} class="notes"> has no closing </${name}>`);
     const inner = tk.slice(k + 1, end).filter(t => t.t === 'text').map(t => decode(html.slice(t.s, t.e))).join(' ').replace(/\s+/g, ' ').trim();
@@ -119,7 +126,10 @@ function stripNotes(html, label) {
 // The final check does not use the tokenizer. Only the engine script and the pinned three.js block are set aside; every
 // other script, style and attribute is searched with quote-aware tag matching, and any match refuses the build.
 function notesLeft(html, texts) {
-  const left = [], plain = html.replace(/<script id="kp-engine-js">[\s\S]*?<\/script>/, '').replace(/<!-- KP3D:START[\s\S]*?KP3D:END -->/, '');
+  const raw0 = html.replace(/<script id="kp-engine-js">[\s\S]*?<\/script>/, '').replace(/<!-- KP3D:START[\s\S]*?KP3D:END -->/, '');
+  // a second copy with JS/JSON escapes undone (\u0022, \x3c, \", \/), so markup written inside a script string is seen too
+  const unesc = raw0.replace(/\\u\{?([0-9a-f]{2,6})\}?|\\x([0-9a-f]{2})/gi, (_, u, x) => String.fromCodePoint(parseInt(u || x, 16))).replace(/\\+(["'\/<>])/g, '$1');
+  const left = [], plain = raw0 + '\n' + unesc;
   for (const m of plain.matchAll(/<[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>/g)) for (const c of m[0].matchAll(/(?<![\w-])class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi))
     if (/(?<![\w-])notes(?![\w-])/i.test(decode(c[1] ?? c[2] ?? c[3]))) { left.push(m[0].slice(0, 60)); break; }
   if (/<!--(?!\s*(SLIDES:|KP3D:))/.test(plain)) left.push('an HTML comment');

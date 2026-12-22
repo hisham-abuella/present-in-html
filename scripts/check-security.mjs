@@ -171,7 +171,9 @@ try {
   for (const bad of ['<aside class="notes">P<!-- </aside> -->Q</aside>', '<svg><title><aside class="notes">P</aside></title></svg>',
     '<aside class="notes"/>P</aside>', '<svg><g class="notes"/></svg>', '<svg><foreignObject><aside class="notes"/>P</aside></foreignObject></svg>',
     '<aside class="notes"><math><mi><style></aside></style></mi></math>P</aside>', '<svg><title><aside data-x="a>b" class="notes">P</aside></title></svg>',
-    '<aside class="notes">P<textarea></aside></textarea></aside>', '<p data-x="a>b" class=notes>P</p><script>var x=\'<p class="notes">\'</script>']) {
+    '<aside class="notes">P<textarea></aside></textarea></aside>', '<p data-x="a>b" class=notes>P</p><script>var x=\'<p class="notes">\'</script>',
+    '<aside class="notes">P<b></aside>Q</b></aside>', '<aside class="notes">P<div></aside>Q</div></aside>', '<aside class="notes">P</ </aside>Q</aside>',
+    '<script>var x="<p class=\\"notes\\">P</p>"</script>', '<script>var x="\\u003cp class=notes>P"</script>']) {
     fs.writeFileSync(path.join(d, 'bad.html'), `<!doctype html><body>${bad}</body>`);
     let no = false; try { execFileSync('node', [bs, path.join(d, 'bad.html'), '--out', path.join(tmp, 'site-bad'), '--strip-notes'], {stdio: 'pipe'}); } catch { no = true; }
     if (!no) fail('strip notes', `published instead of refused: ${bad}`); fs.rmSync(path.join(tmp, 'site-bad'), {recursive: true, force: true});
