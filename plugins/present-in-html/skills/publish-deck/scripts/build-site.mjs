@@ -55,17 +55,20 @@ function commentEnd(html, i) {
   if (a < 0 && b < 0) return html.length; if (b < 0 || (a >= 0 && a < b)) return a + 3; return b + 4;
 }
 function tokens(html) {
-  const out = [], n = html.length; let i = 0, foreign = 0;     // inside <svg>/<math> no element is raw text
+  const out = [], n = html.length; let i = 0, foreign = 0, island = 0;   // inside <svg>/<math> no element is raw text, except in
+  // the HTML islands (foreignObject, desc, title, annotation-xml), where content is HTML again
   while (i < n) {
     if (html.startsWith('<!--', i)) { const end = commentEnd(html, i); out.push({t: 'comment', s: i, e: end}); i = end; continue; }
     const m = /^<(\/?)([a-zA-Z][\w:-]*)/.exec(html.slice(i, i + 64));
     if (m) {
       let j = i + m[0].length, q = null;
       for (; j < n; j++) { const c = html[j]; if (q) { if (c === q) q = null; } else if (c === '"' || c === "'") q = c; else if (c === '>') break; }
-      const end = Math.min(n, j + 1), tok = {t: m[1] ? 'close' : 'open', name: m[2].toLowerCase(), s: i, e: end, raw: html.slice(i, end), foreign: foreign > 0};
+      const end = Math.min(n, j + 1), tok = {t: m[1] ? 'close' : 'open', name: m[2].toLowerCase(), s: i, e: end, raw: html.slice(i, end), foreign: foreign > 0 && !island};
       out.push(tok); i = end;
-      if (/^(svg|math)$/.test(tok.name) && !/\/>$/.test(tok.raw)) foreign += tok.t === 'open' ? 1 : -1;
-      if (tok.t === 'open' && !foreign && RAW.test(tok.name)) {
+      if (/^(svg|math)$/.test(tok.name) && !/\/>$/.test(tok.raw)) foreign = Math.max(0, foreign + (tok.t === 'open' ? 1 : -1));
+      const isle = foreign && /^(foreignobject|desc|title|annotation-xml)$/.test(tok.name);   // an SVG element, not raw text itself
+      if (isle && !/\/>$/.test(tok.raw)) island = Math.max(0, island + (tok.t === 'open' ? 1 : -1));
+      if (tok.t === 'open' && !isle && (!foreign || island) && RAW.test(tok.name)) {
         if (tok.name === 'plaintext') { out.push({t: 'raw', s: i, e: n, name: tok.name}); i = n; continue; }
         const re = new RegExp(`</${tok.name}(?=[\\s/>])[^>]*>`, 'ig'); re.lastIndex = i; const mm = re.exec(html), ce = mm ? mm.index : n;
         out.push({t: 'raw', s: i, e: ce, name: tok.name}); i = ce;
@@ -80,6 +83,7 @@ function tokens(html) {
 const firstClass = raw => { for (const m of raw.replace(/^<\/?[\w:-]+/, '').matchAll(/([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g))
   if (m[1].toLowerCase() === 'class') return decode(m[2] ?? m[3] ?? m[4] ?? ''); return null; };
 const isNoteTag = t => t.t === 'open' && (firstClass(t.raw) || '').toLowerCase().split(/\s+/).includes('notes');
+const SVG_EL = /^(g|path|rect|circle|ellipse|line|polyline|polygon|use|text|tspan|image|stop|lineargradient|radialgradient|pattern|mask|clippath|symbol|defs|marker|filter|fe\w+|mi|mo|mn|ms|mtext|mspace|mrow|mfrac|msqrt|mroot|mstyle|merror|mpadded|mphantom|mfenced|menclose|msub|msup|msubsup|munder|mover|munderover|mtable|mtr|mtd|maligngroup|malignmark)$/;
 const KEEP_COMMENT = /^<!--\s*(SLIDES:(START|END)|KP3D:(START|END))\b/;
 // Removes every note, and (because a commented-out note is still public in the page source) every HTML comment except the
 // engine's own markers. A note with no end tag, or holding a raw-text element (script, iframe, textarea ...), is an error.
@@ -90,7 +94,8 @@ function stripNotes(html, label) {
     if (!isNoteTag(tk[k])) continue;
     const name = tk[k].name; let end = -1;
     // "/>" closes an element only inside svg/math; on an HTML element browsers ignore the slash, so the note goes on
-    if (VOID.test(name) || (tk[k].foreign && /\/>$/.test(tk[k].raw))) end = k;
+    // and only for real SVG/MathML element names: anything else self-closed looks for its end tag, or is refused
+    if (VOID.test(name) || (tk[k].foreign && SVG_EL.test(name) && /\/>$/.test(tk[k].raw))) end = k;
     else for (let d = 1, x = k + 1; x < tk.length; x++) {
       if (tk[x].t === 'raw') throw new Error(`${label}: a speaker note contains <${tk[x].name}>; take it out of the note, then publish again`);
       if (tk[x].name !== name) continue; d += tk[x].t === 'open' ? 1 : tk[x].t === 'close' ? -1 : 0; if (!d) { end = x; break; }
