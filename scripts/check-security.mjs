@@ -148,11 +148,10 @@ try {
 <section><img src="img/a.png" alt=""><div class='notes'>PLANTED1<div>n</div></div></section>
 <section><aside class="notes"><p>PLANTED2 <img src="img/noteonly.png"></p></aside><iframe data-src="appendix.html#2"></iframe></section>
 <section><span class="x notes">PLANTED4</span></section>
-<!-- <script --><aside data-x="a>b" class="&#110;otes">PLANTED5<!-- </aside> --> more</aside>
+<!-- <script --><aside data-x="a>b" class="&#110;otes">PLANTED5 more</aside>
 <aside title="class=x" class=notes>PLANTED6</aside>
 <!--><aside class="notes">PLANTED8</aside><script>x</script x><aside class="notes">PLANTED9</aside>
-<svg><title><aside class="notes">PLANTED10</aside></title></svg><noscript><aside class="notes">PLANTED11</aside></noscript>
-<!-- <aside class="notes">PLANTED12</aside> --><aside class="notes"/>PLANTED13</aside><svg><g class="notes"/><foreignObject><aside class="notes"/>PLANTED14</aside></foreignObject></svg></body></html>`);
+<noscript><aside class="notes">PLANTED11</aside></noscript><!-- <aside class="notes">PLANTED12</aside> --></body></html>`);
   fs.writeFileSync(path.join(d, 'appendix.html'), '<!doctype html><html><body><img src="img/app.png" alt=""><aside class="notes">PLANTED3</aside></body></html>');
   const bs = path.join(ROOT, `${SK}/publish-deck/scripts/build-site.mjs`), o = path.join(tmp, 'site');
   execFileSync('node', [bs, path.join(d, 'deck.html'), '--out', o, '--strip-notes'], {stdio: 'pipe'});
@@ -168,6 +167,15 @@ try {
   fs.writeFileSync(path.join(d, 'open.html'), '<!doctype html><p class="notes">PLANTED7<p>x');
   let unclosed = false; try { execFileSync('node', [bs, path.join(d, 'open.html'), '--out', path.join(tmp, 'site3'), '--strip-notes'], {stdio: 'pipe'}); } catch { unclosed = true; }
   if (!unclosed) fail('strip notes', 'an unclosed note was published instead of refused');
+  // notes a browser could read differently from the tokenizer must be refused, never half-stripped
+  for (const bad of ['<aside class="notes">P<!-- </aside> -->Q</aside>', '<svg><title><aside class="notes">P</aside></title></svg>',
+    '<aside class="notes"/>P</aside>', '<svg><g class="notes"/></svg>', '<svg><foreignObject><aside class="notes"/>P</aside></foreignObject></svg>',
+    '<aside class="notes"><math><mi><style></aside></style></mi></math>P</aside>', '<svg><title><aside data-x="a>b" class="notes">P</aside></title></svg>',
+    '<aside class="notes">P<textarea></aside></textarea></aside>', '<p data-x="a>b" class=notes>P</p><script>var x=\'<p class="notes">\'</script>']) {
+    fs.writeFileSync(path.join(d, 'bad.html'), `<!doctype html><body>${bad}</body>`);
+    let no = false; try { execFileSync('node', [bs, path.join(d, 'bad.html'), '--out', path.join(tmp, 'site-bad'), '--strip-notes'], {stdio: 'pipe'}); } catch { no = true; }
+    if (!no) fail('strip notes', `published instead of refused: ${bad}`); fs.rmSync(path.join(tmp, 'site-bad'), {recursive: true, force: true});
+  }
   // editor server: no listing, no dotfiles, no other documents, Host checked
   fs.writeFileSync(path.join(d, '.hidden'), 'h'); fs.writeFileSync(path.join(d, 'notes.txt'), 't'); fs.writeFileSync(path.join(d, 'kp-editor.html'), '<!doctype html>');
   fs.mkdirSync(path.join(d, '.git')); fs.writeFileSync(path.join(d, '.git', 'a.png'), 'x');

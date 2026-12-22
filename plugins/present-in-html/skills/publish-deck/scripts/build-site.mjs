@@ -87,31 +87,41 @@ const SVG_EL = /^(g|path|rect|circle|ellipse|line|polyline|polygon|use|text|tspa
 const KEEP_COMMENT = /^<!--\s*(SLIDES:(START|END)|KP3D:(START|END))\b/;
 // Removes every note, and (because a commented-out note is still public in the page source) every HTML comment except the
 // engine's own markers. A note with no end tag, or holding a raw-text element (script, iframe, textarea ...), is an error.
+// Fails closed: whenever a browser could read a note differently from this tokenizer, the note is refused, not guessed.
+// Refused: a note inside <svg>/<math>; a note tag written "/>" (browsers ignore the slash on HTML elements); a note holding
+// a comment, a <!...> declaration, <svg>/<math>, or a raw-text element (script, style, textarea, iframe ...); no end tag.
 function stripNotes(html, label) {
-  const tk = tokens(html), cut = [], texts = [];
-  for (let k = 0; k < tk.length; k++) {
-    if (tk[k].t === 'comment') { if (!KEEP_COMMENT.test(html.slice(tk[k].s, tk[k].e))) cut.push([tk[k].s, tk[k].e]); continue; }
-    if (!isNoteTag(tk[k])) continue;
-    const name = tk[k].name; let end = -1;
-    // "/>" closes an element only inside svg/math; on an HTML element browsers ignore the slash, so the note goes on
-    // and only for real SVG/MathML element names: anything else self-closed looks for its end tag, or is refused
-    if (VOID.test(name) || (tk[k].foreign && SVG_EL.test(name) && /\/>$/.test(tk[k].raw))) end = k;
+  const tk = tokens(html), cut = [], texts = [], no = why => { throw new Error(`${label}: a speaker note ${why}; change the note, then publish again`); };
+  for (let k = 0, inSvg = 0; k < tk.length; k++) {
+    const t = tk[k];
+    if (/^(svg|math)$/.test(t.name || '') && !/\/>$/.test(t.raw)) inSvg = Math.max(0, inSvg + (t.t === 'open' ? 1 : t.t === 'close' ? -1 : 0));
+    if (t.t === 'comment') { if (!KEEP_COMMENT.test(html.slice(t.s, t.e))) cut.push([t.s, t.e]); continue; }
+    if (!isNoteTag(t)) continue;
+    const name = t.name; let end = -1;
+    if (inSvg) no(`is inside <svg> or <math>`);
+    if (VOID.test(name)) end = k;
+    else if (/\/\s*>$/.test(t.raw)) no(`<${name} class="notes"/> is written as self-closing; write <${name} class="notes">...</${name}>`);
     else for (let d = 1, x = k + 1; x < tk.length; x++) {
-      if (tk[x].t === 'raw') throw new Error(`${label}: a speaker note contains <${tk[x].name}>; take it out of the note, then publish again`);
-      if (tk[x].name !== name) continue; d += tk[x].t === 'open' ? 1 : tk[x].t === 'close' ? -1 : 0; if (!d) { end = x; break; }
+      const u = tk[x];
+      if (u.t === 'raw') no(`contains <${u.name}>`);
+      if (u.t === 'comment' || u.t === 'decl') no('contains an HTML comment or <!...>');
+      if (u.t === 'open' && /^(svg|math)$/.test(u.name)) no(`contains <${u.name}>`);
+      if (u.name !== name) continue; d += u.t === 'open' ? 1 : u.t === 'close' ? -1 : 0; if (!d) { end = x; break; }
     }
-    if (end < 0) throw new Error(`${label}: a speaker note <${name} class="notes"> has no closing </${name}>; close it, then publish again`);
+    if (end < 0) no(`<${name} class="notes"> has no closing </${name}>`);
     const inner = tk.slice(k + 1, end).filter(t => t.t === 'text').map(t => decode(html.slice(t.s, t.e))).join(' ').replace(/\s+/g, ' ').trim();
     if (inner.length >= 24) texts.push(inner.slice(0, 80));
-    cut.push([tk[k].s, tk[end].e]); k = end;
+    cut.push([t.s, tk[end].e]); k = end;
   }
   let out = '', at = 0; for (const [s, e] of cut) { out += html.slice(at, s).replace(/[ \t]*$/, ''); at = e; }
   return {html: out + html.slice(at), texts};
 }
-// The final check does not use the tokenizer: raw text, only script and style bodies set aside, and it fails closed.
+// The final check does not use the tokenizer. Only the engine script and the pinned three.js block are set aside; every
+// other script, style and attribute is searched with quote-aware tag matching, and any match refuses the build.
 function notesLeft(html, texts) {
-  const left = [], plain = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi, '');
-  for (const m of plain.matchAll(/<[a-zA-Z][^>]*?\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)) if (/(?<![\w-])notes(?![\w-])/i.test(decode(m[1] ?? m[2] ?? m[3]))) left.push(m[0].slice(0, 60));
+  const left = [], plain = html.replace(/<script id="kp-engine-js">[\s\S]*?<\/script>/, '').replace(/<!-- KP3D:START[\s\S]*?KP3D:END -->/, '');
+  for (const m of plain.matchAll(/<[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>/g)) for (const c of m[0].matchAll(/(?<![\w-])class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi))
+    if (/(?<![\w-])notes(?![\w-])/i.test(decode(c[1] ?? c[2] ?? c[3]))) { left.push(m[0].slice(0, 60)); break; }
   if (/<!--(?!\s*(SLIDES:|KP3D:))/.test(plain)) left.push('an HTML comment');
   const flat = decode(html).replace(/\s+/g, ' ');
   for (const t of texts) if (flat.includes(t)) left.push('note text: ' + t.slice(0, 40));
