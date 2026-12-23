@@ -9,6 +9,7 @@ Paths below are the engine's. In this skill: `check.mjs` and `tools/*.mjs` are i
 - 4. Theme design plans (DESIGN.md format)
 - 5. Builds, transitions, Magic Move
 - 6. Diagrams that draw
+- 6a. Boards and plots: figures you can edit while you present
 - 6b. Images
 - 7. Presenter keys and tools
 - 8. PDF and print
@@ -221,6 +222,78 @@ Author the SVG with `viewBox="0 0 1680 H"` (so 1 unit is 1 px at full width) and
 Wrap groups in `<g data-build="fade" data-order="1">` for boxes and `<g data-build="draw" data-order="2">` for arrows (stroke-only paths, arrowheads as part of
 the path). Crop the viewBox to the content (`viewBox="0 150 1680 330"`) so the diagram fills the slide. See `examples/src/gen_diagrams.py` for generators.
 
+## 6a. Boards and plots: figures you can edit while you present
+
+For boxes and arrows, write a **board** instead of hand-made SVG: the data is JSON in the slide, the engine draws it, and
+during the show you can either present it as it is or press **D** (or the pencil on the figure) to edit it live. Add the
+runtime once with `node tools/add-figures.mjs deck.html` (our own code, about 45 KB, no third-party libraries; `--remove`
+takes it out). Then, usually on the `diagram` layout:
+
+```html
+<figure class="dg kp-board" aria-label="Browser to API over HTTPS, API to the database">
+  <script type="application/json">
+{
+ "style": "sketch",
+ "nodes": [
+  {"id": "web", "x": 0, "y": 120, "w": 300, "h": 140, "text": "Browser"},
+  {"id": "api", "x": 560, "y": 120, "w": 320, "h": 140, "text": "API server", "color": "brand", "shape": "round"},
+  {"id": "db", "x": 1200, "y": 120, "w": 300, "h": 170, "text": "Database", "shape": "cylinder", "step": 1}
+ ],
+ "edges": [
+  {"from": "web", "to": "api", "text": "HTTPS"},
+  {"from": "api", "to": "db", "dash": true, "step": 1}
+ ]
+}
+  </script>
+</figure>
+```
+
+- **Canvas.** 1680 units wide (1 unit is 1 px at full content width); `x`, `y`, `w`, `h` place a node, and the view crops to
+  the content. Keep about 260 units between columns and 120 between rows; 3 to 7 nodes per slide.
+- **Nodes.** `shape`: `box` (default), `round`, `ellipse`, `diamond`, `cylinder` (a store), `text` (words only).
+  `color`: `ink` (default), `ink2`, `brand`, `hot`, `s1`, `s2`, `s3`, `muted`, all from the theme, so the S panel recolours them.
+  `fill`: `soft` (default), `none`, `solid`. `size`: text size, 24 to 72 (default 30). `\n` in `text` breaks a line.
+- **Edges.** `from` and `to` are node ids; `text` labels the line; `route`: `straight` (default), `elbow` (one bend), `curve`;
+  `dash`; `head`: `end` (default), `both`, `none`; `color` as for nodes.
+- **Look.** `"style": "sketch"` (hand-drawn, hatched fills) or `"clean"`; `"route"` sets the default line for the board.
+- **Builds.** `"step": n` on a node or edge shows it on the n-th click (nodes fade in, solid lines draw on).
+- **Editing live.** Select, Box, Round, Ellipse, Diamond, Store, Text and Arrow tools (V R U O I Y T A); drag to move, the
+  corner square to resize, a blue dot to draw a line (let go on empty space and a new box appears); double-click to type
+  (Enter keeps it, Esc cancels); Delete, Ctrl/Cmd+Z, Alt-drag or Ctrl/Cmd+D to duplicate, arrow keys to nudge.
+  Done or Esc closes. Live edits stay in that browser until **Reset**; **Copy JSON** gives the new data to paste back, and
+  `editor.html` saves them into the file. `data-edit="off"` on a figure keeps it fixed.
+
+**Plots.** The same runtime draws charts from JSON, with hover tooltips, a legend that hides and shows a series, and an
+entrance animation. Press **D** on a plot to open a data grid beside it: type a number and the chart redraws as you type;
+add or remove rows and series, or switch the chart type. Use a plot when the numbers may change during the talk or you need
+more than the built-in `chart` layout's column, bar and line; it fits the `chart` layout in place of `figure.chart`.
+
+```html
+<figure class="kp-plot" aria-label="Weekly active users, web and mobile, weeks 1 to 12">
+  <script type="application/json">
+{"type": "line", "x": ["W1", "W2", "W3", "W4"],
+ "series": [{"name": "Web", "y": [42, 44, 49, 58]}, {"name": "Mobile", "y": [20, 22, 26, 33], "dash": true}],
+ "unit": "k", "annotations": [{"x": "W4", "series": 0, "text": "launch"}]}
+  </script>
+</figure>
+```
+
+- `type`: `column`, `bar`, `line`, `area`, `waterfall`, `scatter`, `bubble`, `pie`, `donut`, `heatmap`, `radar`.
+- Category charts: `x` (labels) and `series: [{name, y: [numbers or null], color, dash}]`; `stack: true` (column, bar,
+  area), `smooth: true` (line, area). `color`: `s1`, `s2`, `s3`, `brand`, `hot`, `muted`, `ink`, `ink2` or `#hex`.
+- Scatter and bubble: `series: [{name, points: [[x, y, size]]}]` with `xlabel`, `xaxis: {min, max, log}`, `xunit`, `sizeLabel`.
+- Heatmap: `x` (columns), `yCats` (rows), `z: [[row values]]`; the colour ramp keeps every number readable in every theme.
+- Pie and donut: `x` holds the slice labels, one series; `center` is the text in a donut's middle; `colors: {0: "s1"}`.
+- Waterfall: the first value is the start; `totals: [indices]` marks running-total bars; `colors: {up, down, total}`.
+- Shared: `unit`, `prefix`, `decimals`, `locale`; `y: {min, max, log, label, zero}`; `highlight: [{series, index}]` (the
+  rest go muted, a pie slice pulls out); `annotations: [{x, y, series, text}]`; `lines: [{y, text}]` reference lines;
+  `legend: false`; `steps: true` (one series per click); `title`.
+
+Colours come from the theme, so the S panel restyles plots and boards; print, PDF, PPTX, thumbnails and reduced motion show the
+final state, and a hidden data table reads the numbers to screen readers. The checker fails a board or plot in a deck without
+the runtime, data that is not valid JSON, a figure that did not draw and a figure without `aria-label`. See
+`examples/boards.html` and `examples/plots.html`.
+
 ## 6b. Images
 
 Photos and illustrations go in `<img>` inside `image-left`, `image-right`, `team`, or as `data-bg` / `<img class="bleed">` on `full-bleed` (cropped with `object-fit: cover`, scrim added for legibility).
@@ -243,6 +316,7 @@ The four examples use `assets/aria-hero.jpg`, `aria-market.jpg` and `warehouse.j
 | **P** | presenter view in a new window (this is the presenter view, not PDF export): current slide, a Next pane that previews the next build (or the next slide when builds are done), notes (A- / A+ or + / - change their size), timer (click or T pauses; `data-duration="20"` on the deck makes it a countdown that turns amber for the last two minutes), clock, an AUDIENCE SCREEN badge when the projector is blanked. Every key above works there too, and it reconnects if the audience window is reloaded (allow pop-ups) |
 | **M** | marker: draw on the slide with mouse, pen or finger. **1 2 3 4** red / yellow / blue / white, **H** highlighter, **E** eraser, **Ctrl/Cmd+Z** undo, **C** clear, **Esc** leave. Kept per slide, remembered per deck in localStorage, shown in the presenter window, never printed |
 | **L** | laser pointer: a red dot follows the mouse and leaves no trace |
+| **D** | edit the board or plot on this slide live (decks with `add-figures.mjs`; see 6a). Esc or Done closes; edits stay in this browser until Reset |
 | **O** | outline: every slide with title, link, layout, build count, notes flag; click to jump, filter, Copy as text; `#` copies one slide's link, Links copies them all |
 | **K** | copy a link to this slide (also the link button in the toolbar) |
 | **A** | narration on/off, when the deck has `data-narration` clips (see 12a) |

@@ -40,6 +40,7 @@ Treat `$S` as read-only: copy the template into the user's folder and work on th
 | `scripts/check.mjs` | the checker (overflow, overlapping text, text size, contrast, missing notes) and `--shots`, `--outline` (compares with `PLAN.md`), `--phone`, `--pdf`, `--pptx` |
 | `scripts/add-look.mjs` | copies a library theme or font pairing into a deck |
 | `scripts/add-3d.mjs` | adds three.js 3D scenes (bars, globe, exploded view, model) to a deck that needs them; `kp3d.js` is its runtime |
+| `scripts/add-figures.mjs` | adds editable boards (block diagrams as JSON: `figure.kp-board`) and plots (`figure.kp-plot`) to a deck; the presenter can show them as they are or press D to edit them live (`references/manual.md` section 6a; plots also cover pie, scatter, heatmap, radar and waterfall); `kpfig.js` and `kpplot.js` are its runtime |
 | `scripts/pptx.mjs` | used by `check.mjs --pptx`: writes a PowerPoint file (slide pictures + notes) with no dependencies |
 | `scripts/assemble.mjs` | joins slide parts written in parallel into one deck |
 | `scripts/upgrade.mjs` | moves a deck made with an older engine onto the current one |
@@ -172,6 +173,8 @@ Read the assembled deck start to end yourself: one voice, no repeated points, nu
   The optional effects (`flap`, `scramble`, `type` builds, `.fx-swap`, `.fx-cycle`, `.fx-compare`, `data-bgfx`, the `bento`
   layout; `references/manual.md` section 5) follow the same rule: at most one per slide, where it carries the point.
   For 3D, try CSS transforms first (a card flip, a cube); use `scripts/add-3d.mjs` scenes only when depth explains something.
+- Boxes and arrows go on a board (`figure.dg.kp-board`, JSON nodes and edges) rather than hand-made SVG, so the speaker can
+  change them live; add `"step"` to reveal parts per click. Hand-made SVG stays for figures a board cannot draw.
 - Charts carry the takeaway in `.lede`, a source in `<figcaption>`, and `data-highlight` on the bar that matters.
 
 ## 8. Arabic and RTL

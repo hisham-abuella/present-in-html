@@ -241,7 +241,7 @@ function inPage([i, [MIN_PX, MIN_SMALL]]) {
       if (!e.closest('svg') && cs.display !== 'inline' && e.scrollWidth > e.clientWidth + 2 && cs.overflowX === 'visible') sev(`${name(e)} text is wider than its box (${e.scrollWidth} > ${e.clientWidth}px)`, 'shorten the word or text, or give the layout fewer columns');
       const small = e.closest('svg,figcaption,.label,.src,small,.legend,th,.chip,.meta') || /^(SMALL|FIGCAPTION|TIME)$/.test(e.tagName), floor = small ? MIN_SMALL : MIN_PX;
       if (fs < floor - .05) sev(`${name(e)} text is ${fs.toFixed(1)}px (min ${floor}px)`, `raise font-size to ${floor}px or more (remove any inline font-size; cut words if it then overflows)`);
-      const svgText = e.closest('svg'); const fg0 = svgText ? cs.fill : cs.color;
+      const svgHost = e.closest('svg'), svgText = e instanceof SVGElement ? svgHost : null; const fg0 = svgText ? cs.fill : cs.color; // HTML inside a foreignObject uses color
       let clipCols = null;
       if (cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)' || (cs.color === 'rgba(0, 0, 0, 0)' && !svgText)) {
         if (cs.webkitBackgroundClip === 'text' || cs.backgroundClip === 'text') clipCols = (cs.backgroundImage.match(/rgba?\([^)]*\)/g) || []); else continue; }
@@ -256,6 +256,13 @@ function inPage([i, [MIN_PX, MIN_SMALL]]) {
       if (hasBleedImg && s.dataset.layout === 'full-bleed') skipC = true;
       if (skipC) continue;
       bg = stack.reduceRight((acc, b) => over(b, acc), [255, 255, 255, 1]);
+      if (svgHost) { // text inside an SVG on a filled shape (a heatmap cell, a bar, a box): that shape is the background
+        const tr = svgText ? e.getBoundingClientRect() : (() => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); })(), cx = tr.left + tr.width / 2, cy = tr.top + tr.height / 2;
+        const inside = x => { try { const m = x.getScreenCTM(); if (!m || !x.isPointInFill) return true; return x.isPointInFill(new DOMPoint(cx, cy).matrixTransform(m.inverse())); } catch (er) { return true; } };
+        const filled = x => { const c = getComputedStyle(x); return c.fill !== 'none' && px(c.fill)[3] > 0 && +c.opacity > 0 && +c.fillOpacity > 0; };
+        const hit = [...svgHost.querySelectorAll('rect,circle,ellipse,polygon,path')].filter(x => x.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING).reverse().find(x => { const r = x.getBoundingClientRect(); return r.width > tr.width && r.height > tr.height * .8 && cx > r.left && cx < r.right && cy > r.top && cy < r.bottom && filled(x) && inside(x); });
+        if (hit) { const hc = getComputedStyle(hit), hf = px(hc.fill); if (hf[3] > 0 && hc.fill !== 'none') { const a = hf[3] * (+hc.fillOpacity || 1) * (+hc.opacity || 1); if (a > 0) bg = over([hf[0], hf[1], hf[2], a], bg); } } }
+      if (svgText && /^stroke/.test(cs.paintOrder) && parseFloat(cs.strokeWidth) >= 4 && cs.stroke !== 'none') { const hs = px(cs.stroke); if (hs[3] >= 1) bg = hs; } // a halo behind the text is its background
       if (op < 1) f = [f[0], f[1], f[2], f[3] * op];
       const L2 = lum(bg); let ratio = 99; for (const col of (clipCols && clipCols.length ? clipCols : [fg0])) { let ff = px(col); if (op < 1) ff = [ff[0], ff[1], ff[2], ff[3] * op]; const L1 = lum(over(ff, bg)); ratio = Math.min(ratio, (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05)); }
       if (ratio < 4.5) sev(`${name(e)} contrast ${ratio.toFixed(2)}:1 (need 4.5)`, 'use --ink/--ink2, or darken --brand-text for this theme');
@@ -382,6 +389,16 @@ async function wait3d(page) { // 3D decks: wait for the still pictures (they are
     return out; });
 }
 
+async function checkFigs(page) { // boards and plots (add-figures.mjs): the runtime is there, the data parsed, every figure drew and is labelled
+  return page.evaluate(() => { const out = [], figs = [...document.querySelectorAll('.deck > .slide :is(figure.kp-board,figure.kp-plot)')]; if (!figs.length) return out;
+    if (!window.kpFig) return [{slide: '-', m: 'board or plot figure but the figure runtime is not in the deck', fix: 'node scripts/add-figures.mjs deck.html'}];
+    figs.forEach(f => { const i = [...document.querySelectorAll('.deck > .slide')].indexOf(f.closest('.slide')) + 1, kind = f.classList.contains('kp-board') ? 'board' : 'plot';
+      const err = f.querySelector(':scope > .kf-err'); if (err) out.push({slide: i, m: `${kind}: ${err.textContent}`, fix: 'fix the JSON inside the figure\'s script element'});
+      else if (![...f.querySelectorAll('svg')].some(v => !v.closest('.kf-edit'))) out.push({slide: i, m: `${kind} did not draw`, fix: 'check the console and the figure\'s JSON'});
+      if (!f.getAttribute('aria-label')) out.push({slide: i, m: `${kind} has no aria-label`, fix: 'describe what the figure shows in aria-label'}); });
+    return out; });
+}
+
 async function exportRun(abs) {
   const out = (o, ext) => files.length > 1 ? path.join(o.endsWith(ext) ? path.dirname(o) : o, path.basename(abs, '.html') + ext) : o;
   const page = await newPage({viewport: {width: 1920, height: 1080}});
@@ -421,7 +438,7 @@ for (const file of files) {
     await page.goto(pathToFileURL(abs).href); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000});
     if (theme) { await page.evaluate(t => window.kp.applyLook(t, document.documentElement.getAttribute('data-fonts'), false), theme); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { document.querySelectorAll('.chart').length; window.kp.refit(); }); }
     await page.evaluate(() => document.documentElement.classList.add('kp-idle')); const n = await page.evaluate(() => window.kp.count); const issues = [], warns = [];
-    issues.push(...await wait3d(page));
+    issues.push(...await wait3d(page)); issues.push(...await checkFigs(page));
     if (firstRun) { firstRun = false; const a = await page.evaluate(authoring, LAYOUTS); issues.push(...a.out); warns.push(...a.warn, ...remoteScan(abs)); if (!LAYOUTS) warns.push({slide: '-', m: 'template.html not found next to check.mjs, layout names not verified', fix: 'keep check.mjs beside template.html'}); }
     if (shotsDir) await page.addStyleTag({content: '.kp-ui,.kp-pen,.kp-set,.kp-toast,.kp-hint{display:none!important}'});
     if (wantOutline) { console.log(`outline of ${path.basename(file)}:`); (await page.evaluate(() => window.kp.outline())).forEach(r => console.log(`  ${r.level ? '   ' : ''}${String(r.n).padStart(2)}. ${r.title}  [${r.layout}${r.builds ? ', ' + r.builds + ' builds' : ''}${r.magic ? ', magic' : ''}${r.notes ? '' : ', NO NOTES'}]`)); }

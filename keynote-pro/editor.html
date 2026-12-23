@@ -94,7 +94,7 @@ body.over .drop{border-color:var(--accent)}
   </div>
   <nav id="list" aria-label="Slides" hidden></nav>
   <section class="work" id="work" hidden>
-    <div class="stage"><span class="hint">Click text on the slide to edit it</span><div class="frame"><iframe id="fr" title="Slide being edited"></iframe></div></div>
+    <div class="stage"><span class="hint">Click text on the slide to edit it. Diagrams and charts: the pencil on the figure</span><div class="frame"><iframe id="fr" title="Slide being edited"></iframe></div></div>
     <div class="notes"><label for="notes" id="notes-l">Speaker notes</label><div id="notes" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="notes-l" spellcheck="true"></div></div>
   </section>
 </main>
@@ -110,6 +110,8 @@ let src = null;        // the deck as a parsed document (for reading); the file 
 let orig = '';         // Save patches only the edited spans of this string, so the rest of the file stays byte for byte
 let name = 'deck.html', handle = null, base = '';
 let slides = [], edits = [], cur = 0, dirty = false;
+let figEdits = new Map(); // boards and plots changed in the preview (add-figures.mjs): figure number -> new JSON
+const FIGS = '.deck > .slide :is(figure.kp-board,figure.kp-plot)'; // never the copies in the overview
 
 const isTextBox = e => !e.closest(SKIP) && e.textContent.trim() && [...e.querySelectorAll('*')].every(c => INLINE.has(c.tagName));
 function textBoxes(slide) { // outermost text boxes, in document order
@@ -127,7 +129,7 @@ function load(text, fileName, fileHandle, baseUrl) {
   const list = [...doc.querySelectorAll('.deck > .slide')];
   if (!list.length) { toast('No slides found: this does not look like a present-in-html deck'); return; }
   src = doc; orig = text; name = fileName || 'deck.html'; handle = fileHandle || null; base = baseUrl || '';
-  slides = list; edits = slides.map(() => new Map()); cur = 0;
+  slides = list; edits = slides.map(() => new Map()); figEdits = new Map(); cur = 0;
   slides.forEach((s, i) => textBoxes(s).forEach((e, k) => e.setAttribute('data-kpe', i + '.' + k)));
   $('#file').textContent = name; $('#file').title = name;
   $('#title').value = (doc.querySelector('.deck') || {}).dataset?.title || doc.title || ''; $('#title').disabled = false;
@@ -160,6 +162,8 @@ function wire(w) {
   d.querySelectorAll('[data-kpe]').forEach(e => { e.contentEditable = 'true'; e.spellcheck = true; e.dataset.kpeStart = e.innerHTML; e.dataset.kpeText = e.textContent; });
   d.addEventListener('input', e => { const t = e.target.closest('[data-kpe]'); if (!t) return; const [i] = t.dataset.kpe.split('.').map(Number); edits[i].set(t.dataset.kpe, t); setDirty(true); $('#list').children[i].classList.add('changed'); listTitle(i); });
   d.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } if (e.key === 'Enter' && !e.shiftKey && e.target.closest('[data-kpe]') && !/^(LI|P|BLOCKQUOTE|TD|DD)$/.test(e.target.tagName)) e.preventDefault(); });
+  d.addEventListener('kp-figedit', e => { const f = e.target, k = [...d.querySelectorAll(FIGS)].indexOf(f), s = [...d.querySelectorAll('.deck > .slide')].indexOf(f.closest('.slide'));
+    if (k < 0 || typeof e.detail?.json !== 'string') return; figEdits.set(k, e.detail.json); setDirty(true); if (s > -1) $('#list').children[s].classList.add('changed'); });
   d.addEventListener('paste', e => { if (!e.target.closest('[data-kpe]')) return; e.preventDefault(); d.execCommand('insertText', false, (e.clipboardData || w.clipboardData).getData('text/plain')); }); // plain text only
   showSlide();
 }
@@ -227,6 +231,11 @@ function patch() { // returns the new file text; updates `orig` and the parsed c
   slides.forEach(s => { if (!s.dataset.notesChanged) return; const n = s.querySelector('.notes');
     if (n.dataset.kpeNew) { const r = range(s); cuts.push({inStart: r.inEnd, inEnd: r.inEnd, html: `  <aside class="notes">${n.innerHTML}</aside>\n`}); delete n.dataset.kpeNew; }
     else cuts.push({...range(n), html: n.innerHTML}); });
+  const figs = [...src.querySelectorAll(FIGS)];
+  figEdits.forEach((json, k) => { const sc = figs[k] && figs[k].querySelector(':scope > script[type="application/json"]'); if (!sc) throw new Error('could not find figure ' + (k + 1));
+    try { JSON.parse(json); } catch (e) { throw new Error('figure ' + (k + 1) + ' has invalid data'); }
+    const safe = json.replace(/</g, '\\u003c'); cuts.push({...range(sc), html: '\n' + safe + '\n    '}); sc.textContent = '\n' + safe + '\n    '; });
+  figEdits = new Map();
   const t = $('#title').value.trim(), deck = src.querySelector('.deck');
   if (t && deck && deck.dataset.title !== t) { const r = range(deck), open = orig.slice(r.start, r.inStart);
     const tr = (by.title || [])[0], old = deck.dataset.title; if (tr && orig.slice(tr.inStart, tr.inEnd).trim() === esc(old || '')) cuts.push({inStart: tr.inStart, inEnd: tr.inEnd, html: esc(t)}); // the tab title follows when it was the same
