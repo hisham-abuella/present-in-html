@@ -8,7 +8,7 @@ cannot run Node. The deck still works; only the automatic check is replaced by a
 1. Use `$S/assets/template.html` if you can read it.
 2. Otherwise download the same file from the public repository (MIT), at this plugin's release tag, into the user's folder:
    <!-- TEMPLATE-PIN:START (written by scripts/build-plugin.sh) -->
-   `https://raw.githubusercontent.com/hisham-abuella/present-in-html/v3.1.0/plugins/present-in-html/skills/present-in-html/assets/template.html`
+   `https://raw.githubusercontent.com/hisham-abuella/present-in-html/v3.1.1/plugins/present-in-html/skills/present-in-html/assets/template.html`
    SHA-256 `a1258b8cba76b92cbc2ab785937ff1b444e888971f60e13f9b2aa818023a9386`
    <!-- TEMPLATE-PIN:END -->
    Check its SHA-256 (`shasum -a 256 template.html`, or `certutil -hashfile template.html SHA256` on Windows). If it is not

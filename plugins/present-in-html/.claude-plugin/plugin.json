@@ -1,6 +1,6 @@
 {
   "name": "present-in-html",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Presentations as one self-contained HTML file: plan an outline, build the deck (39 themes, presenter view, PDF, Arabic/RTL, built-in checker), review it against the audience, time slot and Winston's speaking rules, edit its wording in a click-and-type editor, and publish it to GitHub Pages; or run the whole plan-build-review-publish workflow with Opus and Sonnet agents.",
   "author": {
     "name": "Hisham Abuella",
