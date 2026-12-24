@@ -138,6 +138,9 @@ for (const href of new Set([...read('index.html').matchAll(/href="([^"#?:]+\.htm
 // editor server: hands out only the editor, the deck and media
 if (/http\.server\s+["$]?\{?PORT|-m http\.server/.test(read(`${SK}/edit-deck/scripts/open-editor.sh`))) fail('editor', 'open-editor.sh serves the folder with python -m http.server');
 
+// presenter window: its name must be random, or a page shown on a slide can take the name and be sent the speaker notes
+{ const t = read('keynote-pro/template.html'); if (/window\.open\(\s*''\s*,\s*['"`]/.test(t) || !/pvName = [\s\S]{0,120}getRandomValues/.test(t) || /sessionStorage/.test(t) || !/w\.parent === w/.test(t) || !/e\.source\.parent === e\.source/.test(t)) fail('presenter', 'the presenter window has a fixed name or is not checked before notes are sent'); }
+
 /* ---------- behaviour tests (local, a few seconds) ---------- */
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kp-sec-'));
 try {

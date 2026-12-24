@@ -1287,6 +1287,9 @@ function transition(from, to, dir, kind) {
 
 /* ---------- 7. Navigation ---------- */
 let pw = null; // presenter window
+// its name is random and stays in memory: a page on a slide could otherwise take the name and be sent the notes. After a reload
+// the presenter window finds the deck again by itself (kp-hello)
+const pvName = () => 'kp-presenter-' + [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); let PVNAME = pvName();
 function go(n, step, opts = {}) {
   if (n < 0 || n >= N) return; finish();
   const from = slides[state.i], to = slides[n], dir = n >= state.i ? 1 : -1, same = from === to;
@@ -1414,11 +1417,14 @@ function presenterMain() { // runs inside the presenter window (stringified)
     if (k === '+' || k === '=') { size(2); return; } if (k === '-') { size(-2); return; } if (kk === 't') { pause(); return; }
     const m = KEYS[kk]; if (m) { e.preventDefault(); send(m); } });
   $('#bp').onclick = () => send('prev'); $('#bn').onclick = () => send('next');
-  opener && opener.postMessage({type: 'kp-ready', from: 'kp-pv'}, location.protocol === 'file:' ? '*' : location.origin);
+  const hi = type => opener && opener.postMessage({type, from: 'kp-pv'}, location.protocol === 'file:' ? '*' : location.origin);
+  hi('kp-ready'); setInterval(() => hi('kp-hello'), 1000); // a reloaded deck picks this window up again
 }
 function openPresenter() {
   if (pw && !pw.closed) { pw.focus(); return; }
-  pw = window.open('', 'kp-presenter', 'width=1440,height=900'); if (!pw) { toast('Pop-up blocked: allow pop-ups to open the presenter view'); return; }
+  const w = window.open('', PVNAME, 'width=1440,height=900'); let ours = false; try { ours = !!w && w.parent === w && !!w.document; } catch (e) {} // a window of its own that this deck may write to
+  if (w && !ours) { PVNAME = pvName(); toast('The presenter window could not open: press P again'); return; }
+  pw = w; if (!pw) { toast('Pop-up blocked: allow pop-ups to open the presenter view'); return; }
   const head = $$('style,link[rel="stylesheet"]').map(n => n.outerHTML).join('\n'); const attrs = [...root.attributes].map(a => `${a.name}="${a.value.replace(/"/g, '&quot;')}"`).join(' ');
   const css = `body{background:#17171a;color:#eee;font:16px system-ui,sans-serif;height:100vh;overflow:hidden;margin:0}
   .pv{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto auto minmax(0,1fr);gap:14px 28px;padding:16px 28px 20px;height:100vh;box-sizing:border-box}
@@ -1432,7 +1438,7 @@ function openPresenter() {
   #nxt{--ph:34vh}h5{margin:0;font:600 13px system-ui;letter-spacing:.06em;color:#9a9aa2}#nl{color:#c9c9d0;font-size:16px}
   #nt{flex:1;min-height:0;overflow:auto;font-size:var(--nf,26px);line-height:1.5;color:#f0f0f0;padding:4px 4px 12px;max-width:110ch}#nt p{margin:0 0 .8em}.none,.end{color:#77777f}`;
   pw.document.open();
-  pw.document.write(`<!doctype html><html ${attrs}><head><meta charset="utf-8"><title>Presenter view</title>${head}<style>${css}</style></head><body><div class="pv">
+  pw.document.write(`<!doctype html><html ${attrs}><head><meta charset="utf-8"><title>Presenter view</title><base target="_blank">${head}<style>${css}</style></head><body><div class="pv">
   <div class="pv-top"><button id="tm" title="Click to pause or resume the timer (T)">00:00:00</button><button id="tp">Pause</button><button id="tr">Reset</button><span id="pos"></span><span id="bld"></span><span id="scr" class="scr" hidden></span><span id="gone" hidden>Audience window closed</span><span class="sp"></span><span id="ck"></span><button id="na" aria-label="Smaller notes (-)">A-</button><button id="nb" aria-label="Larger notes (+)">A+</button><button id="bp">Back</button><button id="bn">Next</button></div>
   <div class="pv-box"><h5>CURRENT</h5><div class="pv-wrap" id="cur"></div></div>
   <div class="pv-box"><h5>NEXT</h5><div class="pv-wrap" id="nxt"></div><span id="nl"></span></div>
@@ -1441,8 +1447,8 @@ function openPresenter() {
   pw.document.close();
 }
 addEventListener('message', e => { const d = e.data; if (!d || !e.source || e.source === window || !sameOrigin(e.origin)) return; // same origin only: the presenter gets slide HTML and notes
-  if (!pw || pw.closed) { let mine = false; try { mine = e.source.opener === window; } catch (x) {} // only a window this deck opened (its opener survives a reload of this window); file:// and sandboxed pages all report origin "null"
-    if (mine && (d.type === 'kp-ready' || d.type === 'kp-cmd') && d.from === 'kp-pv') pw = e.source; else return; }
+  if (!pw || pw.closed) { let mine = false; try { mine = e.source.opener === window && e.source.parent === e.source; } catch (x) {} // only a window this deck opened (its opener survives a reload of this window); file:// and sandboxed pages all report origin "null"
+    if (mine && (d.type === 'kp-ready' || d.type === 'kp-hello' || d.type === 'kp-cmd') && d.from === 'kp-pv') { pw = e.source; if (d.type === 'kp-hello') sendState(); } else return; }
   if (e.source !== pw) return;
   if (d.type === 'kp-ready') sendState();
   if (d.type === 'kp-cmd') { ({next, prev, first: () => go(0, 0), last: () => go(N - 1, Infinity), goto: () => go(Math.min(N, Math.max(1, d.n + 1)) - 1, 0), black: () => screen('black'), white: () => screen('white'), grid: () => toggleOverview(), pen: () => ink.set(!ink.on()), narr: () => narr.toggle(), esc: escKey})[d.cmd]?.(); } });
@@ -1675,7 +1681,7 @@ const sites = (() => {
   const ALLOW = ['microphone', 'camera', 'fullscreen', 'autoplay', 'clipboard-write'], all = self === top ? $$('.kp-site[data-src]', deck) : []; let was = null, tm = [];
   const open = f => { const u = new URL(f.dataset.src, location.href); if (!/^(https?|file):$/.test(u.protocol) || $('iframe', f)) return; const w = +f.dataset.width || 1280, k = f.clientWidth / w, i = document.createElement('iframe');
     i.title = f.dataset.name || $('img', f)?.alt || u.hostname; const ok = (f.dataset.allow || '').toLowerCase().split(/[;,\s]+/).filter(x => ALLOW.includes(x)); if (ok.length) i.allow = ok.join('; ');
-    if (u.origin !== location.origin) { i.sandbox = 'allow-scripts allow-same-origin allow-forms allow-popups'; i.referrerPolicy = 'no-referrer'; } // another site can never move the deck to another page
+    if (LOCAL || u.origin !== location.origin) { i.sandbox = 'allow-scripts allow-same-origin allow-forms allow-popups'; i.referrerPolicy = 'no-referrer'; } // another site can never move the deck to another page
     i.style.cssText = `width:${w}px;height:${Math.ceil(f.clientHeight / k)}px;transform:scale(${k})`; i.addEventListener('load', () => setTimeout(() => i.classList.add('up'), 300)); i.src = u.href; f.appendChild(i); };
   all.forEach(f => f.addEventListener('pointerleave', () => { if (document.activeElement?.tagName === 'IFRAME') { document.activeElement.blur(); focus(); } })); // the arrow keys come back to the deck
   return {sync() { if (!all.length) return; const s = root.classList.contains('kp-all') ? null : slides[state.i]; if (s === was) return; was = s; tm.forEach(clearTimeout); tm = [];
