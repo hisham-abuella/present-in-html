@@ -1,0 +1,25 @@
+/* Library theme source. tools/build-library.mjs expands the macros into ../<id>.css.
+   @C(id) = content slides, @T(id) = title/section/closing, @A(id) = every slide, @IMG:key = an SVG made in build-library.mjs, @SVG[<svg ...>]SVG@ = your own inline SVG. */
+/* ---------- 44 dynamism: American dynamism, industry, manufacturing, defence, space and public-sector builders ---------- */
+/* THEME:dynamism | American Dynamism | #C8102E | https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap */
+html[data-theme="dynamism"]{
+  --bg:#F4F1EA; --bg2:#E8E3D7; --ink:#0E1A2B; --ink2:#46505E; --rule:#CFC8B8; --rule-strong:#0E1A2B;
+  --brand:#C8102E; --brand-text:#B00E28; --on-brand:#FFFFFF;
+  --hero-bg:#0E1A2B; --hero-ink:#F4F1EA; --hero-ink2:#BEC6D2; --hero-rule:#2E3C52; --hero-brand:#FF6B7F;
+  --bleed-bg:#0E1A2B; --bleed-ink:#F4F1EA;
+  --f-display:"Barlow Condensed","Arial Narrow",Impact,sans-serif; --f-body:"Barlow","Helvetica Neue",Arial,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --w-display:800; --ls-display:0.005em; --em-style:normal;
+  --radius:2px; --chart-radius:0px; --rule-w:2px; --letterbox:#070D16;
+  --s1:#C8102E; --s2:#0E1A2B; --s3:#7A8899; --muted-bar:#D6D0C2; --hot:#0E1A2B; --hot-text:#0E1A2B;
+  --code-bg:#0E1A2B; --code-ink:#F4F1EA; --c-kw:#FF8A99; --c-str:#BFE3B0; --c-num:#FFD27A; --c-com:#94A0B2; --c-fn:#9CC9FF;
+}
+@A(dynamism) :is(h1,h2){text-transform:uppercase}
+@C(dynamism) .label{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.16em;font-weight:500}
+@C(dynamism) .stat{border-top:4px solid var(--ink)}
+@C(dynamism) .stat b{font-family:var(--f-display);font-weight:800}
+@C(dynamism){isolation:isolate}
+@C(dynamism)::before{content:"";position:absolute;inset-inline:0;inset-block-start:0;height:14px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#0E1A2B 0 70%,#C8102E 70% 85%,#F4F1EA 85% 87%,#C8102E 87%)}
+@T(dynamism){isolation:isolate}
+@T(dynamism)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--hero-rule) 1px,transparent 1px) 0 0/96px 96px,linear-gradient(90deg,var(--hero-rule) 1px,transparent 1px) 0 0/96px 96px;-webkit-mask:linear-gradient(110deg,transparent 40%,#000);mask:linear-gradient(110deg,transparent 40%,#000);opacity:.8}
+@T(dynamism)::after{content:"";position:absolute;inset-inline-start:0;inset-block-end:0;width:100%;height:56px;z-index:-1;pointer-events:none;background:repeating-linear-gradient(180deg,#C8102E 0 8px,transparent 8px 16px)}
+/* /THEME */

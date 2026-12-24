@@ -38,7 +38,7 @@ Treat `$S` as read-only: copy the template into the user's folder and work on th
 | `assets/library/` | profession themes and font pairings that `add-look.mjs` copies into a deck |
 | `assets/examples/beyond-slides.html` | model deck for live demos on slides (app UI, simulation, sound, code, video) |
 | `scripts/check.mjs` | the checker (overflow, overlapping text, text size, contrast, missing notes) and `--shots`, `--outline` (compares with `PLAN.md`), `--phone`, `--pdf`, `--pptx` |
-| `scripts/add-look.mjs` | copies a library theme or font pairing into a deck |
+| `scripts/add-look.mjs` | copies a library theme or font pairing into a deck. Besides the profession themes there are eleven style themes: `hardtech`, `naive`, `polka`, `stitch`, `chrome` (Y2K chrome), `supergraphic`, `softfocus`, `airbrush`, `cover` (magazine cover), `dynamism` (American dynamism), `launch` (product-launch keynote) |
 | `scripts/add-3d.mjs` | adds three.js 3D scenes (bars, globe, exploded view, model) to a deck that needs them; `kp3d.js` is its runtime |
 | `scripts/add-figures.mjs` | adds editable boards (block diagrams as JSON: `figure.kp-board`) and plots (`figure.kp-plot`) to a deck; the presenter can show them as they are or press D to edit them live (`references/manual.md` section 6a; plots also cover pie, scatter, heatmap, radar and waterfall); `kpfig.js` and `kpplot.js` are its runtime. Inside figure JSON write every `<` as `\u003c` (the checker fails a raw `<`) |
 | `scripts/pptx.mjs` | used by `check.mjs --pptx`: writes a PowerPoint file (slide pictures + notes) with no dependencies |

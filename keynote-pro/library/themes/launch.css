@@ -1,0 +1,18 @@
+/* ---------- 45 launch: product launch keynote; big type, quiet surfaces, one blue, black stage for the big moments ---------- */
+/* THEME:launch | Launch | #0071E3 | https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap */
+html[data-theme="launch"]{
+  --bg:#FFFFFF; --bg2:#F5F5F7; --ink:#1D1D1F; --ink2:#6E6E73; --rule:#D2D2D7; --rule-strong:#1D1D1F;
+  --brand:#0071E3; --brand-text:#0066CC; --on-brand:#FFFFFF;
+  --hero-bg:#000000; --hero-ink:#F5F5F7; --hero-ink2:#A1A1A6; --hero-rule:#333336; --hero-brand:#2997FF;
+  --bleed-bg:#000000; --bleed-ink:#F5F5F7;
+  --f-display:"Inter","SF Pro Display","Helvetica Neue",Arial,sans-serif; --f-body:"Inter","SF Pro Text","Helvetica Neue",Arial,sans-serif; --f-mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;
+  --w-display:700; --ls-display:-0.03em; --em-style:normal;
+  --radius:28px; --chart-radius:12px; --rule-w:1px; --letterbox:#000000;
+  --s1:#0071E3; --s2:#1D1D1F; --s3:#A1A1A6; --muted-bar:#E3E3E8; --hot:#BF4800; --hot-text:#B64400;
+  --code-bg:#1D1D1F; --code-ink:#F5F5F7; --c-kw:#FF7AB2; --c-str:#FF8170; --c-num:#D9C97C; --c-com:#8E8E93; --c-fn:#6BDFFF;
+}
+html[data-theme="launch"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col){background:var(--bg2);border-radius:28px;padding:28px 34px}
+html[data-theme="launch"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat{border-top:0}
+html[data-theme="launch"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .tile{border-radius:28px;overflow:hidden}
+html[data-theme="launch"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .label{color:var(--hot-text);font-weight:600}
+/* /THEME */

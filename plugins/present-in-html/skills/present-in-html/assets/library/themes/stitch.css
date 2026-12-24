@@ -1,0 +1,23 @@
+/* ---------- 38 stitch: crafts, heritage, textiles, education and slow, careful work ---------- */
+/* THEME:stitch | Cross Stitch | #B3262E | https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Karla:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap */
+html[data-theme="stitch"]{
+  --bg:#F4EEDC; --bg2:#EAE1C6; --ink:#2A2320; --ink2:#5C5048; --rule:#CDBF9C; --rule-strong:#2A2320;
+  --brand:#B3262E; --brand-text:#9E1F27; --on-brand:#FFFFFF;
+  --hero-bg:#26405E; --hero-ink:#F4EEDC; --hero-ink2:#D9D2BD; --hero-rule:#6E819A; --hero-brand:#F2B8BC;
+  --bleed-bg:#2E6B4F; --bleed-ink:#F4EEDC;
+  --f-display:"Pixelify Sans","Courier New",monospace; --f-body:"Karla","Trebuchet MS",Arial,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --w-display:600; --ls-display:0.01em; --em-style:normal;
+  --radius:6px; --chart-radius:0px; --rule-w:2px; --letterbox:#1C1714;
+  --s1:#B3262E; --s2:#2E6B4F; --s3:#26405E; --muted-bar:#D8CBA8; --hot:#2E6B4F; --hot-text:#255A42;
+  --code-bg:#26405E; --code-ink:#F4EEDC; --c-kw:#FFB3B8; --c-str:#BFE6C9; --c-num:#FFD98A; --c-com:#AEB9C8; --c-fn:#B9DAFF;
+}
+html[data-theme="stitch"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])){background-image:repeating-linear-gradient(0deg,rgba(42,35,32,.035) 0 2px,transparent 2px 6px),repeating-linear-gradient(90deg,rgba(42,35,32,.035) 0 2px,transparent 2px 6px)}
+html[data-theme="stitch"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col){border:2px dashed var(--brand);border-radius:6px;padding:22px 28px;background:color-mix(in srgb,#fff 45%,transparent)}
+html[data-theme="stitch"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat{border-top:2px dashed var(--brand)}
+html[data-theme="stitch"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .label{color:var(--brand-text);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+html[data-theme="stitch"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])){isolation:isolate}
+html[data-theme="stitch"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::after{content:"";position:absolute;inset-inline:120px;inset-block-start:52px;height:20px;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><path d='M5 5l10 10M15 5L5 15' stroke='%23B3262E' stroke-width='3' stroke-linecap='round'/></svg>") 0 0/20px 20px repeat-x;opacity:.7}
+html[data-theme="stitch"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
+html[data-theme="stitch"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset:40px;z-index:-1;pointer-events:none;border:3px dashed #F2B8BC;border-radius:10px}
+html[data-theme="stitch"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::after{content:"";position:absolute;inset-inline-end:110px;inset-block-start:110px;width:280px;height:280px;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><g stroke-width='.7' stroke-linecap='round'><g stroke='%23F2B8BC'><path d='M3 2l1 1M4 2L3 3M4 2l1 1M5 2L4 3M9 2l1 1M10 2L9 3M10 2l1 1M11 2l-1 1'/><path d='M2 3l1 1M3 3L2 4M5 3l1 1M6 3L5 4M8 3l1 1M9 3L8 4M11 3l1 1M12 3l-1 1'/></g><g stroke='%23E8606A'><path d='M2 4l1 1M3 4L2 5M3 4l1 1M4 4L3 5M4 4l1 1M5 4L4 5M5 4l1 1M6 4L5 5M6 4l1 1M7 4L6 5M7 4l1 1M8 4L7 5M8 4l1 1M9 4L8 5M9 4l1 1M10 4L9 5M10 4l1 1M11 4l-1 1M11 4l1 1M12 4l-1 1'/><path d='M3 5l1 1M4 5L3 6M4 5l1 1M5 5L4 6M5 5l1 1M6 5L5 6M6 5l1 1M7 5L6 6M7 5l1 1M8 5L7 6M8 5l1 1M9 5L8 6M9 5l1 1M10 5L9 6M10 5l1 1M11 5l-1 1'/><path d='M4 6l1 1M5 6L4 7M5 6l1 1M6 6L5 7M6 6l1 1M7 6L6 7M7 6l1 1M8 6L7 7M8 6l1 1M9 6L8 7M9 6l1 1M10 6L9 7'/><path d='M5 7l1 1M6 7L5 8M6 7l1 1M7 7L6 8M7 7l1 1M8 7L7 8M8 7l1 1M9 7L8 8'/><path d='M6 8l1 1M7 8L6 9M7 8l1 1M8 8L7 9'/></g></g></svg>") center/contain no-repeat}
+/* /THEME */

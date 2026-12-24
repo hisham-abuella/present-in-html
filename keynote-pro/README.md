@@ -776,3 +776,24 @@ Build tools: `node tools/build-library.mjs` (expands `library/themes/src` into `
 - **Signature.** Three hearts (lives) in the top corner of content slides, LEVEL before the number on section slides, a gold glow and +100 on the revealed answer, and spotlight rays on title slides.
 - **Do / Don't.** Do reveal one answer per click. Do not put more than four options on a question.
 <!-- LIBRARY:END -->
+
+### Style themes
+
+Eleven more library themes named after a visual style rather than a profession. Add one the same way:
+`node tools/add-look.mjs deck.html --theme id`, then pick it in the settings panel (**S**). They use their own Google
+font pairings when online and fall back to system faces offline; each passes the checker on the template, every layout,
+plots and boards.
+
+| Theme | id | Look |
+|---|---|---|
+| Hard Tech | `hardtech` | graphite, safety orange, condensed caps, engineering grid and corner ticks, hazard stripe on titles |
+| Naive | `naive` | cream and cobalt, hand-lettered titles, wobbly boxes, a smiling blob, primary-colour shapes on titles |
+| Polka Dots | `polka` | blush pink and raspberry, serif display with italic accents, pill shapes, dot band and dotted title slides |
+| Cross Stitch | `stitch` | linen weave, thread red, green and navy, pixel display, dashed running stitches, a stitched heart on titles |
+| Y2K Chrome | `chrome` | pale silver and violet, glossy chrome panels, iridescent glows, a chrome star on dark title slides |
+| Super Graphics | `supergraphic` | 70s environmental graphics: cream, orange, mustard and navy, heavy grotesk, giant striped arcs |
+| Soft Focus | `softfocus` | lavender haze, blurred pastel blooms, light serif display with italics, frosted panels |
+| Airbrush | `airbrush` | 80s night: deep violet, hot pink glow, a striped sunset sun, gradient italic accents |
+| Magazine Cover | `cover` | white and black with cover red, heavy Didone caps on titles, double rule masthead, a red cover dot |
+| American Dynamism | `dynamism` | bone and navy with signal red, condensed caps, industrial grid on titles, stripe band |
+| Launch | `launch` | product-launch keynote: big tight sans, quiet grey cards with large radius, one blue, black stage for titles |

@@ -1,0 +1,24 @@
+/* Library theme source. tools/build-library.mjs expands the macros into ../<id>.css.
+   @C(id) = content slides, @T(id) = title/section/closing, @A(id) = every slide, @IMG:key = an SVG made in build-library.mjs, @SVG[<svg ...>]SVG@ = your own inline SVG. */
+/* ---------- 39 chrome: Y2K chrome, music, fashion tech, product drops and anything retro-futuristic ---------- */
+/* THEME:chrome | Y2K Chrome | #7B6CFF | https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Outfit:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap */
+html[data-theme="chrome"]{
+  --bg:#EEF0F5; --bg2:#DFE3EC; --ink:#14141F; --ink2:#4A4D5E; --rule:#C3C8D4; --rule-strong:#14141F;
+  --brand:#5B4BF0; --brand-text:#4A3AD9; --on-brand:#FFFFFF;
+  --hero-bg:#0A0A14; --hero-ink:#EEF0F5; --hero-ink2:#B9BED0; --hero-rule:#33364A; --hero-brand:#C8BFFF;
+  --bleed-bg:#14141F; --bleed-ink:#EEF0F5;
+  --f-display:"Orbitron","Arial Black",Arial,sans-serif; --f-body:"Outfit","Helvetica Neue",Arial,sans-serif; --f-mono:"Space Mono",ui-monospace,Menlo,monospace;
+  --w-display:800; --ls-display:0.01em; --em-style:normal;
+  --radius:26px; --chart-radius:14px; --rule-w:1px; --letterbox:#05050A; --rec-mix:16%;
+  --s1:#5B4BF0; --s2:#14141F; --s3:#9AA1B5; --muted-bar:#CDD2DE; --hot:#D9339E; --hot-text:#B8237F;
+  --code-bg:#0A0A14; --code-ink:#EEF0F5; --c-kw:#B3A8FF; --c-str:#9EF0C8; --c-num:#FFC6EA; --c-com:#8D92A6; --c-fn:#8FD8FF;
+}
+@C(chrome) :is(.stat,.col){background:linear-gradient(160deg,#FFFFFF,#E3E7EF 60%,#F7F8FB);border:1px solid #FFFFFF;box-shadow:0 1px 0 #fff inset,0 18px 40px rgba(20,20,31,.12);border-radius:26px;padding:24px 30px}
+@C(chrome) .stat{border-top:1px solid #FFFFFF}
+@C(chrome) .label{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.14em}
+@C(chrome){isolation:isolate}
+@C(chrome)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle 520px at 92% 0%,#FFFFFF 0,#C7CCF6 35%,#E9C9F2 60%,transparent 80%);opacity:.7}
+@T(chrome){isolation:isolate}
+@T(chrome)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 82% 22%,rgba(123,108,255,.45),transparent 38%),radial-gradient(circle at 12% 88%,rgba(217,51,158,.32),transparent 40%),radial-gradient(ellipse 90% 50% at 50% 120%,rgba(143,216,255,.22),transparent 70%)}
+@T(chrome)::after{content:"";position:absolute;inset-inline-end:140px;inset-block-start:120px;width:220px;height:220px;z-index:-1;pointer-events:none;background:@SVG[<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#FFFFFF'/><stop offset='.45' stop-color='#AEB4C4'/><stop offset='.55' stop-color='#545A6E'/><stop offset='1' stop-color='#E4E8F0'/></linearGradient></defs><path d='M50 2l9 39 39 9-39 9-9 39-9-39L2 50l39-9z' fill='url(#g)'/></svg>]SVG@ center/contain no-repeat}
+/* /THEME */

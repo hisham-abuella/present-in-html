@@ -1979,7 +1979,10 @@ function edit(fig, ctx) {
 }
 
 KF.define('plot', {sel: 'figure.kp-plot', css: CSS, render, edit});
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => document.querySelectorAll('figure.kp-plot').forEach(f => { if (f._kpp && f._kpp.data) render(f, f._kpp.data, {resize: true}); }));
+const redrawAll = () => document.querySelectorAll('figure.kp-plot').forEach(f => { if (f._kpp && f._kpp.data && !f._kpp.editing) render(f, f._kpp.data, {resize: true}); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawAll);
+// a theme or font switch can load a face later: labels are measured with the face, so measure again once it arrives
+if (document.fonts && document.fonts.addEventListener) { let t = 0; document.fonts.addEventListener('loadingdone', () => { clearTimeout(t); t = setTimeout(redrawAll, 60); }); }
 })();
 
 window.kpFig.start();

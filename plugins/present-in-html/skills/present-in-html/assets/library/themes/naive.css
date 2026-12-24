@@ -1,0 +1,22 @@
+/* ---------- 36 naive: makers, small studios, community and kids' projects, anything warm and hand-made ---------- */
+/* THEME:naive | Naive | #D63B26 | https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nunito:wght@400;600;700;800&family=Courier+Prime:wght@400;700&display=swap */
+html[data-theme="naive"]{
+  --bg:#FFF6E4; --bg2:#FDEBC8; --ink:#231B16; --ink2:#5A4A3E; --rule:#231B16; --rule-strong:#231B16;
+  --brand:#D63B26; --brand-text:#B3301D; --on-brand:#FFFFFF;
+  --hero-bg:#2F4BD8; --hero-ink:#FFF6E4; --hero-ink2:#DDE3FF; --hero-rule:#FFF6E4; --hero-brand:#FFD84A;
+  --bleed-bg:#FFD84A; --bleed-ink:#231B16;
+  --f-display:"Gaegu","Comic Sans MS","Chalkboard SE",cursive; --f-body:"Nunito","Trebuchet MS",Arial,sans-serif; --f-mono:"Courier Prime","Courier New",monospace;
+  --w-display:700; --ls-display:0; --em-style:normal;
+  --radius:22px; --chart-radius:10px; --rule-w:3px; --letterbox:#231B16;
+  --s1:#D63B26; --s2:#2F4BD8; --s3:#3F9B5B; --muted-bar:#E6D3AE; --hot:#2F4BD8; --hot-text:#2A41BF;
+  --code-bg:#231B16; --code-ink:#FFF6E4; --c-kw:#FF9C8A; --c-str:#B9E58F; --c-num:#FFD84A; --c-com:#B5A797; --c-fn:#A9B8FF;
+}
+html[data-theme="naive"] .slide :is(h1,h2){line-height:1}
+html[data-theme="naive"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col,.tile:not(:has(>img))){background:#fff;border:3px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px;padding:24px 30px}
+html[data-theme="naive"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat{border-top:3px solid var(--ink)}
+html[data-theme="naive"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .label{display:inline-block;align-self:flex-start;background:#FFD84A;border:3px solid var(--ink);border-radius:30px 8px 26px 10px/10px 26px 8px 30px;padding:2px 16px;font-weight:800}
+html[data-theme="naive"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])){isolation:isolate}
+html[data-theme="naive"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::after{content:"";position:absolute;width:170px;height:170px;inset-block-start:24px;inset-inline-end:24px;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><path d='M100 18c30 4 64 18 74 50s-6 70-34 90-70 22-96 2S12 96 26 64 70 14 100 18z' fill='%23FFD84A' stroke='%23231B16' stroke-width='5'/><circle cx='80' cy='92' r='8' fill='%23231B16'/><circle cx='124' cy='88' r='8' fill='%23231B16'/><path d='M76 122c16 14 36 14 52 0' fill='none' stroke='%23231B16' stroke-width='6' stroke-linecap='round'/></svg>") center/contain no-repeat;opacity:.9}
+html[data-theme="naive"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"]){isolation:isolate}
+html[data-theme="naive"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080'><path d='M1560 120c90 10 200 60 220 150s-40 170-130 200-210 10-260-70-10-180 40-230 70-55 130-50z' fill='%23E8432E'/><path d='M1560 640c60-40 160-50 210 0s30 130-40 150-180 10-200-50 0-70 30-100z' fill='%23FFD84A'/><path d='M1300 900q60-60 120 0t120 0 120 0' fill='none' stroke='%23FFF6E4' stroke-width='10' stroke-linecap='round'/><g fill='%23FFF6E4'><circle cx='1720' cy='640' r='14'/><circle cx='1660' cy='700' r='9'/><circle cx='1420' cy='560' r='12'/></g></svg>") center/cover no-repeat}
+/* /THEME */

@@ -1,0 +1,22 @@
+/* Library theme source. tools/build-library.mjs expands the macros into ../<id>.css.
+   @C(id) = content slides, @T(id) = title/section/closing, @A(id) = every slide, @IMG:key = an SVG made in build-library.mjs, @SVG[<svg ...>]SVG@ = your own inline SVG. */
+/* ---------- 37 polka: launches, celebrations, fashion, food and playful brands ---------- */
+/* THEME:polka | Polka Dots | #D42D61 | https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap */
+html[data-theme="polka"]{
+  --bg:#FFF4F6; --bg2:#FFE3EA; --ink:#2B1520; --ink2:#62424F; --rule:#F2B9C8; --rule-strong:#2B1520;
+  --brand:#D42D61; --brand-text:#BA1F50; --on-brand:#FFFFFF;
+  --hero-bg:#BA1F50; --hero-ink:#FFFFFF; --hero-ink2:#FFE3EA; --hero-rule:#F28AAA; --hero-brand:#FFD3DF;
+  --bleed-bg:#2B1520; --bleed-ink:#FFF4F6;
+  --f-display:"DM Serif Display",Georgia,"Times New Roman",serif; --f-body:"DM Sans","Helvetica Neue",Arial,sans-serif; --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --w-display:400; --ls-display:-0.01em; --em-style:italic;
+  --radius:999px; --chart-radius:999px; --rule-w:2px; --letterbox:#2B1520;
+  --s1:#D42D61; --s2:#2B1520; --s3:#F4A3BA; --muted-bar:#F6CCD8; --hot:#2B1520; --hot-text:#2B1520;
+  --code-bg:#2B1520; --code-ink:#FFF4F6; --c-kw:#FF8FB1; --c-str:#BDEBC2; --c-num:#FFD3A1; --c-com:#B897A5; --c-fn:#9FD0FF;
+}
+@C(polka) :is(.stat,.col,pre.code){border-radius:36px}
+@C(polka) .tile{border-radius:36px;overflow:hidden}
+@C(polka){isolation:isolate}
+@C(polka)::before{content:"";position:absolute;inset-inline:0;inset-block-end:0;height:64px;z-index:-1;pointer-events:none;background:radial-gradient(var(--brand) 9px,transparent 10px) 0 0/48px 48px;opacity:.5}
+@T(polka){isolation:isolate}
+@T(polka)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(#FFFFFF 22px,transparent 23px) 0 0/120px 120px,radial-gradient(#FFFFFF 22px,transparent 23px) 60px 60px/120px 120px;opacity:.16}
+/* /THEME */

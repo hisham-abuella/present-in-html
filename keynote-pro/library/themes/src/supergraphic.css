@@ -1,0 +1,23 @@
+/* Library theme source. tools/build-library.mjs expands the macros into ../<id>.css.
+   @C(id) = content slides, @T(id) = title/section/closing, @A(id) = every slide, @IMG:key = an SVG made in build-library.mjs, @SVG[<svg ...>]SVG@ = your own inline SVG. */
+/* ---------- 40 supergraphic: architecture, cities, transport, wayfinding and bold public programmes ---------- */
+/* THEME:supergraphic | Super Graphics | #E4572E | https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap */
+html[data-theme="supergraphic"]{
+  --bg:#F6EFDF; --bg2:#ECE2CB; --ink:#1B1B1B; --ink2:#4B463D; --rule:#D3C7AC; --rule-strong:#1B1B1B;
+  --brand:#E4572E; --brand-text:#B33C17; --on-brand:#1B1B1B;
+  --hero-bg:#29335C; --hero-ink:#F6EFDF; --hero-ink2:#D6D3E6; --hero-rule:#55608C; --hero-brand:#F3A712;
+  --bleed-bg:#F3A712; --bleed-ink:#1B1B1B;
+  --f-display:"Archivo Black","Arial Black",Impact,sans-serif; --f-body:"Archivo","Helvetica Neue",Arial,sans-serif; --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --w-display:400; --ls-display:-0.02em; --em-style:normal;
+  --radius:0px; --chart-radius:0px; --rule-w:2px; --letterbox:#1B1B1B;
+  --s1:#E4572E; --s2:#29335C; --s3:#F3A712; --muted-bar:#DCCFB2; --hot:#29335C; --hot-text:#29335C;
+  --code-bg:#29335C; --code-ink:#F6EFDF; --c-kw:#FFB199; --c-str:#C4E6A6; --c-num:#F3C25B; --c-com:#AEB3CC; --c-fn:#A8D2FF;
+}
+@C(supergraphic){isolation:isolate}
+@C(supergraphic)::before{content:"";position:absolute;inset-block:0;inset-inline-end:0;width:26px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#E4572E 0 33.3%,#F3A712 33.3% 66.6%,#29335C 66.6%)}
+@C(supergraphic) .stat{border-top:10px solid var(--brand)}
+@C(supergraphic) .stat:nth-child(3n+2){border-top-color:#F3A712}@C(supergraphic) .stat:nth-child(3n){border-top-color:#29335C}
+@C(supergraphic) .label{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.12em}
+@T(supergraphic){isolation:isolate}
+@T(supergraphic)::before{content:"";position:absolute;inset-block-start:-1px;inset-inline-end:-1px;width:820px;height:820px;z-index:-1;pointer-events:none;background:@SVG[<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 820 820'><g fill='none' stroke-width='70'><circle cx='820' cy='0' r='770' stroke='#E4572E'/><circle cx='820' cy='0' r='670' stroke='#F3A712'/><circle cx='820' cy='0' r='570' stroke='#F6EFDF'/><circle cx='820' cy='0' r='470' stroke='#E4572E'/></g></svg>]SVG@ center/contain no-repeat;opacity:.9}
+/* /THEME */

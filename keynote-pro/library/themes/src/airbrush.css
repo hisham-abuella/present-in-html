@@ -1,0 +1,25 @@
+/* Library theme source. tools/build-library.mjs expands the macros into ../<id>.css.
+   @C(id) = content slides, @T(id) = title/section/closing, @A(id) = every slide, @IMG:key = an SVG made in build-library.mjs, @SVG[<svg ...>]SVG@ = your own inline SVG. */
+/* ---------- 42 airbrush: 80s airbrush glow, events, music, nightlife, games and retro launches ---------- */
+/* THEME:airbrush | Airbrush | #FF4FA0 | https://fonts.googleapis.com/css2?family=Monoton&family=Poppins:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap */
+html[data-theme="airbrush"]{
+  --bg:#1B1030; --bg2:#26173F; --ink:#FBEFFF; --ink2:#CDB8E0; --rule:#3E2A5C; --rule-strong:#FF8AC4;
+  --brand:#FF4FA0; --brand-text:#FF7DBA; --on-brand:#1B1030;
+  --hero-bg:#190B2E; --hero-ink:#FFF4FB; --hero-ink2:#E5CFF0; --hero-rule:#4A2F6B; --hero-brand:#FFC46B;
+  --bleed-bg:#FF4FA0; --bleed-ink:#1B1030;
+  --f-display:"Poppins","Arial Black",Arial,sans-serif; --f-body:"Poppins","Helvetica Neue",Arial,sans-serif; --f-mono:"Space Mono",ui-monospace,Menlo,monospace;
+  --w-display:800; --ls-display:-0.02em; --em-style:italic;
+  --em-fill:linear-gradient(180deg,#FFE27A 0%,#FF9A5A 45%,#FF4FA0 100%);
+  --radius:20px; --chart-radius:10px; --rule-w:1px; --letterbox:#0C0618; --rec-mix:24%;
+  --s1:#FF4FA0; --s2:#5CE1E6; --s3:#FFC46B; --muted-bar:#3F2B5E; --hot:#5CE1E6; --hot-text:#5CE1E6;
+  --code-bg:#120822; --code-ink:#FBEFFF; --c-kw:#FF8AC4; --c-str:#9EF0D0; --c-num:#FFC46B; --c-com:#9C8AB4; --c-fn:#8FD8FF;
+}
+@A(airbrush) :is(h1,h2){text-shadow:0 0 28px rgba(255,79,160,.45)}
+@C(airbrush) :is(.stat,.col){background:linear-gradient(160deg,rgba(255,79,160,.14),rgba(92,225,230,.08));border:1px solid var(--rule);border-radius:20px;padding:24px 30px}
+@C(airbrush) .stat{border-top:1px solid var(--rule)}
+@C(airbrush){isolation:isolate}
+@C(airbrush)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 50% 110%,rgba(255,79,160,.30),rgba(255,154,90,.12) 50%,transparent 75%)}
+@T(airbrush){isolation:isolate}
+@T(airbrush)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#190B2E 0%,#2D0F45 42%,#5A1452 74%,#7A1F48 100%)}
+@T(airbrush)::after{content:"";position:absolute;inset-inline-end:180px;inset-block-start:150px;width:420px;height:420px;z-index:-1;pointer-events:none;border-radius:50%;background:linear-gradient(180deg,#FFE27A 0%,#FF9A5A 50%,#FF4FA0 100%);-webkit-mask:repeating-linear-gradient(180deg,#000 0 30px,transparent 30px 40px);mask:repeating-linear-gradient(180deg,#000 0 30px,transparent 30px 40px);box-shadow:0 0 120px rgba(255,79,160,.6);opacity:.85}
+/* /THEME */

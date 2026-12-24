@@ -1,0 +1,19 @@
+/* ---------- 41 softfocus: wellness, care, beauty, coaching, AI assistants and calm product stories ---------- */
+/* THEME:softfocus | Soft Focus | #7C4DEB | https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap */
+html[data-theme="softfocus"]{
+  --bg:#F7F4FB; --bg2:#EDE7F6; --ink:#2A2438; --ink2:#5E5672; --rule:#DCD3EA; --rule-strong:#2A2438;
+  --brand:#7C4DEB; --brand-text:#6A3FD8; --on-brand:#FFFFFF;
+  --hero-bg:#F1ECF8; --hero-ink:#231D31; --hero-ink2:#4F4763; --hero-rule:#CFC4E2; --hero-brand:#6A3FD8;
+  --bleed-bg:#2A2438; --bleed-ink:#F7F4FB;
+  --f-display:"Instrument Serif",Georgia,"Times New Roman",serif; --f-body:"Inter","Helvetica Neue",Arial,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --w-display:400; --ls-display:-0.01em; --em-style:italic;
+  --radius:28px; --chart-radius:12px; --rule-w:1px; --letterbox:#E4DDEF;
+  --s1:#7C4DEB; --s2:#E58FB0; --s3:#7CC6B5; --muted-bar:#DED6EC; --hot:#C2477A; --hot-text:#A8345F;
+  --code-bg:#2A2438; --code-ink:#F7F4FB; --c-kw:#C9B3FF; --c-str:#B4E8D6; --c-num:#FFC9DD; --c-com:#A39BB6; --c-fn:#A9D4FF;
+}
+html[data-theme="softfocus"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) :is(.stat,.col){background:color-mix(in srgb,#FFFFFF 70%,transparent);border:1px solid #FFFFFF;border-radius:28px;padding:24px 30px;box-shadow:0 20px 50px rgba(106,63,216,.10)}
+html[data-theme="softfocus"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"])) .stat{border-top:1px solid #FFFFFF}
+html[data-theme="softfocus"] .slide{isolation:isolate}
+html[data-theme="softfocus"] .slide:not(:is([data-layout="title"],[data-layout="section"],[data-layout="closing"],[data-layout="full-bleed"],[data-tone="hero"]))::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 88% 12%,rgba(201,179,255,.55),transparent 32%),radial-gradient(circle at 8% 96%,rgba(255,201,221,.5),transparent 34%)}
+html[data-theme="softfocus"] .slide:is([data-layout="title"],[data-layout="section"],[data-layout="closing"])::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 78% 26%,rgba(201,179,255,.85),transparent 34%),radial-gradient(circle at 24% 78%,rgba(255,201,221,.8),transparent 36%),radial-gradient(circle at 60% 90%,rgba(180,232,214,.7),transparent 30%)}
+/* /THEME */
