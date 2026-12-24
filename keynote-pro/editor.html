@@ -233,11 +233,17 @@ function patch() { // returns the new file text; updates `orig` and the parsed c
   slides.forEach(s => { if (!s.dataset.notesChanged) return; const n = s.querySelector('.notes');
     if (n.dataset.kpeNew) { const r = range(s); cuts.push({inStart: r.inEnd, inEnd: r.inEnd, html: `  <aside class="notes">${n.innerHTML}</aside>\n`}); after.push(() => { delete n.dataset.kpeNew; }); }
     else cuts.push({...range(n), html: n.innerHTML}); });
-  const figs = [...src.querySelectorAll(FIGS)];
-  figEdits.forEach((json, k) => { const sc = figs[k] && figs[k].querySelector(':scope > script[type="application/json"]'); if (!sc) throw new Error('could not find figure ' + (k + 1));
-    // The range is found by tag and count; scripts inside svg or template, or odd markup, can shift that count. So the
-    // range must hold exactly this figure's data under exactly its open tag, or the save is refused: never write elsewhere.
-    const r = range(sc); if (!/^<script\s[^>]*\btype=(["']?)application\/json\1[\s>]/i.test(orig.slice(r.start, r.inStart)) || orig.slice(r.inStart, r.inEnd).replace(/\r\n?/g, '\n') !== sc.textContent.replace(/\r\n?/g, '\n')) throw new Error('figure ' + (k + 1) + ' could not be located safely in the file; nothing was saved');
+  const figs = [...src.querySelectorAll(FIGS)], all = [...src.querySelectorAll('figure.kp-board,figure.kp-plot')];
+  // Find each figure in the text by its own open tag (class read like the HTML tokenizer: the first class attribute), and
+  // its data inside that figure's own range, never by a global script count. Any doubt refuses the save: never write elsewhere.
+  const isFig = r => { const a = orig.slice(r.start, r.inStart).replace(/^<figure/i, '').replace(/\/?>$/, ''), are = /([^\s"'>\/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g; let m;
+    while ((m = are.exec(a))) if (m[1].toLowerCase() === 'class') return /(^|\s)kp-(board|plot)(\s|$)/.test((m[2] || '').replace(/^["']|["']$/g, '')); return false; };
+  const inText = (by.figure || []).filter(isFig);
+  figEdits.forEach((json, k) => { const fail = () => Object.assign(new Error('figure ' + (k + 1) + ' could not be located safely in the file; nothing was saved'), {fig: k});
+    const sc = figs[k] && figs[k].querySelector(':scope > script[type="application/json"]'), fr = inText[all.indexOf(figs[k])]; if (!sc) throw new Error('could not find figure ' + (k + 1));
+    if (inText.length !== all.length || !fr || fr.inEnd < 0) throw fail();
+    const own = (by.script || []).filter(r => r.start >= fr.inStart && r.end <= fr.inEnd && r.inEnd >= 0), r = own[0];
+    if (own.length !== 1 || !/^<script\s[^>]*\btype=(["']?)application\/json\1[\s>]/i.test(orig.slice(r.start, r.inStart)) || orig.slice(r.inStart, r.inEnd).replace(/\r\n?/g, '\n') !== sc.textContent.replace(/\r\n?/g, '\n')) throw fail();
     const safe = json.replace(/</g, '\\u003c'); cuts.push({...r, html: '\n' + safe + '\n    '}); after.push(() => { sc.textContent = '\n' + safe + '\n    '; }); });
   const t = $('#title').value.trim(), deck = src.querySelector('.deck');
   if (t && deck && deck.dataset.title !== t) { const r = range(deck), open = orig.slice(r.start, r.inStart);
@@ -252,7 +258,7 @@ function patch() { // returns the new file text; updates `orig` and the parsed c
   return out;
 }
 async function save() {
-  if (!src) return; let html; try { html = patch(); } catch (e) { toast('Could not save: ' + e.message); return; }
+  if (!src) return; let html; try { html = patch(); } catch (e) { if (e.fig !== undefined) { figEdits.delete(e.fig); toast('Could not save: ' + e.message + '. That figure edit was set aside (it stays in the preview); save again for your other edits'); } else toast('Could not save: ' + e.message); return; }
   try {
     if (!handle && window.showSaveFilePicker) handle = await showSaveFilePicker({suggestedName: name, types: [{description: 'HTML deck', accept: {'text/html': ['.html']}}]});
     if (handle) { const w = await handle.createWritable(); await w.write(html); await w.close(); setDirty(false); renderList(); toast('Saved ' + handle.name); return; }

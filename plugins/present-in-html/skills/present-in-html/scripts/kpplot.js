@@ -17,6 +17,8 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('kp-rm');
 const FS = {tick: 26, cat: 28, val: 28, note: 28, tip: 28};
 const MAXN = 2000; // points per series: a guard, not a design limit
+const MAXMARKS = 5000; // values in one plot, all series together: 24 series of 2,000 bars would stall the deck for seconds
+const MAXCATS = 400; // categories for bars, columns, waterfall, pie, donut and radar (one mark each, per series)
 const MAXHEAT = 80; // rows and columns of a heatmap: 6,400 cells at most, so stored or authored data cannot stall the deck
 const TYPES = ['column', 'bar', 'line', 'area', 'waterfall', 'scatter', 'bubble', 'pie', 'donut', 'heatmap', 'radar'];
 const FAMILY = t => (t === 'heatmap' ? 'heat' : t === 'scatter' || t === 'bubble' ? 'xy' : 'cat');
@@ -119,6 +121,8 @@ function norm(raw) { // a clean, bounded copy of what the author wrote: never tr
     z: arr(d.z).map(r => arr(r).map(num)), colors: d.colors && typeof d.colors === 'object' ? d.colors : {}};
   o.series = arr(d.series).slice(0, 24).map((s, i) => ({name: str(s && s.name) || 'Series ' + (i + 1), y: arr(s && s.y).map(num), color: s && s.color, dash: !!(s && s.dash),
     points: arr(s && s.points).map(p => (Array.isArray(p) ? [num(p[0]), num(p[1]), num(p[2])] : [null, null, null])).filter(p => p[0] != null && p[1] != null)}));
+  const per = Math.floor(MAXMARKS / o.series.length), cats = /^(column|bar|waterfall|pie|donut|radar)$/.test(type) ? Math.min(per, MAXCATS) : per;
+  o.series.forEach(s => { s.y.length = Math.min(s.y.length, cats); s.points.length = Math.min(s.points.length, per); }); o.x.length = Math.min(o.x.length, FAMILY(type) === 'cat' ? cats : MAXN);
   if (type === 'heatmap') { o.x = o.x.slice(0, MAXHEAT); o.yCats = o.yCats.slice(0, MAXHEAT); o.z = o.z.slice(0, MAXHEAT).map(r => r.slice(0, MAXHEAT)); }
   if (!o.series.length) o.series = [{name: 'Series 1', y: [], points: [], color: null, dash: false}];
   if (FAMILY(type) === 'cat') { const n = Math.max(o.x.length, ...o.series.map(s => s.y.length)); while (o.x.length < n) o.x.push(String(o.x.length + 1)); o.series.forEach(s => { while (s.y.length < n) s.y.push(null); s.y.length = n; }); }

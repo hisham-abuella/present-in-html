@@ -276,7 +276,8 @@ takes it out). Then, usually on the `diagram` layout:
 - **Write `<` as `\u003c` inside figure JSON.** The browser reads the script element before JSON does, so a raw `<` from
   source material (`</script>`, `<!--`) could end the data and become markup. The runtime and `editor.html` already write
   it this way; `check.mjs` fails a deck whose figure JSON holds a raw `<`. Limits: 400 boxes and 800 lines per board,
-  24 series and 2,000 points per plot, 80 by 80 heatmap cells.
+  24 series and 2,000 points per series, 5,000 values per plot in all (400 categories for bars, columns, waterfall, pie,
+  donut and radar), 80 by 80 heatmap cells.
 
 **Plots.** The same runtime draws charts from JSON, with hover tooltips, a legend that hides and shows a series, and an
 entrance animation. Press **D** on a plot to open a data grid beside it: type a number and the chart redraws as you type;
