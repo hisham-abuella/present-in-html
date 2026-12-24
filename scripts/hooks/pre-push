@@ -24,7 +24,7 @@ while read -r lref lsha rref rsha; do
                 || { echo "pre-push: $lref ($lsha) failed the security gate or the plugin check; nothing was pushed" >&2; status=1; }
         fi
         # phones: the template and the model deck fit, work by touch and hold at most 50 MB (docs: publish-deck, references/sharing.md)
-        ( cd "$WT/keynote-pro" && node check.mjs template.html examples/beyond-slides.html --phone ) \
+        ( cd "$WT/keynote-pro" && node check.mjs template.html examples/beyond-slides.html --phone --offline ) \
             || { echo "pre-push: $lref ($lsha) failed the phone check; nothing was pushed" >&2; status=1; }
         git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1
     else echo "pre-push: could not check out $lsha to check it" >&2; status=1; fi

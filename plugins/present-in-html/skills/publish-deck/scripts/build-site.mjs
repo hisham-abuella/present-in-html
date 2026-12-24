@@ -34,6 +34,7 @@ const isLocal = u => u && !/^(?:[a-z][\w+.-]*:|\/\/|#|\/)/i.test(u) && !u.includ
 const refRe = /(\s(?:src|href|data-bg|data-src|poster)=")([^"]+)(")|(url\(\s*['"]?)([\w./%-]+\.(?:png|jpe?g|gif|webp|avif|svg|mp4|webm|mp3|m4a|ogg|wav|woff2?|ttf|otf|css))(['"]?\s*\))/gi;
 const missing = [], refused = [], pages = [], files = new Map();      // files: real source path -> destination
 const WEB = /\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|mov|m4v|mp3|m4a|ogg|oga|wav|vtt|woff2?|ttf|otf|css|js|mjs|json|webmanifest|html?|pdf|txt|csv)$/i;
+const MANIFEST = new Set(['name', 'short_name', 'description', 'id', 'start_url', 'scope', 'display', 'display_override', 'orientation', 'background_color', 'theme_color', 'icons', 'lang', 'dir', 'categories']);
 const DATA = /\.(json|pdf|txt|csv)$/i, PAGE = /\.html?$/i;
 const hidden = p => p.split(path.sep).some(seg => seg.startsWith('.') && seg !== '.' && seg !== '..');
 const within = (root, p) => p === root || p.startsWith(root + path.sep);
@@ -198,6 +199,13 @@ while (queue.length) {
   const icons = src => {
     let m; try { m = JSON.parse(fs.readFileSync(src, 'utf8')); } catch { refused.push(`${pg.label}: ${path.basename(src)} (not valid JSON)`); return; }
     if (path.dirname(src) !== dir) { refused.push(`${pg.label}: ${path.basename(src)} (keep it next to the deck)`); return; }
+    // only a real manifest: small, and nothing but manifest members, so a data file cannot go public under this name
+    const extra = m && typeof m === 'object' && !Array.isArray(m) ? Object.keys(m).filter(k => !MANIFEST.has(k)) : ['(not an object)'];
+    if (extra.length || fs.statSync(src).size > 16384) { refused.push(`${pg.label}: ${path.basename(src)} (not a plain web manifest: ${extra.slice(0, 3).join(', ') || 'over 16 KB'})`); return; }
+    if (strip) { // its texts must not repeat a removed speaker note, whole or in part
+      const said = []; JSON.stringify(m, (k, v) => { if (typeof v === 'string') said.push(v.replace(/\s+/g, ' ').trim()); return v; });
+      if (said.some(v => noteTexts.some(t => v.includes(t) || (v.length > 15 && t.includes(v))))) { refused.push(`${pg.label}: ${path.basename(src)} repeats a speaker note`); return; }
+    }
     for (const i of Array.isArray(m?.icons) ? m.icons : []) if (typeof i?.src === 'string' && isLocal(i.src)) {
       if (!/\.(png|jpe?g|webp|svg|ico)$/i.test(i.src)) { refused.push(`${pg.label}: ${path.basename(src)} icon ${i.src} (not a picture)`); continue; }
       const t = target(i.src, `${pg.label} app icon`); if (!t) continue;

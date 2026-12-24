@@ -190,6 +190,13 @@ try {
     try { execFileSync('node', [bs, path.join(d, 'l2.html'), '--out', o2, '--strip-notes'], {stdio: 'pipe'}); return fs.readFileSync(path.join(o2, 'index.html'), 'utf8'); } catch { return null; } };
   const l2ok = l2run(l2('id="kp-i18n"', '{"lang":"ar","text":{"Hi":"<b>KEEPME</b>"},"notes":{"a":"PLANTED translated note, long enough to be checked"}}'));
   if (!l2ok || /PLANTED/.test(l2ok) || !l2ok.includes('KEEPME')) fail('strip notes', 'translated notes in kp-i18n survive --strip-notes, or the translation was lost');
+  // the web manifest: a good one is published with its icon; a data file under that name, a note in it, or an icon from outside, hidden or not a picture is refused
+  { const md = path.join(tmp, 'mani'), mo = path.join(tmp, 'mani-site'); fs.mkdirSync(path.join(md, 'deck'), {recursive: true}); const w = (f, t) => fs.writeFileSync(path.join(md, f), t);
+    w('out.png', 'x'); w('deck/i.png', 'x'); w('deck/.h.png', 'x'); w('deck/d.json', '{}'); fs.symlinkSync(path.join(md, 'out.png'), path.join(md, 'deck/link.png'));
+    w('deck/index.html', '<!doctype html><title>t</title><link rel="manifest" href="app.webmanifest"><section class="slide"><aside class="notes">SECRETNOTE alpha beta gamma</aside></section>');
+    const pubd = man => { w('deck/app.webmanifest', typeof man === 'string' ? man : JSON.stringify(man)); try { execFileSync('node', [bs, path.join(md, 'deck/index.html'), '--out', mo, '--strip-notes', '--allow-outside', '--allow-data'], {stdio: 'pipe'}); const l = fs.readdirSync(mo).sort().join(); fs.rmSync(mo, {recursive: true, force: true}); return l; } catch (e) { return null; } };
+    const okm = pubd({name: 't', icons: [{src: 'i.png'}]}); if (okm !== '.nojekyll,app.webmanifest,i.png,index.html') fail('manifest', 'a plain web manifest and its icon were not published: ' + okm);
+    for (const bad of ['not json', '[]', {customers: [{email: 'a'}]}, {description: 'SECRETNOTE alpha beta gamma'}, {name: 'SECRETNOTE  alpha beta'}, {name: 'x'.repeat(17000)}, ...['../out.png', 'link.png', '.h.png', 'd.json', '%2e%2e/out.png'].map(src => ({icons: [{src}]}))]) { const l = pubd(bad); if (l !== null) fail('manifest', `published instead of refused: ${JSON.stringify(bad).slice(0, 80)}`); } }
   // a deck on the current engine can be published: nothing in the engine's own text may read as a missing file
   fs.copyFileSync(path.join(ROOT, 'keynote-pro/template.html'), path.join(d, 'tpl.html'));
   try { execFileSync('node', [bs, path.join(d, 'tpl.html'), '--out', path.join(tmp, 'site-tpl'), '--strip-notes'], {stdio: 'pipe'}); }
