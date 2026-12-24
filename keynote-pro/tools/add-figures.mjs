@@ -4,6 +4,7 @@
    block; --remove takes it out. Usage: node tools/add-figures.mjs deck.html [--remove]
    Then write <figure class="dg kp-board"><script type="application/json">{...}</script></figure> on a slide (README, Boards and plots). */
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -18,7 +19,9 @@ const starts = html.split('\n').filter(l => l.startsWith(START)).length, ends = 
 if (starts > 1 || ends > 1 || starts !== ends) { console.error('the deck has ' + starts + ' figure start markers and ' + ends + ' end markers; fix by hand, nothing was changed'); process.exit(1); }
 if (starts && !BLOCK.test(html)) { console.error('the figure block in the deck was changed by hand; nothing was changed'); process.exit(1); }
 html = html.replace(BLOCK, '');
-const write = out => { const tmp = file + '.kpfig-tmp'; fs.writeFileSync(tmp, out); fs.renameSync(tmp, file); }; // never a half-written deck
+const write = out => { // never a half-written deck; the temp name is unpredictable and created exclusively (wx refuses an existing path or link)
+  const tmp = file + '.' + crypto.randomBytes(8).toString('hex') + '.tmp';
+  try { fs.writeFileSync(tmp, out, {flag: 'wx', mode: fs.statSync(file).mode & 0o777}); fs.renameSync(tmp, file); } catch (e) { try { fs.unlinkSync(tmp); } catch {} throw e; } };
 if (args.includes('--remove')) { write(html); console.log('removed editable figures from ' + file); process.exit(0); }
 const parts = ['kpfig.js', 'kpplot.js'].map(f => path.join(here, f)).filter(f => fs.existsSync(f));
 if (!parts.length || !parts[0].endsWith('kpfig.js')) { console.error('kpfig.js not found next to add-figures.mjs'); process.exit(1); }

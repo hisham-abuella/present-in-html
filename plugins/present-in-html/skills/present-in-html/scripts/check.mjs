@@ -393,9 +393,16 @@ async function wait3d(page) { // 3D decks: wait for the still pictures (they are
    (<!--) and turn data from source material into markup. The runtime and the editor write < as \u003c; hand-written JSON must too. */
 function figScan(abs) {
   const h = fs.readFileSync(abs, 'utf8'), out = [], body = (h.split('<!-- SLIDES:START -->')[1] || h).split('<!-- SLIDES:END -->')[0];
-  for (const m of body.matchAll(/<figure\b[^>]*\bclass\s*=\s*["'][^"']*\bkp-(?:board|plot)\b[^>]*>\s*<script\b[^>]*>/gi)) {
-    const from = m.index + m[0].length, to = body.toLowerCase().indexOf('</script', from), json = body.slice(from, to < 0 ? undefined : to);
-    if (json.includes('<')) out.push({slide: '-', m: 'figure JSON contains a raw "<" (it can end the script or start a comment): ' + JSON.stringify(json.slice(json.indexOf('<'), json.indexOf('<') + 24)), fix: 'write every < inside figure JSON as \\u003c'});
+  // The whole figure is read, not up to the first </script: the only markup allowed is one script open tag, its one
+  // closing tag and an optional figcaption after it. Anything else (a second script, a comment) fails, and the data must
+  // parse as JSON here, in Node, not only in the page.
+  for (const m of body.matchAll(/<figure\b[^>]*\bclass\s*=\s*(?:"[^"]*|'[^']*|[^\s>]*)\bkp-(?:board|plot)\b[^>]*>/gi)) {
+    const from = m.index + m[0].length, close = body.toLowerCase().indexOf('</figure', from), inner = body.slice(from, close < 0 ? undefined : close);
+    const p = inner.match(/^\s*<script\b[^>]*\btype\s*=\s*["']?application\/json["']?[^>]*>([\s\S]*)<\/script\s*>\s*(?:<figcaption\b[^>]*>[^<]*<\/figcaption>\s*)?$/i);
+    const bad = msg => out.push({slide: '-', m: msg, fix: 'write every < inside figure JSON as \\u003c; a figure holds only its JSON script (and a plain figcaption)'});
+    if (!p) { bad('a board or plot figure holds markup other than its JSON script: ' + JSON.stringify(inner.trim().slice(0, 60))); continue; }
+    if (p[1].includes('<')) { bad('figure JSON contains a raw "<" (it can end the script or start a comment): ' + JSON.stringify(p[1].slice(p[1].indexOf('<'), p[1].indexOf('<') + 24))); continue; }
+    try { JSON.parse(p[1]); } catch (e) { bad('figure JSON is not valid: ' + e.message.replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').slice(0, 120)); }
   }
   return out;
 }

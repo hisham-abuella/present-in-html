@@ -55,7 +55,8 @@ function setup(fig, name, t, i) {
   // Edits kept in this browser. Any page on the same origin (every local file, on file://) can read and write them, so:
   // they must be a plain object of sane size, a load that never finished last time skips them, ?kpreset in the address
   // drops them without drawing, and an edited figure always shows its mark (not only on hover).
-  if (store) { try {
+  var editable = fig.dataset.edit !== 'off' && !!t.edit; // a locked figure never takes stored data: it always shows the file's version
+  if (store && editable) { try {
     var k = skey(rec), lk = 'kp-fig-loading:' + location.pathname + ':' + rec.id, raw = store.getItem(k);
     if (raw && /[?&]kpreset\b/.test(location.search)) { store.removeItem(k); raw = null; }
     if (raw && store.getItem(lk)) { store.removeItem(k); store.removeItem(lk); raw = null; console.warn('kpfig: ' + rec.id + ': the stored edit did not draw last time, so it was dropped'); }
