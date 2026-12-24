@@ -14,7 +14,7 @@ var cur = null; // the figure being edited: {rec, ctx, bar, closers, hadEditing,
 
 KF.svg = function (tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs || {}) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 KF.html = function (tag, cls, parent) { var e = document.createElementNS(XH, tag); if (cls) e.setAttribute('class', cls); if (parent) parent.appendChild(e); return e; };
-KF.el = function (tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+KF.el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }; // text only: never a markup sink
 KF.esc = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
 KF.css = function (node, v) { return getComputedStyle(node).getPropertyValue(v).trim(); };
 KF.palette = function (node) { // series colours as CSS colour strings: the theme's three, then softer mixes of them
@@ -52,8 +52,21 @@ function setup(fig, name, t, i) {
   rec.text = rec.script ? rec.script.textContent : '{}';
   try { rec.authored = JSON.parse(rec.text || '{}'); } catch (e) { rec.authored = {}; fail(rec, 'not valid JSON (' + e.message + ')'); }
   rec.data = KF.clone(rec.authored);
-  if (store) { try { var s = JSON.parse(store.getItem(skey(rec)) || 'null'); if (s && s.src === hash(rec.text) && s.data) { rec.data = s.data; fig.classList.add('kf-changed'); } } catch (e) {} }
-  try { t.render(fig, rec.data, {live: false}); } catch (e) { fail(rec, e.message); }
+  // Edits kept in this browser. Any page on the same origin (every local file, on file://) can read and write them, so:
+  // they must be a plain object of sane size, a load that never finished last time skips them, ?kpreset in the address
+  // drops them without drawing, and an edited figure always shows its mark (not only on hover).
+  if (store) { try {
+    var k = skey(rec), lk = 'kp-fig-loading:' + location.pathname + ':' + rec.id, raw = store.getItem(k);
+    if (raw && /[?&]kpreset\b/.test(location.search)) { store.removeItem(k); raw = null; }
+    if (raw && store.getItem(lk)) { store.removeItem(k); store.removeItem(lk); raw = null; console.warn('kpfig: ' + rec.id + ': the stored edit did not draw last time, so it was dropped'); }
+    var s = raw && raw.length < 300000 ? JSON.parse(raw) : null;
+    if (s && s.src === hash(rec.text) && s.data && typeof s.data === 'object' && !Array.isArray(s.data)) {
+      store.setItem(lk, '1'); rec.data = s.data; fig.classList.add('kf-changed', 'kf-stored');
+      try { t.render(fig, rec.data, {live: false}); rec.drawn = true; } catch (e) { rec.data = KF.clone(rec.authored); fig.classList.remove('kf-changed', 'kf-stored'); store.removeItem(k); }
+      store.removeItem(lk);
+    }
+  } catch (e) {} }
+  if (!rec.drawn) try { t.render(fig, rec.data, {live: false}); } catch (e) { fail(rec, e.message); }
   KF.figs.push(rec);
   if (fig.dataset.edit === 'off' || !t.edit) return;
   var b = KF.el('button', 'kf-edit'); b.type = 'button'; b.setAttribute('aria-label', 'Edit this ' + (name === 'plot' ? 'chart' : 'diagram') + ' (D)');
@@ -79,7 +92,7 @@ function open(rec) {
   var sp = KF.el('span', 'kf-sp'), reset = KF.el('button', '', 'Reset'), copy = KF.el('button', '', 'Copy JSON'), done = KF.el('button', 'kf-done', 'Done');
   [reset, copy, done].forEach(function (b) { b.type = 'button'; });
   reset.title = 'Back to the version in the file'; reset.disabled = !fig.classList.contains('kf-changed');
-  reset.onclick = function () { if (store) try { store.removeItem(skey(rec)); } catch (e) {} rec.data = KF.clone(rec.authored); if (rec.script) rec.script.textContent = rec.text; fig.classList.remove('kf-changed'); emit(rec); close(); open(rec); };
+  reset.onclick = function () { if (store) try { store.removeItem(skey(rec)); } catch (e) {} rec.data = KF.clone(rec.authored); if (rec.script) rec.script.textContent = rec.text; fig.classList.remove('kf-changed', 'kf-stored'); emit(rec); close(); open(rec); };
   copy.onclick = function () { var t = format(rec.data); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy JSON'; }, 1400); }, function () { console.log(t); copy.textContent = 'In console'; }); };
   done.onclick = function () { close(); };
   bar.append(sp, reset, copy, done); fig.appendChild(bar);
@@ -125,6 +138,7 @@ var CSS = '.kp-board,.kp-plot{position:relative}' +
   '.kf-edit svg{width:100%;height:100%;display:block}' +
   '.kp-live figure:hover>.kf-edit,.kf-edit:focus-visible{opacity:1}' +
   '.kf-on .kf-edit,.kp-frame .kf-edit,.kp-thumb .kf-edit,.kf-on .kp-ui{display:none}' +
+  '.kf-stored:not(.kf-editing)>.kf-edit{opacity:.7}' +
   '.kf-changed>.kf-edit::after{content:"";position:absolute;top:4px;inset-inline-end:4px;width:14px;height:14px;border-radius:50%;background:var(--hot)}' +
   '.kf-editing{outline:2px dashed color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:14px;z-index:4}' +
   '.kf-bar{position:absolute;inset-inline:-14px;inset-block-end:calc(100% + 22px);display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:6;padding:5px 8px;background:var(--bg);color:var(--ink);border:1px solid var(--rule-strong);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.22);font:500 20px/1 var(--f-body)}' +
@@ -184,10 +198,14 @@ var col = function (c) { return COLORS.indexOf(c) > -1 ? c : 'ink'; };
 var shp = function (s) { return SHAPES.indexOf(s) > -1 ? s : 'box'; };
 function rng(seed) { var a = 0; for (var i = 0; i < seed.length; i++) a = (a * 31 + seed.charCodeAt(i)) | 0; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function num(v, d) { v = +v; return isFinite(v) ? v : d; }
+var FILLS = ['soft', 'none', 'solid'];
 function norm(d) {
-  d.nodes = Array.isArray(d.nodes) ? d.nodes.filter(function (n) { return n && n.id != null; }) : [];
-  d.edges = Array.isArray(d.edges) ? d.edges.filter(function (e) { return e && e.from != null && e.to != null; }) : [];
-  d.nodes.forEach(function (n) { n.id = String(n.id); n.x = num(n.x, 0); n.y = num(n.y, 0); n.w = Math.max(40, num(n.w, 280)); n.h = Math.max(30, num(n.h, 120)); });
+  // bounded: at most 400 boxes and 800 arrows, sizes and places clamped, so no data (stored or authored) can stall the deck
+  var cl = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
+  d.nodes = Array.isArray(d.nodes) ? d.nodes.filter(function (n) { return n && typeof n === 'object' && n.id != null; }).slice(0, 400) : [];
+  d.edges = Array.isArray(d.edges) ? d.edges.filter(function (e) { return e && typeof e === 'object' && e.from != null && e.to != null; }).slice(0, 800) : [];
+  d.nodes.forEach(function (n) { n.id = String(n.id).slice(0, 80); n.x = cl(num(n.x, 0), -20000, 20000); n.y = cl(num(n.y, 0), -20000, 20000); n.w = cl(num(n.w, 280), 40, 4000); n.h = cl(num(n.h, 120), 30, 4000);
+    if (FILLS.indexOf(n.fill) < 0) delete n.fill; });
   return d;
 }
 
@@ -469,7 +487,7 @@ function edit(fig, ctx) {
     draw(); var t = isE ? st.label[target.e] : st.text[target.n]; if (!t) return;
     var it = item(), before = it.text == null ? '' : String(it.text);
     E.typing = {t: t, before: before, target: target}; fig.classList.add('kfb-typing'); document.documentElement.classList.add('kp-editing-text');
-    t.contentEditable = 'true'; t.spellcheck = true; t.focus();
+    try { t.contentEditable = 'plaintext-only'; } catch (x) {} if (t.contentEditable !== 'plaintext-only') t.contentEditable = 'true'; t.spellcheck = true; t.focus(); // plain text: a rich paste never lands as HTML
     var rg = document.createRange(); rg.selectNodeContents(t); var s = getSelection(); s.removeAllRanges(); s.addRange(rg);
     t.addEventListener('blur', function () { if (E.typing && E.typing.t === t) finish(true); }, {once: true});
   }

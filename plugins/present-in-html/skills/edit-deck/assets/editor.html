@@ -163,7 +163,9 @@ function wire(w) {
   d.addEventListener('input', e => { const t = e.target.closest('[data-kpe]'); if (!t) return; const [i] = t.dataset.kpe.split('.').map(Number); edits[i].set(t.dataset.kpe, t); setDirty(true); $('#list').children[i].classList.add('changed'); listTitle(i); });
   d.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } if (e.key === 'Enter' && !e.shiftKey && e.target.closest('[data-kpe]') && !/^(LI|P|BLOCKQUOTE|TD|DD)$/.test(e.target.tagName)) e.preventDefault(); });
   d.addEventListener('kp-figedit', e => { const f = e.target, k = [...d.querySelectorAll(FIGS)].indexOf(f), s = [...d.querySelectorAll('.deck > .slide')].indexOf(f.closest('.slide'));
-    if (k < 0 || typeof e.detail?.json !== 'string') return; figEdits.set(k, e.detail.json); setDirty(true); if (s > -1) $('#list').children[s].classList.add('changed'); });
+    if (k < 0 || typeof e.detail?.json !== 'string') return;
+    let ok = false; try { const v = JSON.parse(e.detail.json); ok = !!v && typeof v === 'object' && !Array.isArray(v); } catch (x) {}
+    if (!ok) { toast('Ignored a figure edit that was not valid figure data'); return; } figEdits.set(k, e.detail.json); setDirty(true); if (s > -1) $('#list').children[s].classList.add('changed'); });
   d.addEventListener('paste', e => { if (!e.target.closest('[data-kpe]')) return; e.preventDefault(); d.execCommand('insertText', false, (e.clipboardData || w.clipboardData).getData('text/plain')); }); // plain text only
   showSlide();
 }
@@ -220,30 +222,31 @@ function cleanNode(live, beforeText, orig) { // the edited content, minus what t
 }
 const ordinal = e => [...src.getElementsByTagName(e.tagName)].filter(x => !x.dataset.kpeNew).indexOf(e); // notes added this session are not in the file yet
 function patch() { // returns the new file text; updates `orig` and the parsed copy
-  const by = scan(orig), cuts = [];
+  const by = scan(orig), cuts = [], after = []; // `after`: state changes made only once every cut is known to be good
   const range = e => { const r = (by[e.tagName.toLowerCase()] || [])[ordinal(e)]; if (!r || r.inEnd < 0) throw new Error('could not find ' + e.tagName); return r; };
   edits.forEach(m => m.forEach((live, id) => {
     if (live.innerHTML === live.dataset.kpeStart) return;
     const e = src.querySelector(`[data-kpe-id="${id}"]`); if (!e) return;
     const before = live.dataset.kpeText || e.textContent, html = cleanNode(live, before, e);
-    cuts.push({...range(e), html}); live.dataset.kpeStart = live.innerHTML;
+    cuts.push({...range(e), html}); after.push(() => { live.dataset.kpeStart = live.innerHTML; });
   }));
   slides.forEach(s => { if (!s.dataset.notesChanged) return; const n = s.querySelector('.notes');
-    if (n.dataset.kpeNew) { const r = range(s); cuts.push({inStart: r.inEnd, inEnd: r.inEnd, html: `  <aside class="notes">${n.innerHTML}</aside>\n`}); delete n.dataset.kpeNew; }
+    if (n.dataset.kpeNew) { const r = range(s); cuts.push({inStart: r.inEnd, inEnd: r.inEnd, html: `  <aside class="notes">${n.innerHTML}</aside>\n`}); after.push(() => { delete n.dataset.kpeNew; }); }
     else cuts.push({...range(n), html: n.innerHTML}); });
   const figs = [...src.querySelectorAll(FIGS)];
   figEdits.forEach((json, k) => { const sc = figs[k] && figs[k].querySelector(':scope > script[type="application/json"]'); if (!sc) throw new Error('could not find figure ' + (k + 1));
-    try { JSON.parse(json); } catch (e) { throw new Error('figure ' + (k + 1) + ' has invalid data'); }
-    const safe = json.replace(/</g, '\\u003c'); cuts.push({...range(sc), html: '\n' + safe + '\n    '}); sc.textContent = '\n' + safe + '\n    '; });
-  figEdits = new Map();
+    // The range is found by tag and count; scripts inside svg or template, or odd markup, can shift that count. So the
+    // range must hold exactly this figure's data under exactly its open tag, or the save is refused: never write elsewhere.
+    const r = range(sc); if (!/^<script\s[^>]*\btype=(["']?)application\/json\1[\s>]/i.test(orig.slice(r.start, r.inStart)) || orig.slice(r.inStart, r.inEnd).replace(/\r\n?/g, '\n') !== sc.textContent.replace(/\r\n?/g, '\n')) throw new Error('figure ' + (k + 1) + ' could not be located safely in the file; nothing was saved');
+    const safe = json.replace(/</g, '\\u003c'); cuts.push({...r, html: '\n' + safe + '\n    '}); after.push(() => { sc.textContent = '\n' + safe + '\n    '; }); });
   const t = $('#title').value.trim(), deck = src.querySelector('.deck');
   if (t && deck && deck.dataset.title !== t) { const r = range(deck), open = orig.slice(r.start, r.inStart);
     const tr = (by.title || [])[0], old = deck.dataset.title; if (tr && orig.slice(tr.inStart, tr.inEnd).trim() === esc(old || '')) cuts.push({inStart: tr.inStart, inEnd: tr.inEnd, html: esc(t)}); // the tab title follows when it was the same
-    if (/data-title="/.test(open)) cuts.push({inStart: r.start, inEnd: r.inStart, html: open.replace(/data-title="[^"]*"/, () => `data-title="${esc(t).replace(/"/g, '&quot;')}"`)}); deck.dataset.title = t; }
+    if (/data-title="/.test(open)) cuts.push({inStart: r.start, inEnd: r.inStart, html: open.replace(/data-title="[^"]*"/, () => `data-title="${esc(t).replace(/"/g, '&quot;')}"`)}); after.push(() => { deck.dataset.title = t; }); }
   cuts.sort((a, b) => b.inStart - a.inStart);
   for (let i = 1; i < cuts.length; i++) if (cuts[i].inEnd > cuts[i - 1].inStart) throw new Error('overlapping edits');
   let out = orig; cuts.forEach(c => out = out.slice(0, c.inStart) + c.html + out.slice(c.inEnd));
-  orig = out; slides.forEach(s => delete s.dataset.notesChanged);
+  after.forEach(f => f()); figEdits = new Map(); orig = out; slides.forEach(s => delete s.dataset.notesChanged);
   edits.forEach(m => m.forEach((live, id) => { const e = src.querySelector(`[data-kpe-id="${id}"]`); if (e) { e.innerHTML = cleanNode(live, '', e); live.dataset.kpeText = e.textContent; } })); // later saves find the same elements
   edits = slides.map(() => new Map());
   return out;

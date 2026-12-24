@@ -16,7 +16,8 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const clone = o => JSON.parse(JSON.stringify(o));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('kp-rm');
 const FS = {tick: 26, cat: 28, val: 28, note: 28, tip: 28};
-const MAXN = 2000; // points per series, cells per heatmap row: a guard, not a design limit
+const MAXN = 2000; // points per series: a guard, not a design limit
+const MAXHEAT = 80; // rows and columns of a heatmap: 6,400 cells at most, so stored or authored data cannot stall the deck
 const TYPES = ['column', 'bar', 'line', 'area', 'waterfall', 'scatter', 'bubble', 'pie', 'donut', 'heatmap', 'radar'];
 const FAMILY = t => (t === 'heatmap' ? 'heat' : t === 'scatter' || t === 'bubble' ? 'xy' : 'cat');
 const ONE = t => t === 'pie' || t === 'donut' || t === 'waterfall'; // one series only
@@ -118,13 +119,14 @@ function norm(raw) { // a clean, bounded copy of what the author wrote: never tr
     z: arr(d.z).map(r => arr(r).map(num)), colors: d.colors && typeof d.colors === 'object' ? d.colors : {}};
   o.series = arr(d.series).slice(0, 24).map((s, i) => ({name: str(s && s.name) || 'Series ' + (i + 1), y: arr(s && s.y).map(num), color: s && s.color, dash: !!(s && s.dash),
     points: arr(s && s.points).map(p => (Array.isArray(p) ? [num(p[0]), num(p[1]), num(p[2])] : [null, null, null])).filter(p => p[0] != null && p[1] != null)}));
+  if (type === 'heatmap') { o.x = o.x.slice(0, MAXHEAT); o.yCats = o.yCats.slice(0, MAXHEAT); o.z = o.z.slice(0, MAXHEAT).map(r => r.slice(0, MAXHEAT)); }
   if (!o.series.length) o.series = [{name: 'Series 1', y: [], points: [], color: null, dash: false}];
   if (FAMILY(type) === 'cat') { const n = Math.max(o.x.length, ...o.series.map(s => s.y.length)); while (o.x.length < n) o.x.push(String(o.x.length + 1)); o.series.forEach(s => { while (s.y.length < n) s.y.push(null); s.y.length = n; }); }
   return o;
 }
 const DEF = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'color-mix(in srgb,var(--s1) 55%,var(--bg))', 'color-mix(in srgb,var(--s2) 50%,var(--bg))', 'color-mix(in srgb,var(--s1) 50%,var(--ink))', 'color-mix(in srgb,var(--s3) 60%,var(--ink))', 'var(--hot)'];
 const NAMED = {s1: 'var(--s1)', s2: 'var(--s2)', s3: 'var(--s3)', brand: 'var(--brand)', hot: 'var(--hot)', muted: 'var(--muted-bar)', ink: 'var(--ink)', ink2: 'var(--ink2)'};
-const colorOf = (spec, i) => NAMED[spec] || (typeof spec === 'string' && /^#[0-9a-f]{3,8}$/i.test(spec) ? spec : DEF[i % DEF.length]);
+const colorOf = (spec, i) => (typeof spec === 'string' && Object.prototype.hasOwnProperty.call(NAMED, spec) ? NAMED[spec] : null) || (typeof spec === 'string' && /^#[0-9a-f]{3,8}$/i.test(spec) ? spec : DEF[i % DEF.length]);
 
 /* ---------- numbers ---------- */
 function locOf(fig, d) { if (d.locale && /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/.test(d.locale)) return d.locale; const l = (fig.closest('[lang]') || document.documentElement).getAttribute('lang') || 'en'; return /^ar/i.test(l) ? 'ar-EG' : l; }
@@ -141,7 +143,8 @@ function nice1(lo, hi, count) { // 1-2-5 ticks covering [lo, hi]
   const raw = (hi - lo) / Math.max(1, count), mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
   const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
   const a = Math.floor(lo / step + 1e-9) * step, b = Math.ceil(hi / step - 1e-9) * step, ticks = [];
-  for (let v = a; v <= b + step / 2; v += step) ticks.push(+v.toPrecision(12));
+  if (!isFinite(step) || !(step > 0) || a + step === a || !isFinite(a) || !isFinite(b)) return {lo: lo, hi: hi > lo ? hi : lo + 1, ticks: [lo]}; // numbers too big or too close to step through
+  for (let v = a; v <= b + step / 2 && ticks.length < 60; v += step) ticks.push(+v.toPrecision(12));
   return {lo: a, hi: b, ticks};
 }
 function logTicks(lo, hi) { const a = Math.floor(Math.log10(lo)), b = Math.ceil(Math.log10(hi)), t = []; for (let k = a; k <= b; k++) t.push(Math.pow(10, k)); return {lo: Math.pow(10, a), hi: Math.pow(10, b), ticks: t}; }

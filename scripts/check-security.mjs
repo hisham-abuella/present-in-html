@@ -180,6 +180,19 @@ try {
     let no = false; try { execFileSync('node', [bs, path.join(d, 'bad.html'), '--out', path.join(tmp, 'site-bad'), '--strip-notes'], {stdio: 'pipe'}); } catch { no = true; }
     if (!no) fail('strip notes', `published instead of refused: ${bad}`); fs.rmSync(path.join(tmp, 'site-bad'), {recursive: true, force: true});
   }
+  // editable figures: data is always written with < escaped, a misplaced save is refused, add-figures never cuts slides
+  const figSrc = f => fs.readFileSync(path.join(ROOT, 'keynote-pro', f), 'utf8');
+  if (!/return s\.replace\(\/<\/g, '\\\\u003c'\);/.test(figSrc('tools/kpfig.js'))) fail('figures', 'kpfig.js format() no longer escapes <');
+  const ed = figSrc('editor.html');
+  if (!/json\.replace\(\/<\/g, '\\\\u003c'\)/.test(ed) || !/could not be located safely/.test(ed)) fail('figures', 'editor.html figure save lost its < escape or its target check');
+  { const af = path.join(ROOT, `${SK}/present-in-html/scripts/add-figures.mjs`), tpl = fs.readFileSync(path.join(ROOT, `${SK}/present-in-html/assets/template.html`), 'utf8');
+    const deck = path.join(d, 'fig.html'), slides = n => (fs.readFileSync(deck, 'utf8').match(/<section class="slide"/g) || []).length;
+    fs.writeFileSync(deck, tpl.replace('<!-- SLIDES:START -->', '<!-- SLIDES:START -->\n<!-- KPFIG:START note -->')); const before = slides();
+    execFileSync('node', [af, deck], {stdio: 'pipe'}); execFileSync('node', [af, deck, '--remove'], {stdio: 'pipe'});
+    if (slides() !== before || !fs.readFileSync(deck, 'utf8').includes('<!-- SLIDES:END -->')) fail('figures', 'add-figures.mjs cut slides at a stray marker');
+    const bt = path.join(tmp, 'badtools'); fs.mkdirSync(bt); fs.copyFileSync(af, path.join(bt, 'add-figures.mjs')); fs.writeFileSync(path.join(bt, 'kpfig.js'), 'var a = "</script>";');
+    const pre = fs.readFileSync(deck, 'utf8'); let no = false; try { execFileSync('node', [path.join(bt, 'add-figures.mjs'), deck], {stdio: 'pipe'}); } catch { no = true; }
+    if (!no || fs.readFileSync(deck, 'utf8') !== pre) fail('figures', 'add-figures.mjs inlined a runtime holding </script'); }
   // editor server: no listing, no dotfiles, no other documents, Host checked
   fs.writeFileSync(path.join(d, '.hidden'), 'h'); fs.writeFileSync(path.join(d, 'notes.txt'), 't'); fs.writeFileSync(path.join(d, 'kp-editor.html'), '<!doctype html>');
   fs.mkdirSync(path.join(d, '.git')); fs.writeFileSync(path.join(d, '.git', 'a.png'), 'x');

@@ -389,11 +389,21 @@ async function wait3d(page) { // 3D decks: wait for the still pictures (they are
     return out; });
 }
 
+/* Figure JSON is read by the HTML parser before JSON.parse sees it: a raw < can end the script (</script>) or open a comment
+   (<!--) and turn data from source material into markup. The runtime and the editor write < as \u003c; hand-written JSON must too. */
+function figScan(abs) {
+  const h = fs.readFileSync(abs, 'utf8'), out = [], body = (h.split('<!-- SLIDES:START -->')[1] || h).split('<!-- SLIDES:END -->')[0];
+  for (const m of body.matchAll(/<figure\b[^>]*\bclass\s*=\s*["'][^"']*\bkp-(?:board|plot)\b[^>]*>\s*<script\b[^>]*>/gi)) {
+    const from = m.index + m[0].length, to = body.toLowerCase().indexOf('</script', from), json = body.slice(from, to < 0 ? undefined : to);
+    if (json.includes('<')) out.push({slide: '-', m: 'figure JSON contains a raw "<" (it can end the script or start a comment): ' + JSON.stringify(json.slice(json.indexOf('<'), json.indexOf('<') + 24)), fix: 'write every < inside figure JSON as \\u003c'});
+  }
+  return out;
+}
 async function checkFigs(page) { // boards and plots (add-figures.mjs): the runtime is there, the data parsed, every figure drew and is labelled
   return page.evaluate(() => { const out = [], figs = [...document.querySelectorAll('.deck > .slide :is(figure.kp-board,figure.kp-plot)')]; if (!figs.length) return out;
     if (!window.kpFig) return [{slide: '-', m: 'board or plot figure but the figure runtime is not in the deck', fix: 'node scripts/add-figures.mjs deck.html'}];
     figs.forEach(f => { const i = [...document.querySelectorAll('.deck > .slide')].indexOf(f.closest('.slide')) + 1, kind = f.classList.contains('kp-board') ? 'board' : 'plot';
-      const err = f.querySelector(':scope > .kf-err'); if (err) out.push({slide: i, m: `${kind}: ${err.textContent}`, fix: 'fix the JSON inside the figure\'s script element'});
+      const err = f.querySelector(':scope > .kf-err'); if (err) out.push({slide: i, m: `${kind}: ${err.textContent.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').slice(0, 300)}`, fix: 'fix the JSON inside the figure\'s script element'});
       else if (![...f.querySelectorAll('svg')].some(v => !v.closest('.kf-edit'))) out.push({slide: i, m: `${kind} did not draw`, fix: 'check the console and the figure\'s JSON'});
       if (!f.getAttribute('aria-label')) out.push({slide: i, m: `${kind} has no aria-label`, fix: 'describe what the figure shows in aria-label'}); });
     return out; });
@@ -439,7 +449,7 @@ for (const file of files) {
     if (theme) { await page.evaluate(t => window.kp.applyLook(t, document.documentElement.getAttribute('data-fonts'), false), theme); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { document.querySelectorAll('.chart').length; window.kp.refit(); }); }
     await page.evaluate(() => document.documentElement.classList.add('kp-idle')); const n = await page.evaluate(() => window.kp.count); const issues = [], warns = [];
     issues.push(...await wait3d(page)); issues.push(...await checkFigs(page));
-    if (firstRun) { firstRun = false; const a = await page.evaluate(authoring, LAYOUTS); issues.push(...a.out); warns.push(...a.warn, ...remoteScan(abs)); if (!LAYOUTS) warns.push({slide: '-', m: 'template.html not found next to check.mjs, layout names not verified', fix: 'keep check.mjs beside template.html'}); }
+    if (firstRun) { firstRun = false; const a = await page.evaluate(authoring, LAYOUTS); issues.push(...a.out, ...figScan(abs)); warns.push(...a.warn, ...remoteScan(abs)); if (!LAYOUTS) warns.push({slide: '-', m: 'template.html not found next to check.mjs, layout names not verified', fix: 'keep check.mjs beside template.html'}); }
     if (shotsDir) await page.addStyleTag({content: '.kp-ui,.kp-pen,.kp-set,.kp-toast,.kp-hint{display:none!important}'});
     if (wantOutline) { console.log(`outline of ${path.basename(file)}:`); (await page.evaluate(() => window.kp.outline())).forEach(r => console.log(`  ${r.level ? '   ' : ''}${String(r.n).padStart(2)}. ${r.title}  [${r.layout}${r.builds ? ', ' + r.builds + ' builds' : ''}${r.magic ? ', magic' : ''}${r.notes ? '' : ', NO NOTES'}]`)); }
     if (planFor(abs) && theme === themeList[0]) { const p = await comparePlan(page, planFor(abs)); issues.push(...p.out); warns.push(...p.warn); }

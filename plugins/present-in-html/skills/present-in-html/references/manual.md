@@ -262,6 +262,14 @@ takes it out). Then, usually on the `diagram` layout:
   (Enter keeps it, Esc cancels); Delete, Ctrl/Cmd+Z, Alt-drag or Ctrl/Cmd+D to duplicate, arrow keys to nudge.
   Done or Esc closes. Live edits stay in that browser until **Reset**; **Copy JSON** gives the new data to paste back, and
   `editor.html` saves them into the file. `data-edit="off"` on a figure keeps it fixed.
+- **Kept in the browser.** Live edits are stored per browser and are visible to every page on the same origin (on
+  `file://`, every local file you open), so treat them as a scratch copy, not a private one; save the ones you keep into
+  the file. An edited figure shows its pencil all the time. `?kpreset` at the end of the address drops a deck's stored
+  edits before anything is drawn, and an edit that stops a load is dropped on the next one.
+- **Write `<` as `\u003c` inside figure JSON.** The browser reads the script element before JSON does, so a raw `<` from
+  source material (`</script>`, `<!--`) could end the data and become markup. The runtime and `editor.html` already write
+  it this way; `check.mjs` fails a deck whose figure JSON holds a raw `<`. Limits: 400 boxes and 800 lines per board,
+  24 series and 2,000 points per plot, 80 by 80 heatmap cells.
 
 **Plots.** The same runtime draws charts from JSON, with hover tooltips, a legend that hides and shows a series, and an
 entrance animation. Press **D** on a plot to open a data grid beside it: type a number and the chart redraws as you type;
