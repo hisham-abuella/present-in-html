@@ -52,13 +52,14 @@ node <skill base dir>/scripts/build-site.mjs a.html b.html --out <scratch>/site 
 
 The script copies the deck (as `index.html` when there is one), every local file it references, the narration folder, and
 adds `.nojekyll`. A linked or embedded page (another deck in an iframe) is treated like the deck: its files are copied and
-`--strip-notes` strips it too. With `--strip-notes` it removes every element whose class is `notes` before collecting files,
+`--strip-notes` strips it too. With `--strip-notes` it removes every element whose class is `notes`, and the translated notes of a second language (`kp-i18n`), before collecting files,
 and refuses to write anything if notes remain. Because everything copied becomes public, it only takes web file types from inside the deck's folder, never
 hidden files, and follows symlinks to check where they really point. It stops and lists anything missing or refused instead
 of publishing. For a file outside the deck's folder (an image in `../assets/`), the better fix is to copy it next to the deck;
 pass `--allow-outside` only after checking with the user that every listed file is meant to be public (it is copied into
 `_ext/`). Never use it to get past a refusal you have not read. Build in a scratch location, not the user's project, and
-leave working files (`parts/`, `shots/`, `kp-editor.html`) out.
+leave working files (`parts/`, `shots/`, `kp-editor.html`) out. The clips of a second language (`"audio"` in `kp-i18n`) are not copied: the published
+deck then plays the first language's voice.
 
 ## 3. Push and turn on Pages
 

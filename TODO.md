@@ -124,7 +124,16 @@ Now: present-in-html 3, review-deck 3, edit-deck 2, publish-deck 2, deck-workflo
 - [x] A path that works without the scripts: `references/no-scripts.md` (template download from the repo, manual checklist).
 - [x] Zips per skill (`present-in-html`, `review-deck`, `edit-deck`) and listing text, free, linking to the repo (scratchpad agensi/).
 
-## 10. Housekeeping
+## 10. Presenter controls (from a real keynote, 2026-12-24)
+
+- [x] Voice bar per slide: play or pause (A), again (R), jump, time, `data-narr-stop`.
+- [x] Second language in the same deck (J, `kp-i18n`, `?lang=`), `check.mjs --lang`.
+- [x] Camera bubble (V, `data-camera`), live pages (`figure.kp-site`), `data-click="off"`.
+- [x] `tools/present.mjs`: a local launcher with Range support, this computer only.
+- [x] Fit is measured after entrance animations finish (text could shrink at random).
+- [ ] Edit the second language in `editor.html`.
+
+## 11. Housekeeping
 
 - [ ] Commit or drop the change in `keynote-pro/tools/gen-images.sh`.
 - [x] `scripts/build-plugin.sh --check` before each release (up to date 2026-12-21).

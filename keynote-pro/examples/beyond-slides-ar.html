@@ -739,14 +739,27 @@ html.kp-clean :is(.kp-ui,.kp-pen,.kp-set,.kp-ol,.kp-progress,.kp-toast,.kp-laser
 .kp-toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:rgba(24,24,26,.9);color:#fff;font:600 28px system-ui,sans-serif;padding:10px 22px;border-radius:12px;z-index:95;opacity:0;transition:opacity .2s;pointer-events:none}
 .kp-toast.on{opacity:1}
 /* Sound marker: shown only when the deck's narration clips exist. A click is what browsers need before they play sound. */
-.kp-sound{position:fixed;top:20px;right:20px;z-index:60;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(24,24,26,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f2f2f2;font:600 16px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.28);transition:opacity .3s}
-[dir="rtl"] .kp-sound{right:auto;left:20px;padding:8px 16px 8px 8px}
-.kp-sound svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.kp-sound button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;background:var(--brand,#0a84ff);color:#fff;font:700 16px system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.kp-sound button:hover{filter:brightness(1.12)}.kp-sound button:focus-visible{outline:2px solid #6db3ff;outline-offset:2px}
-.kp-sound.on button{background:rgba(255,255,255,.18)}
-html.kp-idle .kp-sound.on{opacity:0;pointer-events:none}html.kp-idle .kp-sound.on:focus-within{opacity:1;pointer-events:auto}
-@media (max-width:760px),(max-height:480px){.kp-sound{top:8px;right:8px;gap:8px;padding:4px 4px 4px 12px;font-size:13px}[dir="rtl"] .kp-sound{left:8px;padding:4px 12px 4px 4px}.kp-sound button{min-height:36px;padding:0 12px;font-size:13px}}
+.kp-sound{position:fixed;top:20px;right:20px;z-index:60;display:flex;align-items:center;gap:8px;padding:4px 18px 4px 4px;border-radius:999px;background:rgba(24,24,26,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#f2f2f2;font:600 16px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.28);transition:opacity .3s}
+[dir="rtl"] .kp-sound{right:auto;left:20px;padding:4px 4px 4px 18px}
+.kp-sound button{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;transition:transform .15s}
+.kp-sound button:hover{background:rgba(255,255,255,.26)}.kp-sound button:active{transform:scale(.95)}.kp-sound button:focus-visible{outline:2px solid #6db3ff;outline-offset:2px}
+.kp-sound .vp,.kp-sound .vp:hover{background:#fff;color:#18181a}.kp-sound svg{width:22px;height:22px;fill:currentColor}
+.kp-sound input{-webkit-appearance:none;appearance:none;width:140px;height:28px;margin:0 4px;background:linear-gradient(90deg,#fff var(--p,0%),rgba(255,255,255,.3) 0) center/100% 5px no-repeat;cursor:pointer}
+[dir="rtl"] .kp-sound input{background-image:linear-gradient(270deg,#fff var(--p,0%),rgba(255,255,255,.3) 0)}
+.kp-sound input::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}.kp-sound input::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:#fff}
+.kp-sound input:focus-visible{outline:2px solid #6db3ff;outline-offset:2px}.kp-sound time{font-variant-numeric:tabular-nums;min-width:88px;direction:ltr}
+.kp-sound-txt{padding-inline-start:14px}.kp-sound:not(.kp-new) .kp-sound-txt,.kp-sound.kp-new :is(.va,input,time){display:none}.kp-sound.kp-new{padding:4px;flex-direction:row}
+html.kp-l2-rtl .kp-sound{right:auto;left:20px}
+html.kp-idle .kp-sound:not(.kp-new){opacity:0;pointer-events:none}html.kp-idle .kp-sound:not(.kp-new):focus-within{opacity:1;pointer-events:auto}
+@media (max-width:760px),(max-height:480px){.kp-sound{top:8px;right:8px;font-size:13px}[dir="rtl"] .kp-sound{left:8px}.kp-sound input{width:80px}.kp-sound time{display:none}}
+/* Camera bubble (data-camera): drag it, click it for a larger one */
+.kp-cam{position:fixed;right:3vw;bottom:5vh;width:17vw;aspect-ratio:1;border-radius:50%;overflow:hidden;z-index:70;display:none;cursor:grab;touch-action:none;background:#111;box-shadow:0 0 0 4px var(--brand,#fff),0 18px 50px rgba(0,0,0,.5)}
+.kp-cam.on{display:block}.kp-cam.big{width:30vw}.kp-cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);pointer-events:none}
+.kp-ui [data-act="cam"][aria-pressed="true"]{color:#ff6b6b}
+/* A real page on a slide (.kp-site) */
+.kp-site{position:relative;overflow:hidden;margin:0;flex:1;min-height:0;min-width:0;aspect-ratio:16/10;border-radius:20px;outline:2px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+.kp-site>img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.kp-site iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff;opacity:0;transition:opacity .5s}.kp-site iframe.up{opacity:1}
 .kp-ink{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;pointer-events:none;touch-action:none}
 html.kp-penmode .kp-ink{pointer-events:auto;cursor:crosshair}
 .kp-laser{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle,#ff2d20 0 28%,rgba(255,45,32,.55) 45%,rgba(255,45,32,0) 70%);pointer-events:none;z-index:96;display:none}
@@ -801,7 +814,7 @@ html.kp-idle .kp-set{opacity:1}
   .slide{position:relative!important;visibility:visible!important;opacity:1!important;transform:none!important;width:1920px;height:1080px;break-after:page;break-inside:avoid;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .slide:last-of-type{break-after:auto}
-  .kp-ui,.kp-progress,.kp-overview,.kp-screen,.kp-toast,.kp-ink,.kp-pen,.kp-set,.kp-ol,.kp-sound{display:none!important}
+  .kp-ui,.kp-progress,.kp-overview,.kp-screen,.kp-toast,.kp-ink,.kp-pen,.kp-set,.kp-ol,.kp-sound,.kp-cam,.kp-site iframe{display:none!important}
   .kb,.kb *{opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}
   .fx-swap>:not(:last-child){display:none}.fx-typing::after,.fx-compare .fx-bar::after{display:none}
   .kd{stroke-dashoffset:0!important}
@@ -1801,7 +1814,7 @@ function update() {
   $('.kp-progress').style.transform = `scaleX(${N > 1 ? state.i / (N - 1) : 1})`;
   $('.kp-live-region').textContent = `Slide ${state.i + 1} of ${N}. ${titleOf(s)}`;
   if (location.hash !== '#' + SLUG[state.i]) try { history.replaceState(null, '', '#' + SLUG[state.i]); } catch (e) {}
-  ink.draw(); sendState(); markOutline(); narr.sync(); fxActive(s);
+  ink.draw(); sendState(); markOutline(); narr.sync(); sites.sync(); fxActive(s);
   const nx = slides[state.i + 1]; if (nx) $$('img', nx).forEach(im => im.decode && im.decode().catch(() => {})); // decode ahead: no first-visit hitch
 }
 
@@ -1834,11 +1847,11 @@ function fitSlide(s) { // shrink until everything is inside the safe area; if it
   const lo = DISPLAY.test(s.dataset.layout) ? .5 : FIT_MIN; while (!fits(s) && f - .04 >= lo - 1e-9) { f = +(f - .04).toFixed(2); s.style.setProperty('--fit', f); }
 }
 function redrawCharts() { slides.forEach(s => $$('.chart', s).forEach(f => { f.querySelector('.plot')?.remove(); f.querySelector('.legend')?.remove(); f.querySelector('.kp-gen')?.remove(); f.querySelector('table')?.classList.remove('sr-only'); drawChart(f); })); }
-function refit() { slides.forEach(s => s.style.removeProperty('--fit')); redrawCharts(); slides.forEach(fitSlide); redrawCharts(); } // charts are drawn to the plot's size, so redraw once the fit has settled
+function refit() { document.getAnimations().forEach(a => { if (a.effect?.target?.closest?.('.slide')) try { a.finish(); } catch (e) {} }); /* measure text at rest, never in the middle of its entrance */ slides.forEach(s => s.style.removeProperty('--fit')); redrawCharts(); slides.forEach(fitSlide); redrawCharts(); } // charts are drawn to the plot's size, so redraw once the fit has settled
 
 /* ---------- 9. Overview + presenter ---------- */
 const clone = (s, live) => { const c = s.cloneNode(true); c.removeAttribute('id'); c.classList.remove('is-current', 'is-active', 'is-top'); c.removeAttribute('style'); c.style.setProperty('--fit', s.style.getPropertyValue('--fit') || 1);
-  $$('.notes', c).forEach(n => n.remove()); $$('[id]', c).forEach(n => n.removeAttribute('id'));
+  $$('.notes, .kp-site iframe', c).forEach(n => n.remove()); $$('[id]', c).forEach(n => n.removeAttribute('id'));
   if (!live) c.classList.remove('kp-live'); else c.classList.add('is-current');
   return c; };
 let ov = null;
@@ -1998,12 +2011,13 @@ function markOutline() { if (!ol || !ol.classList.contains('on')) return; $$('.k
 const ICON = {
   prev: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', grid: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>',
   outline: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>', pres: '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 21l4-5 4 5"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>', set: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>', full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  lang: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.6 4 5.6 4 9s-1 6.400-4 9c-3-2.600-4-5.600-4-9s1-6.400 4-9z"/>', cam: '<rect x="3" y="6" width="12" height="12" rx="2.500"/><path d="M15 11l6-3.500v9L15 13z"/>',
   narr: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'};
 const btn = (act, label, key) => `<button type="button" data-act="${act}" aria-label="${label}${key ? ` (${key})` : ''}" title="${label}${key ? ` (${key})` : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[act === 'full' ? 'full' : act]}</svg></button>`;
 function buildUI() {
   const ui = el('div', 'kp-ui'); ui.setAttribute('role', 'toolbar'); ui.setAttribute('aria-label', 'Presentation controls');
-  ui.innerHTML = btn('prev', 'Previous', '←') + `<span class="kp-count" aria-hidden="true"></span>` + btn('next', 'Next', '→') + '<span class="kp-sep"></span>' + btn('outline', 'Outline', 'O') + btn('grid', 'Overview', 'G') + btn('pres', 'Presenter view', 'P') + btn('narr', 'Narration', 'A') + btn('pen', 'Marker', 'M') + btn('set', 'Theme and fonts', 'S') + btn('link', 'Copy link to this slide', 'K') + btn('full', 'Fullscreen', 'F');
-  ui.querySelector('[data-act="narr"]').hidden = true; // shown once a narration clip is found
+  ui.innerHTML = btn('prev', 'Previous', '←') + `<span class="kp-count" aria-hidden="true"></span>` + btn('next', 'Next', '→') + '<span class="kp-sep"></span>' + btn('outline', 'Outline', 'O') + btn('grid', 'Overview', 'G') + btn('pres', 'Presenter view', 'P') + btn('narr', 'Voice', 'A') + btn('lang', 'Language', 'J') + btn('cam', 'Camera', 'V') + btn('pen', 'Marker', 'M') + btn('set', 'Theme and fonts', 'S') + btn('link', 'Copy link to this slide', 'K') + btn('full', 'Fullscreen', 'F');
+  ['narr', 'lang', 'cam'].forEach(a => ui.querySelector(`[data-act="${a}"]`).hidden = true); // shown once a clip is found, a second language is there, data-camera is set
   document.body.append(ui, el('div', 'kp-progress'), Object.assign(el('div', 'kp-live-region'), {ariaLive: 'polite'}), el('div', 'kp-toast'), el('div', 'kp-screen'));
   $('.kp-live-region').setAttribute('aria-live', 'polite'); $('.kp-live-region').setAttribute('role', 'status');
   const pen = el('div', 'kp-pen'); pen.setAttribute('role', 'toolbar'); pen.setAttribute('aria-label', 'Marker');
@@ -2022,7 +2036,7 @@ function buildUI() {
     box.addEventListener('pointerleave', back); box.addEventListener('focusout', back); });
   syncSet();
   ui.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.act;
-    ({prev, next, outline: () => toggleOutline(), grid: () => toggleOverview(), pres: openPresenter, narr: () => narr.toggle(), pen: () => ink.set(!ink.on()), set: () => toggleSet(), link: () => copyLink(), full: fullscreen})[a]?.(); if (e.detail > 0 && !/outline|set|grid/.test(a)) b.blur(); });
+    ({prev, next, outline: () => toggleOutline(), grid: () => toggleOverview(), pres: openPresenter, narr: () => narr.toggle(), lang: () => i18n.toggle(), cam: () => camera.toggle(), pen: () => ink.set(!ink.on()), set: () => toggleSet(), link: () => copyLink(), full: fullscreen})[a]?.(); if (e.detail > 0 && !/outline|set|grid/.test(a)) b.blur(); });
   pen.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.col) ink.color(b.dataset.col); else ({hi: () => ink.hi(), erase: () => ink.eraser(), undo: () => ink.undo(), clear: () => ink.clear(), penoff: () => ink.set(false)})[b.dataset.act]?.(); });
 }
 function syncSet() { const t = committed.theme || root.getAttribute('data-theme'), f = committed.fonts || 'theme'; $$('#kp-th button').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === t)); $$('#kp-fo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.fo === f)); }
@@ -2053,7 +2067,7 @@ addEventListener('keydown', e => {
   else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k) || (k === ' ' && e.shiftKey)) { e.preventDefault(); prev(); }
   else if (k === 'Home') go(0, 0); else if (k === 'End') go(N - 1, Infinity);
   else if (kk === 'p') openPresenter(); else if (kk === 'f') fullscreen(); else if (kk === 'b' || k === '.') screen('black'); else if (kk === 'w') screen('white');
-  else if (kk === 'k') copyLink(); else if (kk === 'o') { e.preventDefault(); toggleOutline(); } else if (kk === 'm') ink.set(!ink.on()); else if (kk === 's') { e.preventDefault(); toggleSet(); } else if (kk === 'l') ink.laser(!ink.isLaser()); else if (kk === 'a') narr.toggle();
+  else if (kk === 'k') copyLink(); else if (kk === 'o') { e.preventDefault(); toggleOutline(); } else if (kk === 'm') ink.set(!ink.on()); else if (kk === 's') { e.preventDefault(); toggleSet(); } else if (kk === 'l') ink.laser(!ink.isLaser()); else if (kk === 'a') narr.toggle(); else if (kk === 'r') narr.again(); else if (kk === 'j') i18n.toggle(); else if (kk === 'v') camera.toggle();
   else if (kk === 'e' && ink.on()) ink.eraser(); else if (kk === 'h' && ink.on()) ink.hi(); else if (kk === 'c' && ink.on()) ink.clear();
 });
 let tx = 0, ty = 0, tt = 0;
@@ -2061,6 +2075,7 @@ addEventListener('touchstart', e => { if (ink.on() || e.touches.length > 1) retu
 addEventListener('touchend', e => { if (ink.on() || !tt) return; const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tt = 0;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) { (dx < 0) === !isRTL() ? next() : prev(); } }, {passive: true});
 addEventListener('click', e => { if (root.classList.contains('kp-editing')) return; const sc = $('.kp-screen'); if (sc.classList.contains('on')) { sc.classList.remove('on'); sendState(); return; }
+  if (deck.dataset.click === 'off') return; // keys, clicker, swipe and the arrows still move
   if (ink.on() || e.target.closest('a,button,input,.kp-ui,.kp-set,.kp-pen,.kp-overview,.kp-ol,pre') || getSelection().toString()) return; if (e.detail === 0) return;
   const x = e.clientX / innerWidth; ((x < .22) !== isRTL()) ? prev() : next(); });
 addEventListener('hashchange', () => { const k = fromHash(location.hash); if (k > -1 && k !== state.i) go(k, 0, {instant: true}); });
@@ -2071,40 +2086,104 @@ addEventListener('beforeprint', () => { finish(); });
 /* ---------- 13. Narration: one recorded clip per slide ----------
    <main class="deck" data-narration="audio/my-deck/"> plays audio/my-deck/<slide link id>.mp3 for each slide (A or the speaker button).
    The button stays hidden until the first slide's clip loads, so a deck can ship before its audio exists.
-   Once it loads, a "This deck has sound" marker with a Play with sound button also appears (top corner; Arabic labels when lang="ar").
-   While narration is on: arriving on a slide plays its clip and reveals its builds; when the clip ends the deck moves on. */
+   Once it loads, a bar in the top corner says the deck has sound and holds the controls: play or pause (A), this slide again (R),
+   a line to jump inside the clip, and the time. While the voice runs, arriving on a slide plays its clip and reveals its builds;
+   when the clip ends the deck moves on, unless the slide has data-narr-stop. Paused, moving between slides stays quiet. */
 const narr = (() => {
   const base = deck.dataset.narration;
-  if (!base) return {sync() {}, toggle() {}, probe() {}, on: () => false};
-  const url = i => new URL(base.replace(/\/?$/, '/') + encodeURIComponent(SLUG[i]) + '.mp3', location.href).href;
+  if (!base) return {sync() {}, toggle() {}, again() {}, reload() {}, probe() {}, on: () => false};
+  let l1Only = false; const alt = () => l1Only ? '' : i18n.audio(); // the second language's own clips; a slide without one plays the first language
+  const url = i => new URL((alt() || base).replace(/\/?$/, '/') + encodeURIComponent(SLUG[i]) + '.mp3', location.href).href;
   const a = new Audio(); a.preload = 'auto';
-  let on = false, ok = false, cur = -1, tAdv = 0, tRev = 0;
-  const button = () => $('.kp-ui [data-act="narr"]');
+  let want = false, ok = false, cur = -1, tAdv = 0, tRev = 0, bar = null, none = false, drag = false, used = false; // want: the voice should be running
+  const T = /^ar/i.test(root.lang) ? {has: 'العرض ده بالصوت', play: 'شغّل الصوت (A)', pause: 'وقّف الصوت (A)', again: 'الـ slide دي من الأول (R)', pos: 'المكان في التسجيل', none: 'مفيش صوت هنا'}
+    : {has: 'This deck has sound', play: 'Play the voice (A)', pause: 'Pause the voice (A)', again: 'Play this slide again (R)', pos: 'Position in this recording', none: 'No voice here'};
+  const I = {play: '<path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/>', pause: '<rect x="6" y="4.5" width="4.4" height="15" rx="1.4"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.4"/>', again: '<path d="M5 12a7.2 7.2 0 1 0 2.3-5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M8.6 2.6 6.9 7.4l5 .9z"/>'};
+  const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`, mm = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
   const clear = () => { clearTimeout(tAdv); clearTimeout(tRev); };
-  const advance = delay => { clearTimeout(tAdv); tAdv = setTimeout(() => { if (!on) return; const j = nextIndex(); if (j > -1) go(j, 0); else { set(false); endShow(); } }, delay); };
-  function sync() {
-    if (!on || cur === state.i) return; cur = state.i; clear(); a.pause();
-    a.src = url(state.i); a.play().catch(() => {});
-    tRev = setTimeout(() => { if (on && cur === state.i && state.step < slides[state.i].kp.steps) go(state.i, Infinity); }, 900); // the narration speaks to the whole slide
-  }
-  const T = /^ar/i.test(root.lang) ? {has: 'العرض ده بالصوت', play: 'شغّل بالصوت', playing: 'شغّال بالصوت', stop: 'وقّف'}
-    : {has: 'This deck has sound', play: 'Play with sound', playing: 'Playing with sound', stop: 'Stop'};
-  let pill = null;
-  function syncPill() { if (!pill) return; pill.classList.toggle('on', on); $('.kp-sound-txt', pill).textContent = on ? T.playing : T.has;
-    const b = $('button', pill); b.innerHTML = `<span aria-hidden="true">${on ? '■' : '▶'}</span> ${on ? T.stop : T.play}`; b.setAttribute('aria-pressed', on); }
-  function showPill() { // the marker and its start button; starting from the last slide goes back to the first
-    pill = el('div', 'kp-sound', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON.narr}</svg><span class="kp-sound-txt"></span><button type="button"></button>`);
-    pill.setAttribute('role', 'region'); pill.setAttribute('aria-label', T.has);
-    $('button', pill).addEventListener('click', e => { if (!on && state.i === N - 1) go(0, 0, {instant: true}); set(!on); if (e.detail > 0) e.currentTarget.blur(); });
-    document.body.appendChild(pill); syncPill(); }
-  function set(v) { on = !!v && ok; const b = button(); if (b) b.setAttribute('aria-pressed', on); cur = -1; clear();
-    if (on) sync(); else a.pause(); syncPill(); toast(on ? 'Narration on (A to stop)' : 'Narration off'); }
-  a.addEventListener('ended', () => { if (on) advance(1200); });
-  a.addEventListener('error', () => { if (!on || !a.getAttribute('src')) return; toast('No narration for this slide'); advance(3000); });
-  function probe() { const p = new Audio(); p.preload = 'metadata';
-    p.addEventListener('loadedmetadata', () => { ok = true; const b = button(); if (b) { b.hidden = false; b.setAttribute('aria-pressed', 'false'); } showPill(); }, {once: true});
-    p.src = url(0); }
-  return {sync, probe, toggle: () => { if (ok) set(!on); }, on: () => on};
+  const load = () => { l1Only = false; cur = state.i; none = false; clear(); a.pause(); a.src = url(cur); draw(); };
+  const run = () => { a.play().catch(() => {}); clearTimeout(tRev); tRev = setTimeout(() => { if (want && cur === state.i && state.step < slides[state.i].kp.steps) go(state.i, Infinity); }, 900); }; // the voice speaks to the whole slide
+  function sync() { if (!ok || cur === state.i) return; load(); if (want) run(); }
+  function play() { if (!ok) return; if (!used && state.i === N - 1) go(0, 0, {instant: true}); want = used = true; clear(); if (cur !== state.i) load(); if (a.ended) a.currentTime = 0; run(); draw(); }
+  function pause() { want = false; clear(); a.pause(); draw(); }
+  function again() { if (!ok) return; want = used = true; clear(); if (cur !== state.i) load(); a.currentTime = 0; run(); draw(); }
+  function draw() { const b = $('.kp-ui [data-act="narr"]'); if (b) b.setAttribute('aria-pressed', want); if (!bar) return;
+    bar.classList.toggle('on', want); bar.classList.toggle('kp-new', !used); const p = $('.vp', bar); if (p.dataset.k !== String(want)) { p.dataset.k = want; p.innerHTML = svg(want ? 'pause' : 'play'); p.title = want ? T.pause : T.play; p.setAttribute('aria-label', p.title); }
+    const d = a.duration, r = $('input', bar); if (!drag) { r.value = d ? a.currentTime / d * 1000 : 0; } r.style.setProperty('--p', r.value / 10 + '%'); $('time', bar).textContent = none ? T.none : mm(a.currentTime) + ' / ' + mm(d); }
+  a.addEventListener('ended', () => { if (!want) return; if (slides[state.i].hasAttribute('data-narr-stop')) return pause(); clearTimeout(tAdv); tAdv = setTimeout(() => { if (!want) return; const j = nextIndex(); if (j > -1) go(j, 0); else { pause(); endShow(); } }, 1200); });
+  a.addEventListener('error', () => { if (!a.getAttribute('src')) return; if (alt()) { l1Only = true; a.src = url(cur); if (want) run(); return; } none = true; draw(); if (want) { clearTimeout(tAdv); tAdv = setTimeout(() => { const j = nextIndex(); if (want && j > -1) go(j, 0); else pause(); }, 3000); } });
+  for (const e of ['timeupdate', 'loadedmetadata', 'durationchange']) a.addEventListener(e, draw);
+  function build() { bar = el('div', 'kp-sound', `<span class="kp-sound-txt">${T.has}</span><button type="button" class="vp"></button><button type="button" class="va" title="${T.again}" aria-label="${T.again}">${svg('again')}</button><input type="range" min="0" max="1000" value="0" aria-label="${T.pos}"><time>0:00</time>`);
+    bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', T.has); const r = $('input', bar);
+    $('.vp', bar).addEventListener('click', e => { want ? pause() : play(); if (e.detail > 0) e.currentTarget.blur(); }); $('.va', bar).addEventListener('click', e => { again(); if (e.detail > 0) e.currentTarget.blur(); });
+    r.addEventListener('input', () => { drag = true; clearTimeout(tAdv); if (a.duration) a.currentTime = r.value / 1000 * a.duration; draw(); }); r.addEventListener('change', () => { drag = false; if (want) run(); r.blur(); });
+    for (const n of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click']) bar.addEventListener(n, e => e.stopPropagation());
+    document.body.appendChild(bar); cur = -1; sync(); draw(); }
+  function probe() { const p = new Audio(); p.preload = 'metadata'; p.addEventListener('loadedmetadata', () => { ok = true; const b = $('.kp-ui [data-act="narr"]'); if (b) { b.hidden = false; b.setAttribute('aria-pressed', 'false'); } build(); }, {once: true}); p.src = url(0); }
+  return {sync, probe, again, reload() { if (!ok) return; load(); if (want) run(); }, toggle: () => want ? pause() : play(), on: () => want};
+})();
+
+/* ---------- 14. Second language at the press of a button (J) ----------
+   A JSON script tag with id="kp-i18n" among the slides holds the words (manual, section 9a):
+   {"lang":"ar","label":"عربي","layout":"mirror","audio":"audio/ar/","text":{"English html":"…"},"notes":{"slide-id":"…"}}
+   Words are swapped in place, so fullscreen, voice and camera carry on. "mirror" lays right-to-left slides out from the right;
+   "keep" leaves pictures and diagrams where they are and only turns the text. ?lang=ar opens the deck in that language. */
+const i18n = (() => {
+  const tag = document.getElementById('kp-i18n'); let D = null; try { D = tag && JSON.parse(tag.textContent); } catch (e) { console.error('kp-i18n is not valid JSON: ' + e.message); }
+  if (!D || !D.lang) return {toggle() {}, boot() {}, missing: [], lang: () => root.lang, audio: () => ''};
+  const L1 = root.lang || 'en', dir2 = D.dir || (/^(ar|fa|he|ur)\b/.test(D.lang) ? 'rtl' : 'ltr'), keep = D.layout === 'keep', T = D.text || {}, NOTES = D.notes || {}, key = 'kp-lang:' + location.pathname, items = [], missing = [], title1 = document.title;
+  let on = false; const SKIP = '.notes,svg,pre,code,script,style,[data-i18n="off"]', letters = t => /\p{L}{3}/u.test(t);
+  slides.forEach((s, i) => { // runs before the engine prepares the slides, while the HTML is still as written
+    const done = new Set(); $$('*', s).forEach(e => { if (e.closest(SKIP)) return; for (let p = e.parentElement; p && p !== s; p = p.parentElement) if (done.has(p)) return;
+      const h = e.innerHTML.trim(); if (h && Object.hasOwn(T, h)) { items.push([e, e.innerHTML, T[h]]); done.add(e); }
+      else if ([...e.childNodes].some(n => n.nodeType === 3 && letters(n.nodeValue))) missing.push(`slide ${i + 1}: ${h.slice(0, 80)}`); });
+    const n = $('aside.notes', s), t = NOTES[s.dataset.id]; if (n && t) items.push([n, n.innerHTML, '<p>' + String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>']); });
+  const nameOf = l => { try { return new Intl.DisplayNames([l], {type: 'language'}).of(l); } catch (e) { return l; } }; // a mistyped lang must not stop the deck
+  function set(v, quiet) { if (root.classList.contains('kp-editing')) return; on = v; const lang = on ? D.lang : L1;
+    items.forEach(([e, a, b]) => { e.innerHTML = on ? b : a; if (on) { e.lang = lang; if (keep) e.dir = dir2; } else { e.removeAttribute('lang'); if (keep) e.removeAttribute('dir'); } });
+    if (!keep && dir2 !== (root.dir || 'ltr')) slides.forEach(s => on ? s.dir = dir2 : s.removeAttribute('dir'));
+    root.classList.toggle('kp-l2', on); root.classList.toggle('kp-l2-rtl', on && dir2 === 'rtl'); const t1 = deck.dataset.title || title1, was = on ? t1 : T[t1] || t1, now = on ? T[t1] || t1 : t1; document.title = on ? T[title1] || title1 : title1;
+    $$('.kp-foot span', deck).forEach(f => { if (f.textContent === was) f.textContent = now; });
+    const b = $('.kp-ui [data-act="lang"]'), next = on ? nameOf(L1) : D.label || D.lang; if (b) { b.title = next + ' (J)'; b.setAttribute('aria-label', next + ' (J)'); b.setAttribute('aria-pressed', on); }
+    if (D.audio) narr.reload();
+    if (!quiet) { try { localStorage.setItem(key, lang); } catch (e) {} toast(on ? D.label || D.lang : L1 === 'en' ? 'English' : L1); }
+    return applyLook(root.getAttribute('data-theme'), root.getAttribute('data-fonts') || '', false, true).then(() => { sendState(); }); }
+  function boot() { const b = $('.kp-ui [data-act="lang"]'); if (b) b.hidden = false; let want = new URLSearchParams(location.search).get('lang'); if (!want && location.protocol !== 'about:') try { want = localStorage.getItem(key); } catch (e) {} // never inside the editor
+    return set(want === D.lang, true); }
+  addEventListener('storage', e => { if (e.key === key && (e.newValue === D.lang) !== on) set(e.newValue === D.lang, true); });
+  return {toggle: () => set(!on), set, boot, missing, lang: () => on ? D.lang : L1, audio: () => on && D.audio || ''};
+})();
+
+/* ---------- 15. Camera bubble: <main class="deck" data-camera> adds a button (V). Starts only when asked; the picture stays in this window. ---------- */
+const camera = (() => {
+  if (deck.dataset.camera === undefined) return {toggle() {}, boot() {}};
+  let stream = null, busy = false, d = null, box = null; const b = () => $('.kp-ui [data-act="cam"]');
+  function build() { box = el('div', 'kp-cam', '<video muted playsinline aria-label="Live camera"></video>'); document.body.appendChild(box);
+    for (const n of ['click', 'touchstart', 'touchend']) box.addEventListener(n, e => e.stopPropagation());
+    box.addEventListener('pointerdown', e => { const r = box.getBoundingClientRect(); d = {x: e.clientX - r.left, y: e.clientY - r.top, sx: e.clientX, sy: e.clientY, mv: 0}; box.setPointerCapture(e.pointerId); });
+    box.addEventListener('pointermove', e => { if (!d) return; d.mv = Math.max(d.mv, Math.hypot(e.clientX - d.sx, e.clientY - d.sy)); if (d.mv < 5) return; const w = box.offsetWidth;
+      box.style.left = Math.min(innerWidth - w, Math.max(0, e.clientX - d.x)) + 'px'; box.style.top = Math.min(innerHeight - w, Math.max(0, e.clientY - d.y)) + 'px'; box.style.right = box.style.bottom = 'auto'; });
+    box.addEventListener('pointerup', () => { if (d && d.mv < 5) box.classList.toggle('big'); d = null; }); }
+  const show = v => { box.classList.toggle('on', v); root.classList.toggle('kp-cam-on', v); b()?.setAttribute('aria-pressed', v); };
+  async function toggle() { if (busy) return; if (!box) build(); const v = $('video', box);
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; v.srcObject = null; return show(false); }
+    if (!navigator.mediaDevices?.getUserMedia) return toast('No camera here: open the deck in Chrome'); busy = true;
+    try { stream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 1280}, height: {ideal: 720}}, audio: false}); v.srcObject = stream; await v.play().catch(() => {}); show(true); } catch (e) { toast('Camera blocked or missing: allow it, then press V'); }
+    busy = false; }
+  return {toggle, boot() { const x = b(); if (x) x.hidden = false; }};
+})();
+
+/* ---------- 16. Real pages on a slide: figure.kp-site with data-src (the page), data-width, and a still picture inside (manual, section 12b) ----------
+   The page loads when its slide comes up and is removed when it leaves. The still stays under it: print, PDF, offline, or a site that refuses frames. */
+const sites = (() => {
+  const ALLOW = ['microphone', 'camera', 'fullscreen', 'autoplay', 'clipboard-write'], all = self === top ? $$('.kp-site[data-src]', deck) : []; let was = null, tm = [];
+  const open = f => { const u = new URL(f.dataset.src, location.href); if (!/^(https?|file):$/.test(u.protocol) || $('iframe', f)) return; const w = +f.dataset.width || 1280, k = f.clientWidth / w, i = document.createElement('iframe');
+    i.title = f.dataset.name || $('img', f)?.alt || u.hostname; const ok = (f.dataset.allow || '').toLowerCase().split(/[;,\s]+/).filter(x => ALLOW.includes(x)); if (ok.length) i.allow = ok.join('; ');
+    if (u.origin !== location.origin) { i.sandbox = 'allow-scripts allow-same-origin allow-forms allow-popups'; i.referrerPolicy = 'no-referrer'; } // another site can never move the deck to another page
+    i.style.cssText = `width:${w}px;height:${Math.ceil(f.clientHeight / k)}px;transform:scale(${k})`; i.addEventListener('load', () => setTimeout(() => i.classList.add('up'), 300)); i.src = u.href; f.appendChild(i); };
+  all.forEach(f => f.addEventListener('pointerleave', () => { if (document.activeElement?.tagName === 'IFRAME') { document.activeElement.blur(); focus(); } })); // the arrow keys come back to the deck
+  return {sync() { if (!all.length) return; const s = root.classList.contains('kp-all') ? null : slides[state.i]; if (s === was) return; was = s; tm.forEach(clearTimeout); tm = [];
+    all.forEach(f => { if (!s || !s.contains(f)) $('iframe', f)?.remove(); else tm.push(setTimeout(() => open(f), 700)); }); }};
 })();
 
 /* ---------- Boot ---------- */
@@ -2112,16 +2191,17 @@ let saved = null; try { saved = JSON.parse(localStorage.getItem(storeKey)); } ca
 if (!REG.themes[root.getAttribute('data-theme')]) root.setAttribute('data-theme', Object.keys(REG.themes)[0] || 'keynote-white');
 root.classList.toggle('kp-rm', rmq.matches);
 slides.forEach(prep);
-buildUI(); narr.probe();
+buildUI(); narr.probe(); camera.boot();
 const look = saved && REG.themes[saved.theme] ? applyLook(saved.theme, saved.fonts, false) : applyLook(root.getAttribute('data-theme'), root.getAttribute('data-fonts'), false);
 resize();
-Promise.race([look, new Promise(r => setTimeout(r, 3000))]).then(() => {
+const within3s = p => Promise.race([p, new Promise(r => setTimeout(r, 3000))]);
+within3s(look).then(() => within3s(i18n.boot())).then(() => {
   // charts were measured before webfonts: redraw them now that metrics are final
   refit();
   const k = fromHash(location.hash);
   go(k > -1 ? k : 0, 0, {instant: true}); root.classList.add('kp-ready'); wake();
   window.kp = {ready: true, outline, count: N, slugs: SLUG, link: i => linkOf(i == null ? state.i : i), copyLink, go: (i, s = 0) => go(i, s, {instant: true}), next, prev, slides, state,
-    showAll(i) { finish(); root.classList.add('kp-all', 'kp-clean'); go(i, Infinity, {instant: true}); }, refit, applyLook, themes: Object.keys(REG.themes), fonts: Object.keys(REG.fonts)};
+    showAll(i) { finish(); root.classList.add('kp-all', 'kp-clean'); go(i, Infinity, {instant: true}); }, refit, applyLook, i18n, themes: Object.keys(REG.themes), fonts: Object.keys(REG.fonts)};
 });
 })();
 

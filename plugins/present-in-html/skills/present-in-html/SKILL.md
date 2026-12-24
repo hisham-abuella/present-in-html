@@ -43,6 +43,7 @@ Treat `$S` as read-only: copy the template into the user's folder and work on th
 | `scripts/add-figures.mjs` | adds editable boards (block diagrams as JSON: `figure.kp-board`) and plots (`figure.kp-plot`) to a deck; the presenter can show them as they are or press D to edit them live (`references/manual.md` section 6a; plots also cover pie, scatter, heatmap, radar and waterfall); `kpfig.js` and `kpplot.js` are its runtime. Inside figure JSON write every `<` as `\u003c` (the checker fails a raw `<`) |
 | `scripts/pptx.mjs` | used by `check.mjs --pptx`: writes a PowerPoint file (slide pictures + notes) with no dependencies |
 | `scripts/assemble.mjs` | joins slide parts written in parallel into one deck |
+| `scripts/present.mjs` | opens a deck from a small server on this computer (camera, live pages, jumping inside a recording) |
 | `scripts/upgrade.mjs` | moves a deck made with an older engine onto the current one |
 | `references/looks.md` | every theme, font pairing, layout and feature on one page: read it to pick the look |
 | `references/layouts/<name>.md` | one layout per file: what it is for, its shortest markup and a full sample slide |
@@ -181,7 +182,7 @@ Read the assembled deck start to end yourself: one voice, no repeated points, nu
 
 `<html lang="ar" dir="rtl">` (or `dir="rtl"` on one `<section>` in a mixed deck) mirrors every layout. Translate `<title>`,
 `data-title` and the footer too, since the footer shows on every slide. Keep code in `dir="ltr"` and Latin brand names as they
-are. Write Egyptian or Modern Standard Arabic as the user asks. For bilingual decks use the `trainer` look. Pick an Arabic font
+are. Write Egyptian or Modern Standard Arabic as the user asks. For two languages side by side use the `trainer` look; for one deck that switches language with a key (**J**), add a `kp-i18n` block (`references/manual.md` section 9a). Pick an Arabic font
 pairing from `references/arabic-fonts.md` (`kufi-fustat`, `noto-arabic`, `cairo`, `tajawal`, `amiri`, `messiri`) and embed it so
 the deck needs no Google Fonts: `node "$S/scripts/add-look.mjs" my-deck.html --fonts kufi-fustat --embed`. Check the screenshots:
 headings, timelines and chart labels must read right to left.
@@ -189,7 +190,7 @@ headings, timelines and chart labels must read right to left.
 ## 9. Deliver
 
 Tell the user briefly: the file path; open it in Chrome and press **F** for fullscreen; **P** presenter window (notes, next
-slide, timer), **G** overview, **O** outline, **S** theme panel, **M** marker, **B** black screen, **K** copy this slide's link;
+slide, timer), **G** overview, (only if the deck has them) **A** voice, **R** this slide again, **J** second language, **V** camera, **O** outline, **S** theme panel, **M** marker, **B** black screen, **K** copy this slide's link;
 PDF via `node "$S/scripts/check.mjs" deck.html --pdf deck.pdf` (or Cmd/Ctrl+P, Save as PDF, margins None, background
 graphics on); if someone needs PowerPoint, `--pptx deck.pptx` (slide pictures with the notes; not editable as text). On a phone it plays sideways (swipe to move; upright
 it shows a hint to turn the phone). Add the one-line look choice, the placeholders still to fill, and the checker result

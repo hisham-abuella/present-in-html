@@ -1,6 +1,6 @@
 # Engine notes (read when the deck needs one of these)
 
-Contents: slide links · live demos on slides · narration · `window.kp` API · slide attributes · old decks
+Contents: slide links · live demos on slides · narration · second language, camera, live pages · `window.kp` API · slide attributes · old decks
 
 ## Slide links
 
@@ -28,8 +28,22 @@ What those patterns get right, and why:
 
 `<main class="deck" data-narration="audio/my-deck/">` plays `<folder>/<slide link id>.mp3` per slide (key **A** or the speaker
 button, which stays hidden until the first slide's clip exists, so a deck can ship before its audio). While on, each slide
-plays its clip, reveals its builds and advances when the clip ends; a slide without a clip shows a note and moves on after 3 s.
+plays its clip, reveals its builds and advances when the clip ends; a slide without a clip moves on after a moment.
+A bar in the corner controls each recording: play or pause (**A**), again (**R**), a line to jump, the time. `data-narr-stop`
+on a slide stops the voice after its clip.
 Write one transcript per slide and name clips by `data-id`.
+
+## Second language, camera, live pages (manual sections 9a and 12b)
+
+- `<script type="application/json" id="kp-i18n">` with `lang`, `label`, `layout` (`mirror` or `keep`), `text` (the HTML of each
+  heading, paragraph or item → its translation) `notes` (by `data-id`) and optional `audio` (a folder of clips in that language): key **J** swaps the words in place, `?lang=ar` opens
+  in that language. Check it with `check.mjs --lang ar`, which lists what is not translated yet. Translate as the user asks
+  (Egyptian or Modern Standard Arabic); keep technical words in Latin letters if they want that.
+- `data-camera` on `<main class="deck">`: a camera bubble (**V**). `data-click="off"`: a mouse click never changes the slide.
+- `<figure class="kp-site" data-src="…"><img src="still.jpg" alt="…"></figure>`: a real page, loaded only while its slide shows.
+  Use only pages the user named; the picture is what prints, and what shows if the site refuses to be framed.
+- `node "<skill base dir>/scripts/present.mjs" deck.html` opens the deck from a server on this computer only, for the camera and live pages
+  (`--pages` also serves other `.html` files, `--allow-data` also `.json` and `.pdf`). Give the user the command to run themselves; use it only for decks they trust.
 
 ## `window.kp` (after `kp.ready`)
 

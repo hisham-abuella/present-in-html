@@ -7,6 +7,7 @@
                                                   for secrets and secret file names; the pre-push hook uses it
    Runs from the git pre-push hook (scripts/install-hooks.sh) and from .github/workflows/security.yml. Exit 1 on any failure. */
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -180,6 +181,32 @@ try {
     let no = false; try { execFileSync('node', [bs, path.join(d, 'bad.html'), '--out', path.join(tmp, 'site-bad'), '--strip-notes'], {stdio: 'pipe'}); } catch { no = true; }
     if (!no) fail('strip notes', `published instead of refused: ${bad}`); fs.rmSync(path.join(tmp, 'site-bad'), {recursive: true, force: true});
   }
+  // translated notes (kp-i18n) are speaker notes too: stripped, and a block that cannot be read is refused
+  const l2 = (attrs, json) => `<!doctype html><body><section data-id="a"><h2>Hi</h2><aside class="notes">PLANTED a</aside></section><script type="application/json" ${attrs}>${json}</script></body>`;
+  const l2run = html => { fs.writeFileSync(path.join(d, 'l2.html'), html); const o2 = path.join(tmp, 'site-l2'); fs.rmSync(o2, {recursive: true, force: true});
+    try { execFileSync('node', [bs, path.join(d, 'l2.html'), '--out', o2, '--strip-notes'], {stdio: 'pipe'}); return fs.readFileSync(path.join(o2, 'index.html'), 'utf8'); } catch { return null; } };
+  const l2ok = l2run(l2('id="kp-i18n"', '{"lang":"ar","text":{"Hi":"<b>KEEPME</b>"},"notes":{"a":"PLANTED translated note, long enough to be checked"}}'));
+  if (!l2ok || /PLANTED/.test(l2ok) || !l2ok.includes('KEEPME')) fail('strip notes', 'translated notes in kp-i18n survive --strip-notes, or the translation was lost');
+  // a deck on the current engine can be published: nothing in the engine's own text may read as a missing file
+  fs.copyFileSync(path.join(ROOT, 'keynote-pro/template.html'), path.join(d, 'tpl.html'));
+  try { execFileSync('node', [bs, path.join(d, 'tpl.html'), '--out', path.join(tmp, 'site-tpl'), '--strip-notes'], {stdio: 'pipe'}); }
+  catch (e) { const miss = String(e.stderr).split('\n').filter(l => /^\s+tpl\.html/.test(l) && !/assets\//.test(l)); if (miss.length || !/missing files/.test(String(e.stderr))) fail('publish', 'template.html cannot be published: ' + (miss[0] || String(e.stderr).slice(0, 200))); }
+  const good = '{"lang":"ar","notes":{"a":"P"}}';
+  for (const bad of [l2('id="kp-i18n"', '{"lang":"ar","notes":{'), l2('id="kp-i18n"', '{"lang":"ar","note":{"a":"P"}}'), l2('id="kp-i18n"', '[]'), l2('id="kp-i18n"', good) + l2('id=kp-i18n', good),
+    `<!doctype html><body><div id="kp-i18n">${good}</div></body>`]) if (l2run(bad) !== null) fail('strip notes', `published instead of refused: ${bad.slice(100, 220)}`);
+  // present.mjs: only the deck and its media, only to this computer, nothing hidden or outside the folder
+  { const pd = path.join(tmp, 'present'), port = await new Promise(ok => { const s = http.createServer().listen(0, '127.0.0.1', () => { const n = s.address().port; s.close(() => ok(n)); }); }); fs.mkdirSync(path.join(pd, '.hid'), {recursive: true});
+    for (const [f, t] of [['deck.html', 'DECK'], ['other.html', 'x'], ['data.json', '{}'], ['doc.pdf', 'x'], ['a.png', '0123456789'], ['.env', 'x'], ['.hid/a.png', 'x'], ['noext', 'x']]) fs.writeFileSync(path.join(pd, f), t);
+    fs.writeFileSync(path.join(tmp, 'outside.png'), 'x'); try { fs.symlinkSync(path.join(tmp, 'outside.png'), path.join(pd, 'link.png')); } catch {}
+    const srv = spawn('node', [path.join(ROOT, 'keynote-pro/tools/present.mjs'), path.join(pd, 'deck.html'), '--port', String(port), '--no-open'], {stdio: ['ignore', 'pipe', 'pipe']});
+    try {
+      await new Promise((ok, no) => { srv.stdout.once('data', ok); srv.once('exit', () => no(new Error('present.mjs did not start'))); setTimeout(() => no(new Error('present.mjs did not start')), 10000).unref(); });
+      const ask = (p, headers = {}) => new Promise((ok, no) => http.get({host: '127.0.0.1', port, path: p, headers}, r => { let b = ''; r.on('data', c => b += c); r.on('end', () => ok({code: r.statusCode, b, h: r.headers})); }).on('error', no));
+      const dk = await ask('/deck.html'); if (dk.code !== 200 || dk.b !== 'DECK' || dk.h['x-frame-options'] !== 'SAMEORIGIN' || dk.h['cross-origin-resource-policy'] !== 'same-origin') fail('present', 'the deck is not served with its safety headers');
+      const rg = await ask('/a.png', {Range: 'bytes=2-4'}); if (rg.code !== 206 || rg.b !== '234') fail('present', 'a part of a file is not served');
+      for (const p of ['/', '/other.html', '/data.json', '/doc.pdf', '/.env', '/.hid/a.png', '/noext', '/link.png', '/..%2foutside.png', '/%2e%2e%2foutside.png', '/..%5coutside.png', '/%00']) if ((await ask(p)).code !== 404) fail('present', `served ${p}`);
+      if ((await ask('/deck.html', {Host: 'evil.example'})).code !== 404) fail('present', 'answered another host name');
+    } catch (e) { fail('present', e.message); } finally { srv.kill(); } }
   // editable figures: data is always written with < escaped, a misplaced save is refused, add-figures never cuts slides
   const figSrc = f => fs.readFileSync(path.join(ROOT, 'keynote-pro', f), 'utf8');
   if (!/return s\.replace\(\/<\/g, '\\\\u003c'\);/.test(figSrc('tools/kpfig.js'))) fail('figures', 'kpfig.js format() no longer escapes <');

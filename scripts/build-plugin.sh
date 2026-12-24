@@ -5,7 +5,7 @@
 #   scripts/build-plugin.sh           sync the plugin
 #   scripts/build-plugin.sh --check   exit 1 if the plugin is out of date (for CI or a pre-commit hook)
 #
-#   present-in-html/scripts/      check.mjs, add-look.mjs, assemble.mjs, upgrade.mjs, looks.mjs, add-3d.mjs + kp3d.js, add-figures.mjs + kpfig.js + kpplot.js
+#   present-in-html/scripts/      check.mjs, add-look.mjs, assemble.mjs, upgrade.mjs, present.mjs, looks.mjs, add-3d.mjs + kp3d.js, add-figures.mjs + kpfig.js + kpplot.js
 #   present-in-html/assets/       template.html, library/ (theme and font CSS + looks.json, embeddable fonts in fonts/files), examples/beyond-slides.html,
 #                                 images/ (the video the model deck plays)
 #   present-in-html/references/   manual.md (the engine README without its developer sections), looks.md (generated)
@@ -19,7 +19,7 @@ P="$STAGE/present-in-html"; E="$STAGE/edit-deck"
 mkdir -p "$P/scripts" "$P/assets/library/themes" "$P/assets/library/fonts" "$P/assets/examples" "$P/assets/images" "$P/references" "$E/assets"
 
 cd "$SRC"
-cp -p check.mjs tools/add-look.mjs tools/assemble.mjs tools/upgrade.mjs tools/looks.mjs tools/pptx.mjs tools/add-3d.mjs tools/kp3d.js tools/add-figures.mjs tools/kpfig.js tools/kpplot.js "$P/scripts/"
+cp -p check.mjs tools/add-look.mjs tools/assemble.mjs tools/upgrade.mjs tools/present.mjs tools/looks.mjs tools/pptx.mjs tools/add-3d.mjs tools/kp3d.js tools/add-figures.mjs tools/kpfig.js tools/kpplot.js "$P/scripts/"
 mkdir -p "$P/assets/vendor/three" && cp -p vendor/three/three.core.js vendor/three/three.module.js vendor/three/LICENSE "$P/assets/vendor/three/"   # pinned, reviewed three.js r188 for add-3d.mjs
 cp -p template.html "$P/assets/"
 cp -p library/looks.json "$P/assets/library/"

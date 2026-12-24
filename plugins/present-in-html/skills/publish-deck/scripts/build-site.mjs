@@ -126,6 +126,25 @@ function stripNotes(html, label) {
   let out = '', at = 0; for (const [s, e] of cut) { out += html.slice(at, s).replace(/[ \t]*$/, ''); at = e; }
   return {html: out + html.slice(at), texts};
 }
+// The second language (kp-i18n JSON) holds translated speaker notes: drop them, and refuse a block that cannot be read for sure.
+const I18N_KEYS = ['lang', 'label', 'layout', 'audio', 'dir', 'text', 'notes'];
+function stripI18n(html, label) {
+  const no = why => { throw new Error(`${label}: the second language (kp-i18n) ${why}; fix it, then publish again`); };
+  const eng = /<script id="kp-engine-js">[\s\S]*?<\/script>/.exec(html), a = eng ? eng.index : html.length, b = eng ? a + eng[0].length : a, texts = [];
+  let seen = 0;
+  const part = h => { const named = (decode(h).match(/(?<![\w-])id\s*=\s*["']?\s*kp-i18n/gi) || []).length; let read = 0;
+    const out = h.replace(/(<script\b((?:"[^"]*"|'[^']*'|[^'">])*)>)([\s\S]*?)(<\/script\s*>)/gi, (m, open, attrs, body, close) => {
+      if (!/(?<![\w-])id\s*=\s*["']?\s*kp-i18n/i.test(decode(attrs))) return m;
+      read++; let D; try { D = JSON.parse(body); } catch { no('is not valid JSON'); }
+      if (!D || typeof D !== 'object' || Array.isArray(D)) no('is not a JSON object');
+      const odd = Object.keys(D).filter(k => !I18N_KEYS.includes(k)); if (odd.length) no(`has an unknown key "${odd[0].slice(0, 30)}", which could hold notes`);
+      for (const t of typeof D.notes === 'object' && D.notes ? Object.values(D.notes) : [D.notes ?? '']) { const flat = decode(String(t)).replace(/\s+/g, ' ').trim(); if (flat.length >= 24) texts.push(flat.slice(0, 80)); }
+      delete D.notes; return open + '\n' + JSON.stringify(D).replace(/</g, '\\u003c') + '\n' + close; });
+    if (named !== read) no('is written in a way this tool cannot read'); seen += read; return out; };
+  const out = part(html.slice(0, a)) + html.slice(a, b) + part(html.slice(b));
+  if (seen > 1) no('appears more than once');
+  return {html: out, texts};
+}
 // The final check does not use the tokenizer. Only the engine script and the pinned three.js block are set aside; every
 // other script, style and attribute is searched with quote-aware tag matching, and any match refuses the build.
 function notesLeft(html, texts) {
@@ -153,7 +172,7 @@ while (queue.length) {
   const pg = queue.shift(), dir = path.dirname(pg.abs), root = pg.root;
   let html = fs.readFileSync(pg.abs, 'utf8');
   let noteTexts = [];
-  if (strip) { try { const r = stripNotes(html, pg.label); html = r.html; noteTexts = r.texts; } catch (e) { refused.push(e.message); continue; } }   // first, so nothing named only in a note is collected
+  if (strip) { try { const r = stripNotes(html, pg.label), l2 = stripI18n(r.html, pg.label); html = l2.html; noteTexts = [...r.texts, ...l2.texts]; } catch (e) { refused.push(e.message); continue; } }   // first, so nothing named only in a note is collected
   // Decide whether a referenced file may be published, and where it lands. Returns null (and records why) if not.
   const target = (rel, label) => {
     let clean; try { clean = decodeURIComponent(rel.split(/[?#]/)[0]); } catch { refused.push(`${label}: ${rel} (bad escape)`); return null; }

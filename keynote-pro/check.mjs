@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Keynote Pro checker.  Usage:
-     node check.mjs deck.html [more.html ...] [--themes] [--shots out/] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx]
+     node check.mjs deck.html [more.html ...] [--themes] [--shots out/] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx] [--lang ar]
    Opens each deck at 1920x1080, shows every slide with all builds revealed and reports, per slide:
      layout   unknown data-layout (the list is read from template.html), no title, bullet lists over 6 items or 40 words,
               a PLAN.md label left on the slide ("Fence: ...")
@@ -29,9 +29,11 @@ const wantOutline = args.includes('--outline');
 const shotsDir = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
 const planArg = args.includes('--plan') ? args[args.indexOf('--plan') + 1] : null;
 const pdfOut = args.includes('--pdf') ? args[args.indexOf('--pdf') + 1] : null, pptxOut = args.includes('--pptx') ? args[args.indexOf('--pptx') + 1] : null;
-const files = args.filter((a, i) => !a.startsWith('--') && !['--shots', '--plan', '--pdf', '--pptx'].includes(args[i - 1]));
+const lang2 = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : null; // open the deck in its second language (kp-i18n)
+const deckURL = abs => pathToFileURL(abs).href + (lang2 ? '?lang=' + encodeURIComponent(lang2) : '');
+const files = args.filter((a, i) => !a.startsWith('--') && !['--shots', '--plan', '--pdf', '--pptx', '--lang'].includes(args[i - 1]));
 const offline = args.includes('--offline');
-if (!files.length) { console.error('usage: node check.mjs deck.html [...] [--themes] [--shots dir] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx] [--offline]'); process.exit(2); }
+if (!files.length) { console.error('usage: node check.mjs deck.html [...] [--themes] [--shots dir] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx] [--lang ar] [--offline]'); process.exit(2); }
 
 /* --outline (or --plan file) compares the deck with its outline: PLAN.md next to the deck unless --plan names one */
 const planFor = abs => { if (planArg) return path.resolve(planArg); if (!wantOutline) return null; const p = path.join(path.dirname(abs), 'PLAN.md'); return fs.existsSync(p) ? p : null; };
@@ -155,6 +157,13 @@ function remoteScan(abs) {   // the whole file, minus the engine and the pinned 
     [`<meta\\b[^>]*http-equiv\\s*=\\s*["']?refresh[^>]*url\\s*=\\s*${host}`, 'redirects to'],
     [`<link\\b[^>]*\\brel\\s*=\\s*["']?(?:stylesheet|preload|modulepreload|prefetch)[^>]*\\bhref\\s*=\\s*["']?${host}`, 'loads a remote file from']];
   for (const [src, what] of pats) for (const m of h.matchAll(new RegExp(src, 'gi'))) if (!FONT_HOSTS.test(m[1])) out.push({slide: '-', m: `the deck ${what} ${m[1]}`, fix: 'keep it only if the user asked for it; list it when you deliver'});
+  // the second language: its words are HTML inside JSON, so read them decoded
+  const l2 = (h.match(/<script\b[^>]*\bid\s*=\s*["']?kp-i18n\b[^>]*>([\s\S]*?)<\/script>/i) || [])[1];
+  if (l2) { let D = null; try { D = JSON.parse(l2); } catch { out.push({slide: '-', m: 'the second language (kp-i18n) is not valid JSON', fix: 'fix the JSON; until then the deck has one language'}); }
+    const say = (m, fix) => out.push({slide: '-', m, fix}), rh = new RegExp(`(?:\\b(?:data-src|srcset|src|href|poster|action|formaction|data)\\s*=|url\\()\\s*["']?${host}`, 'gi');
+    const au = D && typeof D.audio === 'string' && new RegExp('^\\s*' + host, 'i').exec(D.audio); if (au) say(`the second language plays its voice from ${au[1]}`, 'keep the clips next to the deck');
+    for (const t of Object.values(D?.text || {})) { for (const m of String(t).matchAll(rh)) say(`a translation links to or loads from ${m[1]}`, 'keep it only if the user asked for it; list it when you deliver');
+      if (/<(?:script|iframe|object|embed|style|meta|link|base)\b|[\s\/"']on[a-z]+\s*=|javascript:/i.test(String(t))) say('a translation holds code or an embedded page: ' + String(t).slice(0, 60), 'translate words only'); } }
   if (/\bnew\s+(?:WebSocket|EventSource|Worker)\s*\(|\bXMLHttpRequest\b|\bfetch\s*\(\s*[^"'`\s)]/.test(h)) out.push({slide: '-', m: 'a deck script opens a connection to an address built at run time; the host cannot be read from the file', fix: 'read the script and confirm where it connects'});
   return out;
 }
@@ -167,6 +176,10 @@ async function authoring(layouts) {
   const name = e => { let t = e.tagName.toLowerCase(); if (e.className && typeof e.className === 'string' && e.className.trim()) t += '.' + e.className.trim().split(/\s+/)[0]; return t; };
   const words = t => t.trim().split(/\s+/).filter(Boolean).length;
   const imgLoaded = src => new Promise(res => { const im = new Image(); const t = setTimeout(() => res(false), 4000); im.onload = () => { clearTimeout(t); res(true); }; im.onerror = () => { clearTimeout(t); res(false); }; im.src = src; });
+  // live pages open only while presenting, so no request shows them here: list each one
+  for (const f of document.querySelectorAll('.kp-site[data-src]')) { const n = slides.findIndex(s => s.contains(f)) + 1 || '-'; let u = null; try { u = new URL(f.dataset.src, location.href); } catch {}
+    if (u && /^https?:$/.test(u.protocol)) warn.push({slide: n, m: `shows a live page from ${u.host}`, fix: 'keep it only if the user asked for it; list it when you deliver'});
+    if (f.dataset.allow) warn.push({slide: n, m: `gives the live page ${u ? u.host || 'next to the deck' : ''} permission for: ${f.dataset.allow}`, fix: 'remove data-allow unless the user asked for it'}); }
   const noNotes = [];
   for (let i = 0; i < slides.length; i++) {
     const s = slides[i], n = i + 1, lay = s.dataset.layout, add = (el, m, fix) => out.push({slide: n, m: el + ' ' + m, fix});
@@ -358,7 +371,7 @@ async function phoneRun(abs) {
     const ctx = await newContext({viewport: {width: W, height: H}, deviceScaleFactor: 3, isMobile: true, hasTouch: true});
     const page = await ctx.newPage(), errs = [];
     page.on('pageerror', e => errs.push(String(e)));
-    await page.goto(pathToFileURL(abs).href); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000}); await page.waitForTimeout(150);
+    await page.goto(deckURL(abs)); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000}); await page.waitForTimeout(150);
     const n = await page.evaluate(() => window.kp.count), issues = [], warns = []; let k = 1;
     for (let i = 0; i < n; i++) {
       await page.evaluate(i => { window.kp.showAll(i); document.documentElement.classList.remove('kp-idle', 'kp-clean'); }, i); await page.waitForTimeout(30);
@@ -432,7 +445,7 @@ async function checkFigs(page) { // boards and plots (add-figures.mjs): the runt
 async function exportRun(abs) {
   const out = (o, ext) => files.length > 1 ? path.join(o.endsWith(ext) ? path.dirname(o) : o, path.basename(abs, '.html') + ext) : o;
   const page = await newPage({viewport: {width: 1920, height: 1080}});
-  await page.goto(pathToFileURL(abs).href); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000});
+  await page.goto(deckURL(abs)); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000});
   await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300); await wait3d(page);
   if (pdfOut) {
     const f = out(pdfOut, '.pdf'); fs.mkdirSync(path.dirname(path.resolve(f)), {recursive: true});
@@ -460,14 +473,17 @@ function dedupe(list) { const seen = new Map(); for (const x of list.sort((a, b)
 let failed = 0, total = 0;
 for (const file of files) {
   const abs = path.resolve(file); REMOTE.clear();
-  const themeList = flag('--themes') ? await (async () => { const pg = await newPage(); await pg.goto(pathToFileURL(abs).href); await pg.waitForFunction(() => window.kp && window.kp.ready); const l = await pg.evaluate(() => window.kp.themes); await pg.close(); return l; })() : [null];
+  const themeList = flag('--themes') ? await (async () => { const pg = await newPage(); await pg.goto(deckURL(abs)); await pg.waitForFunction(() => window.kp && window.kp.ready); const l = await pg.evaluate(() => window.kp.themes); await pg.close(); return l; })() : [null];
   let firstRun = true;
   for (const theme of themeList) {
     const t0 = Date.now(), page = await newPage({viewport: {width: 1920, height: 1080}});
     const errs = []; page.on('pageerror', e => errs.push(String(e))); page.on('console', m => { if (m.type() === 'error' && !/fonts\.g|ERR_INTERNET|ERR_NAME|Failed to load resource/.test(m.text() + (m.location()?.url || ''))) errs.push(m.text()); });
-    await page.goto(pathToFileURL(abs).href); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000});
+    await page.goto(deckURL(abs)); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000});
     if (theme) { await page.evaluate(t => window.kp.applyLook(t, document.documentElement.getAttribute('data-fonts'), false), theme); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { document.querySelectorAll('.chart').length; window.kp.refit(); }); }
     await page.evaluate(() => document.documentElement.classList.add('kp-idle')); const n = await page.evaluate(() => window.kp.count); const issues = [], warns = [];
+    if (lang2) { const m = await page.evaluate(l => !window.kp.i18n || window.kp.i18n.lang() !== l ? null : window.kp.i18n.missing, lang2);
+      if (!m) issues.push({m: `the deck has no second language "${lang2}"`, fix: 'add <script type="application/json" id="kp-i18n">{"lang":"' + lang2 + '", ...}</script> (manual section 9a)'});
+      else m.forEach(x => { const [, n, t] = x.match(/^slide (\d+): ([\s\S]*)$/); warns.push({slide: +n, m: `not translated: "${t}"`, fix: 'add it to "text" in kp-i18n, spelled as in the HTML, or mark it data-i18n="off"'}); }); }
     issues.push(...await wait3d(page)); issues.push(...await checkFigs(page));
     if (firstRun) { firstRun = false; const a = await page.evaluate(authoring, LAYOUTS); issues.push(...a.out, ...figScan(abs, await page.evaluate(raw => [...new DOMParser().parseFromString(raw, 'text/html').querySelectorAll('.deck > .slide :is(figure.kp-board,figure.kp-plot)')].map(f => { const s = f.querySelector(':scope > script[type="application/json"]'); return s ? s.textContent : ''; }), fs.readFileSync(abs, 'utf8')))); warns.push(...a.warn, ...remoteScan(abs)); if (!LAYOUTS) warns.push({slide: '-', m: 'template.html not found next to check.mjs, layout names not verified', fix: 'keep check.mjs beside template.html'}); }
     if (shotsDir) await page.addStyleTag({content: '.kp-ui,.kp-pen,.kp-set,.kp-toast,.kp-hint{display:none!important}'});

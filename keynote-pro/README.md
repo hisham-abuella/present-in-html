@@ -335,7 +335,10 @@ The four examples use `assets/aria-hero.jpg`, `aria-market.jpg` and `warehouse.j
 | **D** | edit the board or plot on this slide live (decks with `add-figures.mjs`; see 6a). Esc or Done closes; edits stay in this browser until Reset |
 | **O** | outline: every slide with title, link, layout, build count, notes flag; click to jump, filter, Copy as text; `#` copies one slide's link, Links copies them all |
 | **K** | copy a link to this slide (also the link button in the toolbar) |
-| **A** | narration on/off, when the deck has `data-narration` clips (see 12a) |
+| **A** | play or pause the voice, when the deck has `data-narration` clips (see 12a). Paused, it stays quiet when you change slides |
+| **R** | the voice of this slide again, from the start |
+| **J** | second language on/off, when the deck has a `kp-i18n` block (see 9a) |
+| **V** | camera bubble on/off, when the deck has `data-camera` (see 12b). Drag it; click it for a larger one |
 | **S** | theme and font panel; hover or focus a theme or pairing to preview it live on the slide, click to keep it |
 | **B** or **.** / **W** | black / white screen |
 | **F** or **F5** | fullscreen (F5 so a clicker's start button does not reload the page) |
@@ -358,10 +361,34 @@ and `messiri`; each sets `--f-ar-d`/`--f-ar-b` too. `node tools/add-look.mjs dec
 (base64 woff2, SIL OFL 1.1), so it makes no font request at all. The files and their licences are in `library/fonts/files/`, listed per pairing in
 `library/fonts/embed.json`; `node tools/vendor-fonts.mjs <pairing>` downloads them (build time only).
 
+## 9a. A second language at the press of a button
+
+One deck, two languages, no second file. Put a JSON block among the slides; a globe button joins the toolbar (key **J**) and the words
+change in place, so fullscreen, the voice and the camera carry on:
+
+```html
+<script type="application/json" id="kp-i18n">
+{"lang": "ar", "label": "عربي", "layout": "mirror",
+ "text":  {"One idea <em>per slide</em>": "فكرة واحدة <em>في كل slide</em>"},
+ "notes": {"pricing": "ملاحظات المتحدث للـ slide دي"}}
+</script>
+```
+
+- `text`: the inner HTML of a heading, paragraph, list item, cell or label, exactly as written in the slide, and its translation. The deck
+  title goes in too (tab and footer). `notes`: speaker notes by `data-id`.
+- `layout`: `mirror` lays a right-to-left language out from the right, like `dir="rtl"`. `keep` leaves pictures and columns where they are
+  and only turns the text, for slides drawn around a picture on one side.
+- Words drawn in SVG, canvas, boards, plots and code stay as they are. `data-i18n="off"` marks a text that stays on purpose.
+- `"audio": "audio/ar/"` (optional): a folder of clips in that language, named like the first ones. The voice changes with the words; a
+  slide without a clip there plays the first language. Without `audio` the voice stays the same in both languages.
+- `deck.html?lang=ar` opens in that language, and a deck remembers the last choice.
+- `node check.mjs deck.html --lang ar` checks the slides in the second language and lists every text without a translation.
+- The editor shows and saves the first language only.
+
 ## 10. Checker
 
 ```
-node check.mjs deck.html [more.html] [--themes] [--shots out/] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx] [--offline]
+node check.mjs deck.html [more.html] [--themes] [--shots out/] [--outline] [--plan PLAN.md] [--phone] [--pdf out.pdf] [--pptx out.pptx] [--lang ar] [--offline]
 ```
 
 Opens each deck at 1920x1080, shows every slide with all builds revealed and prints a short list: `slide n: element, what is wrong, fix:`. It reports
@@ -442,13 +469,31 @@ html[data-fonts="plex"]{--f-display:"IBM Plex Sans",system-ui,sans-serif;--f-bod
 
 Add `data-narration="audio/my-deck/"` to `<main class="deck">` and put one MP3 per slide in that folder, named after the
 slide's link id (`data-id`, for example `audio/my-deck/pricing.mp3`). Once the first slide's clip loads, the deck says so:
-a "This deck has sound" marker with a **Play with sound** button appears in the top corner (Arabic labels when
-`lang="ar"`), and a speaker button joins the toolbar (key **A**, also from the presenter window). Browsers only play sound
-after a click, so the button is how a visitor starts it; starting on the last slide goes back to the first. While narration is on, each slide plays its clip, shows all
+a "This deck has sound" bar with a play button appears in the top corner (Arabic labels when `lang="ar"`), and a speaker
+button joins the toolbar (key **A**, also from the presenter window). Browsers only play sound after a click, so the button is how a
+visitor starts it; starting on the last slide goes back to the first. While the voice runs, each slide plays its clip, shows all
 its builds, and moves to the next slide when the clip ends; navigating by hand keeps narrating from where you land.
+The bar controls each slide's recording: play or pause (**A**), this slide again (**R**), a line to jump inside the clip, and the time.
+A paused deck stays quiet when you change slides; the bar fades with the toolbar. `data-narr-stop` on a slide stops the voice after its
+clip instead of moving on (a question to the room, a demo).
+Jumping inside a clip needs a server that can send part of a file: a double-clicked file, GitHub Pages and `present.mjs` can, Python's `http.server` cannot.
 Until the files exist the deck shows no button at all, so a deck can ship first and get its voice later.
 
 ## 12b. Slides that run
+
+Three things need no code of your own:
+
+- **A real page on a slide**: `<figure class="kp-site" data-src="https://example.com" data-width="1280"><img src="still.jpg" alt="…"></figure>`.
+  The page loads when its slide comes up and is removed when it leaves. The picture stays under it for print, PDF, no internet, or a site
+  that refuses to be framed (many do: check first). `data-width` is the width the page is drawn at; `data-allow="microphone"` passes a permission on
+  (`microphone`, `camera`, `fullscreen`, `autoplay`, `clipboard-write`). A page from another site runs in a sandbox: it cannot move the deck to another address.
+- **The speaker's camera**: `data-camera` on `<main class="deck">` adds a camera button (**V**). It starts only when asked, and the picture stays in this window.
+- **Clicks that stay on the slide**: `data-click="off"` on `<main class="deck">`: a mouse click no longer changes the slide; keys, clicker, swipe and the toolbar do.
+
+Present from `node tools/present.mjs deck.html` when a deck uses the camera, live pages or long recordings: a small web server that only this
+computer can reach. It serves the deck and its media; other `.html` pages (a local live page) need `--pages`, `.json` and `.pdf` need `--allow-data`.
+Present only decks you trust this way: the browser remembers the camera permission for the address, so each deck gets its own port (`--port N` picks one).
+A double-clicked file asks for the camera each time, and some pages refuse to load inside it.
 
 A slide is a web page, so it can hold things a slide file can't: a working app screen, a calculator, a simulation you drag,
 sound and speech, code you edit and run, a game, another page in an iframe, a video that plays only on its slide, a live camera.
