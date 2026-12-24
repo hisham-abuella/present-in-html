@@ -35,9 +35,9 @@ const refRe = /(\s(?:src|href|data-bg|data-src|poster)=")([^"]+)(")|(url\(\s*['"
 const missing = [], refused = [], pages = [], files = new Map();      // files: real source path -> destination
 const WEB = /\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|mov|m4v|mp3|m4a|ogg|oga|wav|vtt|woff2?|ttf|otf|css|js|mjs|json|webmanifest|html?|pdf|txt|csv)$/i;
 // a web manifest is never copied: a new one is written from these members, each checked against its own narrow form
-const URLISH = /^[\w./?#=&%~-]{0,200}$/, ICON = {src: URLISH, sizes: /^(any|\d{1,4}x\d{1,4})( \d{1,4}x\d{1,4})*$/, type: /^image\/[a-z+.-]{1,20}$/, purpose: /^(any|maskable|monochrome)( (any|maskable|monochrome))*$/};
-const SHOW = /^(fullscreen|standalone|minimal-ui|browser)$/, COLOR = /^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i;
-const MANIFEST = {name: /^[^\r\n]{1,80}$/, short_name: /^[^\r\n]{1,30}$/, id: URLISH, start_url: URLISH, scope: URLISH, display: SHOW, orientation: /^[a-z-]{3,20}$/, background_color: COLOR, theme_color: COLOR, lang: /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i, dir: /^(ltr|rtl|auto)$/};
+const URLISH = /^[\w./~-]{0,120}$/, ICON = {src: URLISH, sizes: /^(any|\d{1,4}x\d{1,4})( \d{1,4}x\d{1,4})*$/, type: /^image\/(png|jpeg|webp|svg\+xml|x-icon|vnd\.microsoft\.icon)$/, purpose: /^(any|maskable|monochrome)( (any|maskable|monochrome))*$/};
+const SHOW = /^(fullscreen|standalone|minimal-ui|browser)$/, COLOR = /^(#[0-9a-f]{3,8}|black|white|transparent)$/i;
+const MANIFEST = {name: /^[^\r\n]{1,80}$/, short_name: /^[^\r\n]{1,30}$/, id: URLISH, start_url: URLISH, scope: URLISH, display: SHOW, orientation: /^(any|natural|(landscape|portrait)(-primary|-secondary)?)$/, background_color: COLOR, theme_color: COLOR, lang: /^[a-z]{2,3}(-[a-z]{4})?(-([a-z]{2}|\d{3}))?$/i, dir: /^(ltr|rtl|auto)$/};
 function cleanManifest(m, title) { // returns {out} or {bad: member}
   if (!m || typeof m !== 'object' || Array.isArray(m)) return {bad: 'not an object'}; const out = {};
   for (const [k, v] of Object.entries(m)) {
@@ -215,7 +215,7 @@ while (queue.length) {
   const icons = src => {
     let m; try { m = JSON.parse(fs.readFileSync(src, 'utf8')); } catch { refused.push(`${pg.label}: ${path.basename(src)} (not valid JSON)`); return; }
     if (path.dirname(src) !== dir) { refused.push(`${pg.label}: ${path.basename(src)} (keep it next to the deck)`); return; }
-    const c = cleanManifest(m, strip ? titleOf(html) : null);
+    const c = cleanManifest(m, strip ? decode(titleOf(html) || '') : null);
     if (c.bad) { refused.push(`${pg.label}: ${path.basename(src)} (web manifest: "${c.bad}" is not allowed or not in its plain form)`); return; }
     m = c.out; written.set(src, JSON.stringify(m, null, 1) + '\n');
     for (const i of Array.isArray(m?.icons) ? m.icons : []) if (typeof i?.src === 'string' && isLocal(i.src)) {
