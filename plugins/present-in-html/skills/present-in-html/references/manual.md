@@ -19,6 +19,7 @@ Paths below are the engine's. In this skill: `check.mjs` and `tools/*.mjs` are i
 - 12. Checklist before you present
 - 12a. Narration (recorded voice per slide)
 - 12b. Slides that run
+- 12c. Light mode
 - 13. Known limits
 
 ## 1. Write a deck in 60 seconds
@@ -396,7 +397,7 @@ and compares it with `PLAN.md` next to the deck: a different slide count, order 
 its PowerPoint notes, so it plays and prints anywhere but is not editable as text; edit the HTML and export again. No extra install.
 `--phone` also opens the deck on phones (390x844 upright, 844x390 and 667x375 sideways, touch, 3x pixels) and reports a page wider or taller than the
 screen, a slide that does not fit, toolbar buttons off screen or under 24 px, `position:fixed` or oversized media inside a slide, demo controls under
-24 px when sideways, and console errors; it prints how large 28 px text reads on each phone. On phones the deck plays sideways (the toolbar moves into
+24 px when sideways, console errors, and more than 50 MB of canvases and decoded pictures (iPhones close such a page); it prints how large 28 px text reads on each phone. On phones the deck plays sideways (the toolbar moves into
 the side letterbox on wide phones); upright, a hint under the slide says to turn the phone.
 
 Needs Playwright (ask before installing it on someone else's machine; it downloads a browser): `npm i playwright@1.64.1 && npx playwright install chromium`. The checker prints the Playwright version and path it uses. `--offline` blocks remote HTTP and WebSocket requests except the font hosts (not WebRTC); without it, every remote host the deck contacts is listed as a warning, and remote scripts, iframes, forms, imports and fetches in the slides are warned about. Or set `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs` and
@@ -446,6 +447,12 @@ sound and speech, code you edit and run, a game, another page in an iframe, a vi
 `examples/beyond-slides.html` has one of each; its source (`examples/src/beyond-slides.html`) is the pattern to copy:
 wrap widgets in `.bx-ui` (clicks there don't advance), take colours from the theme tokens, and run anything that moves or
 makes sound only while the slide is current. The video in it (`assets/edit-in-browser.mp4`) is a recording of `editor.html`.
+
+## 12c. Light mode
+
+Phones, tablets, computers with 4 GB or less, and any device where the browser closed the deck last time get `html.kp-light` and `kp.light === true`: the slide is laid out at its real size instead of being scaled
+down from 1920 px (which a phone paints at 5760 px first), and glass blur is off. Decks can read `kp.light` to leave out 3D and live pages. `?light=1` and
+`?light=0` choose by hand. The rules for a deck shared by link are in the publish-deck skill, `references/sharing.md`.
 
 ## 13. Known limits
 

@@ -33,7 +33,7 @@ const isLocal = u => u && !/^(?:[a-z][\w+.-]*:|\/\/|#|\/)/i.test(u) && !u.includ
 // url() only when it names a file with a known extension, so url(...) calls inside the engine's script are left alone
 const refRe = /(\s(?:src|href|data-bg|data-src|poster)=")([^"]+)(")|(url\(\s*['"]?)([\w./%-]+\.(?:png|jpe?g|gif|webp|avif|svg|mp4|webm|mp3|m4a|ogg|wav|woff2?|ttf|otf|css))(['"]?\s*\))/gi;
 const missing = [], refused = [], pages = [], files = new Map();      // files: real source path -> destination
-const WEB = /\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|mov|m4v|mp3|m4a|ogg|oga|wav|vtt|woff2?|ttf|otf|css|js|mjs|json|html?|pdf|txt|csv)$/i;
+const WEB = /\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|mov|m4v|mp3|m4a|ogg|oga|wav|vtt|woff2?|ttf|otf|css|js|mjs|json|webmanifest|html?|pdf|txt|csv)$/i;
 const DATA = /\.(json|pdf|txt|csv)$/i, PAGE = /\.html?$/i;
 const hidden = p => p.split(path.sep).some(seg => seg.startsWith('.') && seg !== '.' && seg !== '..');
 const within = (root, p) => p === root || p.startsWith(root + path.sep);
@@ -192,7 +192,18 @@ while (queue.length) {
   };
   const take = t => {
     if (PAGE.test(t.src)) { if (!queued.has(t.src)) { queued.add(t.src); queue.push({abs: t.src, root, dest: t.dest, label: path.relative(root, t.src)}); } }
-    else files.set(t.src, t.dest);
+    else { files.set(t.src, t.dest); if (/\.webmanifest$/i.test(t.src)) icons(t.src); }
+  };
+  // "Add to Home Screen" file: valid JSON next to the deck; its icons are published with it, under the same rules as any other file
+  const icons = src => {
+    let m; try { m = JSON.parse(fs.readFileSync(src, 'utf8')); } catch { refused.push(`${pg.label}: ${path.basename(src)} (not valid JSON)`); return; }
+    if (path.dirname(src) !== dir) { refused.push(`${pg.label}: ${path.basename(src)} (keep it next to the deck)`); return; }
+    for (const i of Array.isArray(m?.icons) ? m.icons : []) if (typeof i?.src === 'string' && isLocal(i.src)) {
+      if (!/\.(png|jpe?g|webp|svg|ico)$/i.test(i.src)) { refused.push(`${pg.label}: ${path.basename(src)} icon ${i.src} (not a picture)`); continue; }
+      const t = target(i.src, `${pg.label} app icon`); if (!t) continue;
+      if (path.normalize(t.dest) !== path.relative(root, path.resolve(dir, i.src))) { refused.push(`${pg.label}: app icon ${i.src} (keep it in the deck's folder)`); continue; }
+      files.set(t.src, t.dest);
+    }
   };
   html = html.replace(refRe, (m, a1, u1, z1, a2, u2, z2) => {
     const u = u1 ?? u2; if (!isLocal(u)) return m;

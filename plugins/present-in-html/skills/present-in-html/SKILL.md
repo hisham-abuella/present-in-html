@@ -176,6 +176,8 @@ Read the assembled deck start to end yourself: one voice, no repeated points, nu
   For 3D, try CSS transforms first (a card flip, a cube); use `scripts/add-3d.mjs` scenes only when depth explains something.
 - Boxes and arrows go on a board (`figure.dg.kp-board`, JSON nodes and edges) rather than hand-made SVG, so the speaker can
   change them live; add `"step"` to reveal parts per click. Hand-made SVG stays for figures a board cannot draw.
+- Phones close heavy pages: give a canvas its size only while its slide is on screen, and skip 3D when `kp.light` is true. `--phone` fails
+  above 50 MB; the rules for decks shared by link are in the publish-deck skill, `references/sharing.md`.
 - Charts carry the takeaway in `.lede`, a source in `<figcaption>`, and `data-highlight` on the bar that matters.
 
 ## 8. Arabic and RTL

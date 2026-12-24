@@ -12,7 +12,7 @@
    outline and compares it with PLAN.md next to the deck (slide count, order by data-id, layouts are errors); --plan names the file.
    --phone also opens the deck on phones (390x844 upright, 844x390 and 667x375 sideways; touch, DPR 3) and reports a page wider
    or taller than the screen, a slide that does not fit, toolbar buttons off screen or under 24px, position:fixed or oversized
-   media inside slides, demo controls too small to tap, and console errors; it prints how big 28px text reads on each phone.
+   media inside slides, demo controls too small to tap, console errors, and more than 50 MB of canvases and pictures; it prints how big 28px text reads on each phone.
    Network: every remote host a deck contacts (HTTP and WebSocket) is listed as a warning, and remote scripts, iframes,
    forms, imports and fetches written anywhere in the file (outside the engine and the pinned three.js block) are warned
    about, as is an engine that differs from the template; --offline blocks remote HTTP and WebSocket requests except the
@@ -365,6 +365,11 @@ function phonePage([i, W, H]) {
       if (Math.min(r.right, u.right) - Math.max(r.left, u.left) > 4 && Math.min(r.bottom, u.bottom) - Math.max(r.top, u.top) > 4) { warn.push({m: `the toolbar covers ${name(e)} while it is shown (it hides after a few seconds)`, fix: 'keep text out of the bottom 12% of the slide centre, or accept it'}); break; } } }
   return {out, warn, k};
 }
+/* memory the deck holds itself on this slide: every canvas in the page, and the decoded pictures of this slide and the next (4 bytes a pixel). iPhones close a page that holds too much. */
+const MAX_MB = 50;
+function heldMB(i) { let n = 0; for (const c of document.querySelectorAll('canvas')) n += c.width * c.height; const px = {};
+  for (const s of [window.kp.slides[i], window.kp.slides[i + 1]]) if (s) for (const im of s.querySelectorAll('img')) if (im.naturalWidth) px[im.currentSrc] = im.naturalWidth * im.naturalHeight;
+  return {mb: Math.round((n + Object.values(px).reduce((a, b) => a + b, 0)) * 4 / 1e6), canvases: document.querySelectorAll('canvas').length}; }
 async function phoneRun(abs) {
   let bad = 0;
   for (const [label, W, H] of PHONES) {
@@ -372,16 +377,18 @@ async function phoneRun(abs) {
     const page = await ctx.newPage(), errs = [];
     page.on('pageerror', e => errs.push(String(e)));
     await page.goto(deckURL(abs)); await page.waitForFunction(() => window.kp && window.kp.ready, null, {timeout: 15000}); await page.waitForTimeout(150);
-    const n = await page.evaluate(() => window.kp.count), issues = [], warns = []; let k = 1;
+    const n = await page.evaluate(() => window.kp.count), issues = [], warns = []; let k = 1, top = 0;
     for (let i = 0; i < n; i++) {
       await page.evaluate(i => { window.kp.showAll(i); document.documentElement.classList.remove('kp-idle', 'kp-clean'); }, i); await page.waitForTimeout(30);
       const r = await page.evaluate(phonePage, [i, W, H]); k = r.k;
+      const h = await page.evaluate(heldMB, i); top = Math.max(top, h.mb);
+      if (h.mb > MAX_MB) issues.push({slide: i + 1, m: `the page holds ${h.mb} MB of canvases (${h.canvases}) and pictures; an iPhone may close it (at most ${MAX_MB})`, fix: 'give a canvas its size only while its slide is on screen, and make pictures smaller (publish-deck, references/sharing.md)'});
       r.out.forEach(x => issues.push({slide: i + 1, ...x})); r.warn.forEach(x => warns.push({slide: i + 1, ...x}));
     }
     if (H > W) { const hint = await page.evaluate(() => getComputedStyle(document.body, '::after').content); if (!hint || hint === 'none') warns.push({slide: '-', m: 'no "turn your phone sideways" hint: this deck has an older engine', fix: 'node scripts/upgrade.mjs deck.html'}); }
     errs.forEach(e => issues.push({slide: 0, m: 'console error on a phone: ' + e.slice(0, 160), fix: 'fix the script error'}));
     bad += issues.length;
-    console.log(`${issues.length ? 'FAIL' : 'ok  '} ${path.basename(abs)} [${label} ${W}x${H}]: slide at ${Math.round(k * 100)}%, ${MIN_PX}px text reads as ${(MIN_PX * k).toFixed(1)}px; ${issues.length} issue${issues.length === 1 ? '' : 's'}`);
+    console.log(`${issues.length ? 'FAIL' : 'ok  '} ${path.basename(abs)} [${label} ${W}x${H}]: slide at ${Math.round(k * 100)}%, ${MIN_PX}px text reads as ${(MIN_PX * k).toFixed(1)}px; holds ${top} MB; ${issues.length} issue${issues.length === 1 ? '' : 's'}`);
     dedupe(warns).slice(0, 12).forEach(w => console.log(`  warn  slide ${w.slide}: ${w.m}\n           fix: ${w.fix}`));
     dedupe(issues).slice(0, 30).forEach(x => console.log(`  slide ${x.slide || '-'}: ${x.m}\n           fix: ${x.fix}`));
     await ctx.close();

@@ -766,6 +766,7 @@ html.kp-idle .kp-set{opacity:1}
 .kp-frame{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none;overflow:hidden}
 .kp-thumb .kp-frame{transform:scale(.16667)}
 .kp-frame .slide{position:absolute;inset:0}
+html.kp-light *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
 /* ---------- 8. Print: one 1920x1080 page per slide, every build shown ---------- */
 @page{size:1920px 1080px;margin:0}
@@ -890,6 +891,16 @@ html.kp-idle .kp-set{opacity:1}
 const W = 1920, H = 1080, SAFE = {l:120, r:1800, t:96, b:984};
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
+/* Light mode: phones, tablets, computers with 4 GB or less, and any device where the browser closed this deck last time. Such a browser closes a page that holds too much memory. The slide is laid out at its real size (scaling a 1920px slide
+   down makes a phone paint it at 5760px first), and glass blur is off. Decks can read kp.light to leave out heavy scenes. ?light=1 or ?light=0 chooses by hand. */
+const closedBefore = (() => { // a note that this deck is on screen, taken away when it is left or hidden: still there at the next start, the browser closed the page
+  if (location.protocol === 'file:' || self !== top) return false; const K = 'kp-open:' + location.pathname, C = 'kp-closed:' + location.pathname; // light for a day after that
+  try { const t = +localStorage.getItem(K); if (t && Date.now() - t < 6e5) localStorage.setItem(C, Date.now());
+    const note = () => { try { document.visibilityState === 'visible' ? localStorage.setItem(K, Date.now()) : localStorage.removeItem(K); } catch (e) {} };
+    note(); document.addEventListener('visibilitychange', note); addEventListener('pagehide', () => { try { localStorage.removeItem(K); } catch (e) {} }); setInterval(note, 6e4);
+    return Date.now() - localStorage.getItem(C) < 864e5; } catch (e) { return false; } })();
+const LIGHT = (q => q !== null ? q !== '0' : matchMedia('(hover:none) and (pointer:coarse)').matches || (navigator.deviceMemory || 8) <= 4 || closedBefore)(new URLSearchParams(location.search).get('light'));
+document.documentElement.classList.toggle('kp-light', LIGHT);
 const deck = $('.deck');
 const slides = $$('.deck > .slide');
 const N = slides.length;
@@ -1304,7 +1315,8 @@ function update() {
 function resize() {
   const vw = innerWidth, vh = innerHeight; scale = Math.min(vw / W, vh / H);
   const x = Math.round((vw - W * scale) / 2), y = Math.round((vh - H * scale) / 2);
-  deck.style.transform = `translate(${x}px,${y}px) scale(${scale})`; ink.resize();
+  if (LIGHT) { deck.style.zoom = scale; deck.style.transform = `translate(${x / scale}px,${y / scale}px)`; } else deck.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+  ink.resize();
 }
 function fits(s) { // true when every piece of content sits inside the safe area and no text spills out of its box
   const sr = s.getBoundingClientRect(), k = scale || 1;
@@ -1446,7 +1458,7 @@ const ink = (() => {
   const pt = e => { const r = deck.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / scale * 10) / 10, Math.round((e.clientY - r.top) / scale * 10) / 10]; };
   function draw() { cx.setTransform(k, 0, 0, k, 0, 0); cx.clearRect(0, 0, W, H); cx.lineCap = cx.lineJoin = 'round';
     (data[state.i] || []).forEach(s => { cx.globalAlpha = s.a || 1; cx.strokeStyle = s.c; cx.lineWidth = s.w; cx.beginPath(); s.p.forEach((p, j) => j ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); if (s.p.length === 1) cx.lineTo(s.p[0][0] + .1, s.p[0][1]); cx.stroke(); }); cx.globalAlpha = 1; }
-  function resize() { k = Math.min(3, Math.max(1, Math.ceil(scale * (devicePixelRatio || 1) * 100) / 100)); cv.width = Math.round(W * k); cv.height = Math.round(H * k); draw(); }
+  function resize() { k = Math.min(LIGHT ? 1 : 3, Math.max(1, Math.ceil(scale * (devicePixelRatio || 1) * 100) / 100)); cv.width = Math.round(W * k); cv.height = Math.round(H * k); draw(); }
   cv.addEventListener('pointerdown', e => { if (!root.classList.contains('kp-penmode')) return; cv.setPointerCapture(e.pointerId); e.preventDefault();
     if (tool === 'erase') { cur = 'erase'; hit(pt(e)); return; } cur = tool === 'hi' ? {c: COL.yellow, w: 30, a: .4, p: [pt(e)]} : {c: color, w: 7, p: [pt(e)]}; (data[state.i] = data[state.i] || []).push(cur); draw(); });
   cv.addEventListener('pointermove', e => { if (!cur) return; if (cur === 'erase') { hit(pt(e)); return; } (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(ev => cur.p.push(pt(ev))); draw(); });
@@ -1686,7 +1698,7 @@ within3s(look).then(() => within3s(i18n.boot())).then(() => {
   const k = fromHash(location.hash);
   go(k > -1 ? k : 0, 0, {instant: true}); root.classList.add('kp-ready'); wake();
   window.kp = {ready: true, outline, count: N, slugs: SLUG, link: i => linkOf(i == null ? state.i : i), copyLink, go: (i, s = 0) => go(i, s, {instant: true}), next, prev, slides, state,
-    showAll(i) { finish(); root.classList.add('kp-all', 'kp-clean'); go(i, Infinity, {instant: true}); }, refit, applyLook, i18n, themes: Object.keys(REG.themes), fonts: Object.keys(REG.fonts)};
+    showAll(i) { finish(); root.classList.add('kp-all', 'kp-clean'); go(i, Infinity, {instant: true}); }, refit, applyLook, i18n, light: LIGHT, themes: Object.keys(REG.themes), fonts: Object.keys(REG.fonts)};
 });
 })();
 

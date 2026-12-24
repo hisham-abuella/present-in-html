@@ -45,6 +45,10 @@ Confirm the repository name too (default: the deck's name, lowercase with hyphen
 
 ## 2. Build the site folder
 
+A shared link is mostly opened on a phone, where a heavy deck is closed by the browser. First run
+`node <present-in-html skill dir>/scripts/check.mjs deck.html --phone`: it fails when a slide holds over 50 MB. The fixes (canvases only on
+screen, one or two slides loaded at a time, no 3D on phones, picture sizes) and the preview card are in `references/sharing.md`.
+
 ```bash
 node <skill base dir>/scripts/build-site.mjs deck.html --out <scratch>/site [--strip-notes] [--allow-data]
 node <skill base dir>/scripts/build-site.mjs a.html b.html --out <scratch>/site     # several decks + an index page
