@@ -391,25 +391,32 @@ async function wait3d(page) { // 3D decks: wait for the still pictures (they are
 
 /* Figure JSON is read by the HTML parser before JSON.parse sees it: a raw < can end the script (</script>) or open a comment
    (<!--) and turn data from source material into markup. The runtime and the editor write < as \u003c; hand-written JSON must too. */
-function figScan(abs, domCount) {
+function figScan(abs, inert) { // inert: each board or plot's JSON text, in order, from a parse of the file with scripting off
   const h = fs.readFileSync(abs, 'utf8'), out = [], body = (h.split('<!-- SLIDES:START -->')[1] || h).split('<!-- SLIDES:END -->')[0];
   const TAG = `(?:[^>"']|"[^"]*"|'[^']*')*`; // quote-aware: a > inside an attribute value does not end the tag
-  const isFig = t => { const c = (t.match(/\sclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i) || []); return /(?:^|\s)kp-(?:board|plot)(?:\s|$)/.test(c[1] ?? c[2] ?? c[3] ?? ''); };
-  let n = 0;
+  const attrs = t => { // attribute by attribute, as the HTML tokenizer reads them; the first of a repeated name wins
+    const out = {}, re = /[\s\/]*([^\s"'>\/=][^\s"'>\/=]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*)))?/gy; re.lastIndex = t.match(/^<[a-z]+/i)[0].length; let m;
+    while (re.lastIndex < t.length && (m = re.exec(t))) { const k = m[1].toLowerCase(); if (!(k in out)) out[k] = m[2] ?? m[3] ?? m[4] ?? ''; }
+    return out; };
+  const isFig = t => /(?:^|[\t\n\f\r ])kp-(?:board|plot)(?:[\t\n\f\r ]|$)/.test(attrs(t).class || '');
+  const seen = [];
   // The whole figure is read, not up to the first </script: the only markup allowed is one script open tag, its one
   // closing tag and an optional figcaption after it. Anything else (a second script, a comment) fails, and the data must
   // parse as JSON here, in Node, not only in the page.
   for (const m of body.matchAll(new RegExp(`<figure\\b${TAG}>`, 'gi'))) {
-    if (!isFig(m[0])) continue; n++;
+    if (!isFig(m[0])) continue; const k = seen.push(null) - 1;
     const from = m.index + m[0].length, close = body.toLowerCase().indexOf('</figure', from), inner = body.slice(from, close < 0 ? undefined : close);
     const p = inner.match(new RegExp(`^\\s*<script\\s+type\\s*=\\s*(["']?)application/json\\1\\s*>([\\s\\S]*)</script\\s*>\\s*(?:<figcaption\\b${TAG}>[^<]*</figcaption>\\s*)?$`, 'i'));
     const bad = msg => out.push({slide: '-', m: msg, fix: 'write every < inside figure JSON as \\u003c; a figure holds only its JSON script (and a plain figcaption)'});
     if (!p) { bad('a board or plot figure holds markup other than its JSON script: ' + JSON.stringify(inner.trim().slice(0, 60))); continue; }
     if (p[2].includes('<')) { bad('figure JSON contains a raw "<" (it can end the script or start a comment): ' + JSON.stringify(p[2].slice(p[2].indexOf('<'), p[2].indexOf('<') + 24))); continue; }
+    seen[k] = p[2];
     try { JSON.parse(p[2]); } catch (e) { bad('figure JSON is not valid: ' + e.message.replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').slice(0, 120)); }
   }
   // fail closed: every board or plot the browser built must have been read here
-  if (domCount !== n) out.push({slide: '-', m: `the page has ${domCount} board or plot figures but ${n} were found in the file text`, fix: 'write each figure as <figure class="... kp-board|kp-plot"> with plain attributes'});
+  // fail closed: figure by figure, what this scan read must be what the HTML parser builds from the same file
+  const same = inert.length === seen.length && inert.every((t, i) => seen[i] === null || t === seen[i]);
+  if (!same) out.push({slide: '-', m: `the file's ${inert.length} board or plot figures do not match the ${seen.length} read from its text`, fix: 'write each figure as <figure class="... kp-board|kp-plot"> with plain attributes and only its JSON script inside'});
   return out;
 }
 async function checkFigs(page) { // boards and plots (add-figures.mjs): the runtime is there, the data parsed, every figure drew and is labelled
@@ -462,7 +469,7 @@ for (const file of files) {
     if (theme) { await page.evaluate(t => window.kp.applyLook(t, document.documentElement.getAttribute('data-fonts'), false), theme); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { document.querySelectorAll('.chart').length; window.kp.refit(); }); }
     await page.evaluate(() => document.documentElement.classList.add('kp-idle')); const n = await page.evaluate(() => window.kp.count); const issues = [], warns = [];
     issues.push(...await wait3d(page)); issues.push(...await checkFigs(page));
-    if (firstRun) { firstRun = false; const a = await page.evaluate(authoring, LAYOUTS); issues.push(...a.out, ...figScan(abs, await page.evaluate(() => document.querySelectorAll('.deck > .slide :is(figure.kp-board,figure.kp-plot)').length))); warns.push(...a.warn, ...remoteScan(abs)); if (!LAYOUTS) warns.push({slide: '-', m: 'template.html not found next to check.mjs, layout names not verified', fix: 'keep check.mjs beside template.html'}); }
+    if (firstRun) { firstRun = false; const a = await page.evaluate(authoring, LAYOUTS); issues.push(...a.out, ...figScan(abs, await page.evaluate(raw => [...new DOMParser().parseFromString(raw, 'text/html').querySelectorAll('.deck > .slide :is(figure.kp-board,figure.kp-plot)')].map(f => { const s = f.querySelector(':scope > script[type="application/json"]'); return s ? s.textContent : ''; }), fs.readFileSync(abs, 'utf8')))); warns.push(...a.warn, ...remoteScan(abs)); if (!LAYOUTS) warns.push({slide: '-', m: 'template.html not found next to check.mjs, layout names not verified', fix: 'keep check.mjs beside template.html'}); }
     if (shotsDir) await page.addStyleTag({content: '.kp-ui,.kp-pen,.kp-set,.kp-toast,.kp-hint{display:none!important}'});
     if (wantOutline) { console.log(`outline of ${path.basename(file)}:`); (await page.evaluate(() => window.kp.outline())).forEach(r => console.log(`  ${r.level ? '   ' : ''}${String(r.n).padStart(2)}. ${r.title}  [${r.layout}${r.builds ? ', ' + r.builds + ' builds' : ''}${r.magic ? ', magic' : ''}${r.notes ? '' : ', NO NOTES'}]`)); }
     if (planFor(abs) && theme === themeList[0]) { const p = await comparePlan(page, planFor(abs)); issues.push(...p.out); warns.push(...p.warn); }
