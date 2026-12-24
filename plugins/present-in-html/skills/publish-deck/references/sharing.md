@@ -41,7 +41,8 @@ A shared link cannot do this by itself; the visitor chooses Share, then Add to H
 ```
 `deck.webmanifest`: `{"name":"...","short_name":"...","start_url":"index.html","scope":"./","display":"fullscreen","orientation":"landscape",
 "background_color":"#000","theme_color":"#000","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}`.
-build-site.mjs publishes the manifest and its icons (keep them next to the deck).
+build-site.mjs writes a clean copy of the manifest and publishes its icons (keep them next to the deck). It takes only the members above plus `id`,
+`display_override`, `lang` and `dir`; with `--strip-notes` the names come from the deck's title.
 
 ## The preview card
 In `<head>`: `description`, `og:title`, `og:description`, `og:url`, `og:image` (full https address, 1280x720 JPEG of the first slide, under

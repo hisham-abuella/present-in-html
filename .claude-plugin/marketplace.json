@@ -12,7 +12,7 @@
       "name": "present-in-html",
       "source": "./plugins/present-in-html",
       "description": "Presentations as one HTML file: plan, build, review (Winston's speaking rules), edit and publish decks, or run the whole workflow with Opus and Sonnet agents.",
-      "version": "3.3.0",
+      "version": "3.3.1",
       "category": "productivity"
     }
   ]

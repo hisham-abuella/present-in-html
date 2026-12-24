@@ -34,7 +34,23 @@ const isLocal = u => u && !/^(?:[a-z][\w+.-]*:|\/\/|#|\/)/i.test(u) && !u.includ
 const refRe = /(\s(?:src|href|data-bg|data-src|poster)=")([^"]+)(")|(url\(\s*['"]?)([\w./%-]+\.(?:png|jpe?g|gif|webp|avif|svg|mp4|webm|mp3|m4a|ogg|wav|woff2?|ttf|otf|css))(['"]?\s*\))/gi;
 const missing = [], refused = [], pages = [], files = new Map();      // files: real source path -> destination
 const WEB = /\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|mov|m4v|mp3|m4a|ogg|oga|wav|vtt|woff2?|ttf|otf|css|js|mjs|json|webmanifest|html?|pdf|txt|csv)$/i;
-const MANIFEST = new Set(['name', 'short_name', 'description', 'id', 'start_url', 'scope', 'display', 'display_override', 'orientation', 'background_color', 'theme_color', 'icons', 'lang', 'dir', 'categories']);
+// a web manifest is never copied: a new one is written from these members, each checked against its own narrow form
+const URLISH = /^[\w./?#=&%~-]{0,200}$/, ICON = {src: URLISH, sizes: /^(any|\d{1,4}x\d{1,4})( \d{1,4}x\d{1,4})*$/, type: /^image\/[a-z+.-]{1,20}$/, purpose: /^(any|maskable|monochrome)( (any|maskable|monochrome))*$/};
+const SHOW = /^(fullscreen|standalone|minimal-ui|browser)$/, COLOR = /^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i;
+const MANIFEST = {name: /^[^\r\n]{1,80}$/, short_name: /^[^\r\n]{1,30}$/, id: URLISH, start_url: URLISH, scope: URLISH, display: SHOW, orientation: /^[a-z-]{3,20}$/, background_color: COLOR, theme_color: COLOR, lang: /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i, dir: /^(ltr|rtl|auto)$/};
+function cleanManifest(m, title) { // returns {out} or {bad: member}
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return {bad: 'not an object'}; const out = {};
+  for (const [k, v] of Object.entries(m)) {
+    if (k === 'icons') { if (!Array.isArray(v) || v.length > 20) return {bad: k}; out.icons = [];
+      for (const i of v) { if (!i || typeof i !== 'object' || Array.isArray(i)) return {bad: k}; const o = {};
+        for (const [a, b] of Object.entries(i)) { if (!Object.hasOwn(ICON, a) || typeof b !== 'string' || !ICON[a].test(b)) return {bad: 'icons.' + a.slice(0, 20)}; o[a] = b; } out.icons.push(o); } }
+    else if (k === 'display_override') { if (!Array.isArray(v) || !v.every(x => typeof x === 'string' && SHOW.test(x))) return {bad: k}; out[k] = v; }
+    else if (!Object.hasOwn(MANIFEST, k) || typeof v !== 'string' || !MANIFEST[k].test(v)) return {bad: k.slice(0, 20)};
+    else out[k] = v; }
+  if (title !== null) { delete out.name; delete out.short_name; if (title) { out.name = title.slice(0, 80); out.short_name = title.slice(0, 30); } } // --strip-notes: only words the page's own title already shows
+  return {out};
+}
+const written = new Map(); // source path -> the text to write in place of the file
 const DATA = /\.(json|pdf|txt|csv)$/i, PAGE = /\.html?$/i;
 const hidden = p => p.split(path.sep).some(seg => seg.startsWith('.') && seg !== '.' && seg !== '..');
 const within = (root, p) => p === root || p.startsWith(root + path.sep);
@@ -199,13 +215,9 @@ while (queue.length) {
   const icons = src => {
     let m; try { m = JSON.parse(fs.readFileSync(src, 'utf8')); } catch { refused.push(`${pg.label}: ${path.basename(src)} (not valid JSON)`); return; }
     if (path.dirname(src) !== dir) { refused.push(`${pg.label}: ${path.basename(src)} (keep it next to the deck)`); return; }
-    // only a real manifest: small, and nothing but manifest members, so a data file cannot go public under this name
-    const extra = m && typeof m === 'object' && !Array.isArray(m) ? Object.keys(m).filter(k => !MANIFEST.has(k)) : ['(not an object)'];
-    if (extra.length || fs.statSync(src).size > 16384) { refused.push(`${pg.label}: ${path.basename(src)} (not a plain web manifest: ${extra.slice(0, 3).join(', ') || 'over 16 KB'})`); return; }
-    if (strip) { // its texts must not repeat a removed speaker note, whole or in part
-      const said = []; JSON.stringify(m, (k, v) => { if (typeof v === 'string') said.push(v.replace(/\s+/g, ' ').trim()); return v; });
-      if (said.some(v => noteTexts.some(t => v.includes(t) || (v.length > 15 && t.includes(v))))) { refused.push(`${pg.label}: ${path.basename(src)} repeats a speaker note`); return; }
-    }
+    const c = cleanManifest(m, strip ? titleOf(html) : null);
+    if (c.bad) { refused.push(`${pg.label}: ${path.basename(src)} (web manifest: "${c.bad}" is not allowed or not in its plain form)`); return; }
+    m = c.out; written.set(src, JSON.stringify(m, null, 1) + '\n');
     for (const i of Array.isArray(m?.icons) ? m.icons : []) if (typeof i?.src === 'string' && isLocal(i.src)) {
       if (!/\.(png|jpe?g|webp|svg|ico)$/i.test(i.src)) { refused.push(`${pg.label}: ${path.basename(src)} icon ${i.src} (not a picture)`); continue; }
       const t = target(i.src, `${pg.label} app icon`); if (!t) continue;
@@ -245,7 +257,7 @@ for (const [src, d] of [...pages.map(p => [p.src, p.dest]), ...(pages.filter(p =
 if (clash.length) { console.error('two files would be published at the same path (nothing was written):\n  ' + clash.join('\n  ')); process.exit(1); }
 fs.mkdirSync(out, {recursive: true});
 for (const p of pages) { const to = into(p.dest); fs.mkdirSync(path.dirname(to), {recursive: true}); fs.writeFileSync(to, p.html); }
-for (const [s, d] of files) { const to = into(d); fs.mkdirSync(path.dirname(to), {recursive: true}); fs.copyFileSync(s, to); }
+for (const [s, d] of files) { const to = into(d); fs.mkdirSync(path.dirname(to), {recursive: true}); written.has(s) ? fs.writeFileSync(to, written.get(s)) : fs.copyFileSync(s, to); }
 const tops = pages.filter(p => p.top);
 if (tops.length > 1) {
   const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
